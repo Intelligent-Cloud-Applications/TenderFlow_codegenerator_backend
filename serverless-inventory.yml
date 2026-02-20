@@ -1,0 +1,146 @@
+service: tenderflow-inventory-${self:provider.stage}
+frameworkVersion: "3"
+useDotenv: true
+
+plugins:
+  - serverless-dotenv-plugin
+  - serverless-esbuild
+  - serverless-plugin-common-excludes
+
+package:
+  excludeDevDependencies: false
+  individually: true
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  lambdaHashingVersion: "20201221"
+  region: ${self:custom.regions.${self:provider.stage}}
+  stage: ${opt:stage, 'prod'}
+  deploymentBucket:
+    name: tenderflow-inventory-${self:provider.stage}
+  environment:
+    STAGE: ${env:STAGE, 'prod'}
+    ITEMS_TABLE: ${env:ITEMS_TABLE}
+    BETA_ITEMS_TABLE: ${env:BETA_ITEMS_TABLE}
+    STOCKS_TABLE: ${env:STOCKS_TABLE}
+    BETA_STOCKS_TABLE: ${env:BETA_STOCKS_TABLE}
+    WORK_ORDERS_TABLE: ${env:WORK_ORDERS_TABLE}
+    BETA_WORK_ORDERS_TABLE: ${env:BETA_WORK_ORDERS_TABLE}
+    PURCHASE_ORDERS_TABLE: ${env:PURCHASE_ORDERS_TABLE}
+    BETA_PURCHASE_ORDERS_TABLE: ${env:BETA_PURCHASE_ORDERS_TABLE}
+    BILLS_TABLE: ${env:BILLS_TABLE}
+    BETA_BILLS_TABLE: ${env:BETA_BILLS_TABLE}
+    COGNITO_USER_POOL_ID: ${env:COGNITO_USER_POOL_ID}
+    BETA_COGNITO_USER_POOL_ID: ${env:BETA_COGNITO_USER_POOL_ID}
+
+  iam:
+    role:
+      statements:
+        - Effect: "Allow"
+          Action:
+            - "dynamodb:*"
+          Resource: "*"
+
+custom:
+  regions:
+    prod: us-east-1
+    dev: us-east-2
+  esbuild:
+    bundle: true
+    minify: false
+    sourcemap: true
+    exclude:
+      - aws-sdk
+    target: node20
+    platform: node
+    concurrency: 10
+    packager: "npm"
+    watch:
+      pattern: ['modules/inventory/functions/**/*.ts']
+      ignore: ['modules/inventory/functions/**/*.test.ts', 'modules/inventory/functions/**/*.spec.ts']
+    external:
+      - '@aws-sdk/client-cognito-identity-provider'
+      - '@aws-sdk/client-cognito-identity'
+      - '@aws-sdk/client-dynamodb'
+      - '@aws-sdk/lib-dynamodb'
+
+functions:
+  # Items Management
+  createItem:
+    handler: modules/inventory/functions/items/create.main
+    events:
+      - http:
+          path: /items
+          method: post
+          cors: true
+
+  getItem:
+    handler: modules/inventory/functions/items/get.main
+    events:
+      - http:
+          path: /items
+          method: get
+          cors: true
+      - http:
+          path: /items/{institutionId}/{productId}
+          method: get
+          cors: true
+
+  updateItem:
+    handler: modules/inventory/functions/items/update.main
+    events:
+      - http:
+          path: /items/{institutionId}/{productId}
+          method: put
+          cors: true
+
+  # Stocks Management
+  createStock:
+    handler: modules/inventory/functions/stocks/create.main
+    events:
+      - http:
+          path: /stocks
+          method: post
+          cors: true
+
+  getStock:
+    handler: modules/inventory/functions/stocks/get.main
+    events:
+      - http:
+          path: /stocks
+          method: get
+          cors: true
+      - http:
+          path: /stocks/{institutionId}/{stockId}
+          method: get
+          cors: true
+      - http:
+          path: /items/{institutionId}/{productId}/stocks
+          method: get
+          cors: true
+
+  updateStock:
+    handler: modules/inventory/functions/stocks/update.main
+    events:
+      - http:
+          path: /stocks/{institutionId}/{stockId}
+          method: put
+          cors: true
+
+  # Dashboard & Reporting
+  getDashboard:
+    handler: modules/inventory/functions/dashboard/get.main
+    events:
+      - http:
+          path: /dashboard
+          method: get
+          cors: true
+
+  getFinancialSummary:
+    handler: modules/inventory/functions/dashboard/financial-summary.main
+    events:
+      - http:
+          path: /dashboard/financial-summary
+          method: get
+          cors: true

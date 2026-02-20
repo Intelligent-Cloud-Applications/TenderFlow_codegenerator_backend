@@ -1,0 +1,170 @@
+service: tenderflow-procurement-${self:provider.stage}
+frameworkVersion: "3"
+useDotenv: true
+
+plugins:
+  - serverless-dotenv-plugin
+  - serverless-esbuild
+  - serverless-plugin-common-excludes
+
+package:
+  excludeDevDependencies: false
+  individually: true
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  lambdaHashingVersion: "20201221"
+  region: ${self:custom.regions.${self:provider.stage}}
+  stage: ${opt:stage, 'prod'}
+  deploymentBucket:
+    name: tenderflow-procurement-${self:provider.stage}
+  environment:
+    STAGE: ${env:STAGE, 'prod'}
+    PURCHASE_ORDERS_TABLE: ${env:PURCHASE_ORDERS_TABLE}
+    BETA_PURCHASE_ORDERS_TABLE: ${env:BETA_PURCHASE_ORDERS_TABLE}
+    BILLS_TABLE: ${env:BILLS_TABLE}
+    BETA_BILLS_TABLE: ${env:BETA_BILLS_TABLE}
+    VENDORS_TABLE: ${env:VENDORS_TABLE}
+    BETA_VENDORS_TABLE: ${env:BETA_VENDORS_TABLE}
+    COGNITO_USER_POOL_ID: ${env:COGNITO_USER_POOL_ID}
+    BETA_COGNITO_USER_POOL_ID: ${env:BETA_COGNITO_USER_POOL_ID}
+    COGNITO_CLIENT_ID: ${env:COGNITO_CLIENT_ID}
+    BETA_COGNITO_CLIENT_ID: ${env:BETA_COGNITO_CLIENT_ID}
+
+  iam:
+    role:
+      statements:
+        - Effect: "Allow"
+          Action:
+            - "dynamodb:*"
+            - "cognito-idp:AdminCreateUser"
+            - "cognito-idp:AdminGetUser"
+          Resource: "*"
+
+custom:
+  regions:
+    prod: us-east-1
+    dev: us-east-2
+  esbuild:
+    bundle: true
+    minify: false
+    sourcemap: true
+    exclude:
+      - aws-sdk
+    target: node20
+    platform: node
+    concurrency: 10
+    packager: "npm"
+    watch:
+      pattern: ['modules/procurement/functions/**/*.ts']
+      ignore: ['modules/procurement/functions/**/*.test.ts', 'modules/procurement/functions/**/*.spec.ts']
+    external:
+      - '@aws-sdk/client-cognito-identity-provider'
+      - '@aws-sdk/client-cognito-identity'
+      - '@aws-sdk/client-dynamodb'
+      - '@aws-sdk/lib-dynamodb'
+
+functions:
+  # Purchase Order Management
+  createPurchaseOrder:
+    handler: modules/procurement/functions/purchase-orders/create.main
+    events:
+      - http:
+          path: /purchase-orders
+          method: post
+          cors: true
+
+  getPurchaseOrder:
+    handler: modules/procurement/functions/purchase-orders/get.main
+    events:
+      - http:
+          path: /purchase-orders
+          method: get
+          cors: true
+      - http:
+          path: /purchase-orders/{institutionId}/{poNumber}
+          method: get
+          cors: true
+      - http:
+          path: /work-orders/{institutionId}/{workOrderNumber}/purchase-orders
+          method: get
+          cors: true
+      - http:
+          path: /vendors/{institutionId}/{vendorId}/purchase-orders
+          method: get
+          cors: true
+
+  updatePurchaseOrder:
+    handler: modules/procurement/functions/purchase-orders/update.main
+    events:
+      - http:
+          path: /purchase-orders/{institutionId}/{poNumber}
+          method: put
+          cors: true
+
+  # Vendor Management
+  createVendor:
+    handler: modules/procurement/functions/vendors/create.main
+    events:
+      - http:
+          path: /vendors
+          method: post
+          cors: true
+
+  getVendor:
+    handler: modules/procurement/functions/vendors/get.main
+    events:
+      - http:
+          path: /vendors
+          method: get
+          cors: true
+      - http:
+          path: /vendors/{institutionId}/{vendorName}
+          method: get
+          cors: true
+
+  updateVendor:
+    handler: modules/procurement/functions/vendors/update.main
+    events:
+      - http:
+          path: /vendors/{institutionId}/{vendorName}
+          method: put
+          cors: true
+
+  # Bills Management
+  createBill:
+    handler: modules/procurement/functions/bills/create.main
+    events:
+      - http:
+          path: /bills
+          method: post
+          cors: true
+
+  getBill:
+    handler: modules/procurement/functions/bills/get.main
+    events:
+      - http:
+          path: /bills
+          method: get
+          cors: true
+      - http:
+          path: /bills/{institutionId}/{billNumber}
+          method: get
+          cors: true
+      - http:
+          path: /work-orders/{workOrderId}/bills
+          method: get
+          cors: true
+      - http:
+          path: /vendors/{vendorId}/bills
+          method: get
+          cors: true
+
+  updateBill:
+    handler: modules/procurement/functions/bills/update.main
+    events:
+      - http:
+          path: /bills/{institutionId}/{billNumber}
+          method: put
+          cors: true

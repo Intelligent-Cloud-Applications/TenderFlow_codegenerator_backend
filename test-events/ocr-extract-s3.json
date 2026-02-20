@@ -1,0 +1,16 @@
+{
+  "body": "{\"s3Bucket\": \"your-bucket-name\", \"s3Key\": \"path/to/document.pdf\"}",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "httpMethod": "POST",
+  "path": "/work-orders/ocr/extract",
+  "pathParameters": null,
+  "queryStringParameters": null,
+  "requestContext": {
+    "requestId": "test-request-id",
+    "stage": "test",
+    "httpMethod": "POST",
+    "path": "/work-orders/ocr/extract"
+  }
+}

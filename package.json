@@ -1,0 +1,56 @@
+{
+  "name": "tenderflow-codegenerator-backend",
+  "version": "1.0.0",
+  "description": "TenderFlow - Government Infrastructure Project Management System Backend",
+  "main": "index.js",
+  "scripts": {
+    "deploy": "serverless deploy",
+    "deploy:dev": "serverless deploy --stage dev",
+    "deploy:prod": "serverless deploy --stage prod",
+    "deploy:all:dev": "npm run deploy:work-orders:dev && npm run deploy:procurement:dev && npm run deploy:inventory:dev",
+    "deploy:all:prod": "npm run deploy:work-orders:prod && npm run deploy:procurement:prod && npm run deploy:inventory:prod",
+    "deploy:work-orders:dev": "serverless deploy --config serverless-work-orders.yml --stage dev",
+    "deploy:work-orders:prod": "serverless deploy --config serverless-work-orders.yml --stage prod",
+    "deploy:procurement:dev": "serverless deploy --config serverless-procurement.yml --stage dev",
+    "deploy:procurement:prod": "serverless deploy --config serverless-procurement.yml --stage prod",
+    "deploy:inventory:dev": "serverless deploy --config serverless-inventory.yml --stage dev",
+    "deploy:inventory:prod": "serverless deploy --config serverless-inventory.yml --stage prod",
+    "remove:work-orders": "serverless remove --config serverless-work-orders.yml",
+    "remove:procurement": "serverless remove --config serverless-procurement.yml",
+    "remove:inventory": "serverless remove --config serverless-inventory.yml",
+    "remove:all": "npm run remove:work-orders && npm run remove:procurement && npm run remove:inventory",
+    "logs": "serverless logs -f",
+    "invoke": "serverless invoke -f"
+  },
+  "keywords": [
+    "tenderflow",
+    "serverless",
+    "aws",
+    "lambda",
+    "dynamodb"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@aws-sdk/client-cognito-identity": "^3.0.0",
+    "@aws-sdk/client-cognito-identity-provider": "^3.0.0",
+    "@aws-sdk/client-dynamodb": "^3.0.0",
+    "@aws-sdk/lib-dynamodb": "^3.0.0",
+    "@types/aws-lambda": "^8.10.0",
+    "@types/node": "^20.0.0",
+    "serverless": "^3.38.0",
+    "serverless-dotenv-plugin": "^6.0.0",
+    "serverless-esbuild": "^1.50.0",
+    "serverless-plugin-common-excludes": "^4.0.0",
+    "serverless-plugin-include-dependencies": "^5.0.0",
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {
+    "@aws-sdk/client-cognito-identity": "^3.0.0",
+    "@aws-sdk/client-cognito-identity-provider": "^3.0.0",
+    "@aws-sdk/client-dynamodb": "^3.0.0",
+    "@aws-sdk/lib-dynamodb": "^3.0.0",
+    "@aws-sdk/client-textract": "^3.0.0",
+    "@aws-sdk/client-s3": "^3.0.0"
+  }
+}

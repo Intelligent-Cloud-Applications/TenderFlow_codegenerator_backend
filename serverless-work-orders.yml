@@ -1,0 +1,157 @@
+service: tenderflow-work-orders-${self:provider.stage}
+frameworkVersion: "3"
+useDotenv: true
+
+plugins:
+  - serverless-dotenv-plugin
+  - serverless-esbuild
+  - serverless-plugin-common-excludes
+
+package:
+  excludeDevDependencies: false
+  individually: true
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  lambdaHashingVersion: "20201221"
+  region: ${self:custom.regions.${self:provider.stage}}
+  stage: ${opt:stage, 'prod'}
+  deploymentBucket:
+    name: tenderflow-work-orders-${self:provider.stage}
+  environment:
+    STAGE: ${env:STAGE, 'prod'}
+    WORK_ORDERS_TABLE: ${env:WORK_ORDERS_TABLE}
+    BETA_WORK_ORDERS_TABLE: ${env:BETA_WORK_ORDERS_TABLE}
+    BOQ_ITEMS_TABLE: ${env:BOQ_ITEMS_TABLE}
+    BETA_BOQ_ITEMS_TABLE: ${env:BETA_BOQ_ITEMS_TABLE}
+    COGNITO_USER_POOL_ID: ${env:COGNITO_USER_POOL_ID}
+    BETA_COGNITO_USER_POOL_ID: ${env:BETA_COGNITO_USER_POOL_ID}
+    COGNITO_CLIENT_ID: ${env:COGNITO_CLIENT_ID}
+    BETA_COGNITO_CLIENT_ID: ${env:BETA_COGNITO_CLIENT_ID}
+    COGNITO_IDENTITY_POOL_ID: ${env:COGNITO_IDENTITY_POOL_ID}
+    BETA_COGNITO_IDENTITY_POOL_ID: ${env:BETA_COGNITO_IDENTITY_POOL_ID}
+
+  iam:
+    role:
+      statements:
+        - Effect: "Allow"
+          Action:
+            - "dynamodb:*"
+            - "cognito-idp:AdminCreateUser"
+            - "cognito-idp:AdminGetUser"
+            - "cognito-idp:ListUsers"
+            - "textract:AnalyzeDocument"
+            - "textract:DetectDocumentText"
+            - "textract:StartDocumentAnalysis"
+            - "textract:GetDocumentAnalysis"
+            - "s3:GetObject"
+            - "s3:PutObject"
+          Resource: "*"
+
+custom:
+  regions:
+    prod: us-east-1
+    dev: us-east-2
+  esbuild:
+    bundle: true
+    minify: false
+    sourcemap: true
+    exclude:
+      - aws-sdk
+    target: node20
+    platform: node
+    concurrency: 10
+    packager: "npm"
+    watch:
+      pattern: ['modules/work-orders/functions/**/*.ts']
+      ignore: ['modules/work-orders/functions/**/*.test.ts', 'modules/work-orders/functions/**/*.spec.ts']
+    external:
+      - '@aws-sdk/client-cognito-identity-provider'
+      - '@aws-sdk/client-cognito-identity'
+      - '@aws-sdk/client-dynamodb'
+      - '@aws-sdk/lib-dynamodb'
+      - '@aws-sdk/client-textract'
+      - '@aws-sdk/client-s3'
+
+functions:
+  # Work Order Management
+  createWorkOrder:
+    handler: modules/work-orders/functions/work-orders/create.main
+    events:
+      - http:
+          path: /work-orders
+          method: post
+          cors: true
+
+  getWorkOrder:
+    handler: modules/work-orders/functions/work-orders/get.main
+    events:
+      - http:
+          path: /work-orders
+          method: get
+          cors: true
+      - http:
+          path: /work-orders/{institutionId}/{workOrderNumber}
+          method: get
+          cors: true
+
+  updateWorkOrder:
+    handler: modules/work-orders/functions/work-orders/update.main
+    events:
+      - http:
+          path: /work-orders/{institutionId}/{workOrderNumber}
+          method: put
+          cors: true
+
+  deleteWorkOrder:
+    handler: modules/work-orders/functions/work-orders/delete.main
+    events:
+      - http:
+          path: /work-orders/{institutionId}/{workOrderNumber}
+          method: delete
+          cors: true
+
+  # BOQ Management
+  createBOQ:
+    handler: modules/work-orders/functions/boqs/create.main
+    events:
+      - http:
+          path: /boqs
+          method: post
+          cors: true
+
+  getBOQ:
+    handler: modules/work-orders/functions/boqs/get.main
+    events:
+      - http:
+          path: /boqs
+          method: get
+          cors: true
+      - http:
+          path: /boqs/{institutionId}/{boqHeaderId}
+          method: get
+          cors: true
+      - http:
+          path: /work-orders/{institutionId}/{workOrderNumber}/boqs
+          method: get
+          cors: true
+
+  updateBOQ:
+    handler: modules/work-orders/functions/boqs/update.main
+    events:
+      - http:
+          path: /boqs/{institutionId}/{boqHeaderId}
+          method: put
+          cors: true
+
+  # OCR Extraction
+  extractOCR:
+    handler: modules/work-orders/functions/work-orders/ocr-extract.main
+    timeout: 60
+    memorySize: 1024
+    events:
+      - http:
+          path: /work-orders/ocr/extract
+          method: post
+          cors: true

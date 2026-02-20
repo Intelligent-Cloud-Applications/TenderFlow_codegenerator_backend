@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+package-lock.json
+yarn.lock
+
+# Build outputs
+dist/
+.serverless/
+*.zip
+
+# Module build outputs
+modules/*/.serverless/
+modules/*/dist/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# TypeScript
+*.tsbuildinfo
+
+# Test files
+test-events/temp-event.json
+test-documents/*.pdf
+test-documents/*.png
+test-documents/*.jpg
+test-documents/*.jpeg
+!test-documents/README.md
