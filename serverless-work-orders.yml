@@ -129,7 +129,7 @@ functions:
           method: get
           cors: true
       - http:
-          path: /boqs/{institutionId}/{boqHeaderId}
+          path: /boqs/{institutionId}/{boqId}
           method: get
           cors: true
       - http:
@@ -141,7 +141,7 @@ functions:
     handler: modules/work-orders/functions/boqs/update.main
     events:
       - http:
-          path: /boqs/{institutionId}/{boqHeaderId}
+          path: /boqs/{institutionId}/{boqId}
           method: put
           cors: true
 

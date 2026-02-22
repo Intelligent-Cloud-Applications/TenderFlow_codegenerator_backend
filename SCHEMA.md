@@ -27,10 +27,10 @@ Based on the actual database schema, here are the table structures:
 
 ### 2. BOQ_ITEMS
 - **Primary Key (PK):** `institutionId`
-- **Sort Key (SK):** `boq_header_id`
+- **Sort Key (SK):** `boq_id`
 - **Fields:**
   - institutionId (PK)
-  - boq_header_id (SK)
+  - boq_id (SK)
   - item_description
   - unit
   - quantity

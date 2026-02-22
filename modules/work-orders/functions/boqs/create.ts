@@ -6,8 +6,8 @@ const client = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(client);
 
 const TABLE_NAME = process.env.STAGE === 'prod' 
-  ? process.env.TENDERFLOW_BOQS_TABLE 
-  : process.env.BETA_TENDERFLOW_BOQS_TABLE;
+  ? process.env.BOQ_ITEMS_TABLE 
+  : process.env.BETA_BOQ_ITEMS_TABLE;
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
@@ -20,13 +20,25 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const boq = JSON.parse(event.body);
     
-    const id = boq.id || `BOQ-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    if (!boq.institutionId) {
+      return {
+        statusCode: 400,
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+        },
+        body: JSON.stringify({ error: 'institutionId is required' }),
+      };
+    }
+
+    const boqId = boq.boq_id || `BOQ-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
     
     const item = {
-      id,
+      institutionId: boq.institutionId,
+      boq_id: boqId,
       ...boq,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      created_at: boq.created_at || new Date().toISOString(),
+      updated_at: new Date().toISOString(),
     };
 
     await docClient.send(new PutCommand({

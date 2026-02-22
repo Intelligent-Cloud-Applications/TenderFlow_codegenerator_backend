@@ -6,19 +6,23 @@ const client = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(client);
 
 const TABLE_NAME = process.env.STAGE === 'prod' 
-  ? process.env.TENDERFLOW_BOQS_TABLE 
-  : process.env.BETA_TENDERFLOW_BOQS_TABLE;
+  ? process.env.BOQ_ITEMS_TABLE 
+  : process.env.BETA_BOQ_ITEMS_TABLE;
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
-    const id = event.pathParameters?.id;
-    const workOrderId = event.pathParameters?.workOrderId;
+    const institutionId = event.pathParameters?.institutionId;
+    const boqId = event.pathParameters?.boqId;
+    const workOrderNumber = event.pathParameters?.workOrderNumber;
 
-    if (id) {
+    if (institutionId && boqId) {
       // Get single BOQ
       const result = await docClient.send(new GetCommand({
         TableName: TABLE_NAME,
-        Key: { id },
+        Key: { 
+          institutionId,
+          boq_id: boqId,
+        },
       }));
 
       if (!result.Item) {
@@ -40,14 +44,33 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         },
         body: JSON.stringify(result.Item),
       };
-    } else if (workOrderId) {
-      // Get BOQs by work order ID
+    } else if (institutionId && workOrderNumber) {
+      // Get BOQs by work order (filter by work_order_number)
       const result = await docClient.send(new QueryCommand({
         TableName: TABLE_NAME,
-        IndexName: 'workOrderId-index', // Assuming GSI exists
-        KeyConditionExpression: 'workOrderId = :workOrderId',
+        KeyConditionExpression: 'institutionId = :institutionId',
+        FilterExpression: 'work_order_number = :workOrderNumber',
         ExpressionAttributeValues: {
-          ':workOrderId': workOrderId,
+          ':institutionId': institutionId,
+          ':workOrderNumber': workOrderNumber,
+        },
+      }));
+
+      return {
+        statusCode: 200,
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+        },
+        body: JSON.stringify(result.Items || []),
+      };
+    } else if (institutionId) {
+      // Get all BOQs for institution
+      const result = await docClient.send(new QueryCommand({
+        TableName: TABLE_NAME,
+        KeyConditionExpression: 'institutionId = :institutionId',
+        ExpressionAttributeValues: {
+          ':institutionId': institutionId,
         },
       }));
 

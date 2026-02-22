@@ -6,21 +6,22 @@ const client = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(client);
 
 const TABLE_NAME = process.env.STAGE === 'prod' 
-  ? process.env.TENDERFLOW_BOQS_TABLE 
-  : process.env.BETA_TENDERFLOW_BOQS_TABLE;
+  ? process.env.BOQ_ITEMS_TABLE 
+  : process.env.BETA_BOQ_ITEMS_TABLE;
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
-    const id = event.pathParameters?.id;
+    const institutionId = event.pathParameters?.institutionId;
+    const boqId = event.pathParameters?.boqId;
 
-    if (!id || !event.body) {
+    if (!institutionId || !boqId || !event.body) {
       return {
         statusCode: 400,
         headers: {
           'Content-Type': 'application/json',
           'Access-Control-Allow-Origin': '*',
         },
-        body: JSON.stringify({ error: 'BOQ ID and request body are required' }),
+        body: JSON.stringify({ error: 'institutionId, boq_id and request body are required' }),
       };
     }
 
@@ -31,20 +32,23 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const expressionAttributeValues: Record<string, any> = {};
 
     Object.keys(updateData).forEach((key) => {
-      if (key !== 'id' && key !== 'createdAt') {
+      if (key !== 'institutionId' && key !== 'boq_id' && key !== 'created_at') {
         updateExpressions.push(`#${key} = :${key}`);
         expressionAttributeNames[`#${key}`] = key;
         expressionAttributeValues[`:${key}`] = updateData[key];
       }
     });
 
-    updateExpressions.push('#updatedAt = :updatedAt');
-    expressionAttributeNames['#updatedAt'] = 'updatedAt';
-    expressionAttributeValues[':updatedAt'] = new Date().toISOString();
+    updateExpressions.push('#updated_at = :updated_at');
+    expressionAttributeNames['#updated_at'] = 'updated_at';
+    expressionAttributeValues[':updated_at'] = new Date().toISOString();
 
     const result = await docClient.send(new UpdateCommand({
       TableName: TABLE_NAME,
-      Key: { id },
+      Key: { 
+        institutionId,
+        boq_id: boqId,
+      },
       UpdateExpression: `SET ${updateExpressions.join(', ')}`,
       ExpressionAttributeNames: expressionAttributeNames,
       ExpressionAttributeValues: expressionAttributeValues,
