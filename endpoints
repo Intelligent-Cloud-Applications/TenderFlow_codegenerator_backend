@@ -1,1 +1,1 @@
-work-orders = https://yo4b65ieul.execute-api.us-east-2.amazonaws.com/dev
+work-orders =  https://va1k3623ik.execute-api.us-east-2.amazonaws.com/dev/boqs/{institutionId}/{boqId}
