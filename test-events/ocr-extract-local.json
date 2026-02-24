@@ -1,5 +1,5 @@
 {
-  "body": "{\"localFilePath\": \"test-documents/boq-specification.jpeg\"}",
+  "body": "{\"localFilePath\": \"test-documents/hi.jpeg\"}",
   "headers": {
     "Content-Type": "application/json"
   },
