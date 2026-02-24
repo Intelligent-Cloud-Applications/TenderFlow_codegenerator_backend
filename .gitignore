@@ -7,6 +7,8 @@ yarn.lock
 dist/
 .serverless/
 *.zip
+.esbuild/
+.esbuild-build/
 
 # Module build outputs
 modules/*/.serverless/

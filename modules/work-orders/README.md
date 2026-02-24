@@ -30,6 +30,47 @@ Extracts structured data from BOQ (Bill of Quantities) and specification documen
 }
 ```
 
+**Option 4: Multiple Images** (pages combined into one result)
+```json
+{
+  "localFilePaths": [
+    "test-documents/page1.jpg",
+    "test-documents/page2.jpg"
+  ]
+}
+```
+
+Or with S3:
+```json
+{
+  "s3Bucket": "your-bucket",
+  "s3Keys": ["boq/page1.jpg", "boq/page2.jpg"]
+}
+```
+
+Or base64 array (optionally with filenames for correct page order):
+```json
+{
+  "documentBytesArray": [
+    { "base64": "base64-page1...", "fileName": "1.jpeg" },
+    { "base64": "base64-page2...", "fileName": "2.jpeg" }
+  ]
+}
+```
+If `fileName`/`filename` is provided, the page number is extracted (e.g. `1.jpeg` → 1, `2.jpg` → 2) and documents are sorted so page 1 (headers) comes first. Plain strings still work: `["base64-1", "base64-2"]`.
+
+**Option 5: Numbered Images** (1.ext, 2.ext, 3.ext... – first page has headers, rest are data-only)
+```json
+{
+  "localFilePathBase": "test-documents/",
+  "pageCount": 5,
+  "extension": "jpeg"
+}
+```
+Loads `test-documents/1.jpeg`, `test-documents/2.jpeg`, ... `test-documents/5.jpeg`. Only page 1 (image `1`) contains headers; pages 2–5 are treated as data rows using those headers.
+
+Single values (`localFilePath`, `s3Key`, `documentBytes`) remain supported for one image.
+
 #### Response
 
 ```json

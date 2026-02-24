@@ -25,6 +25,8 @@ provider:
     BETA_WORK_ORDERS_TABLE: ${env:BETA_WORK_ORDERS_TABLE}
     BOQ_ITEMS_TABLE: ${env:BOQ_ITEMS_TABLE}
     BETA_BOQ_ITEMS_TABLE: ${env:BETA_BOQ_ITEMS_TABLE}
+    PURCHASE_ORDERS_TABLE: ${env:PURCHASE_ORDERS_TABLE}
+    BETA_PURCHASE_ORDERS_TABLE: ${env:BETA_PURCHASE_ORDERS_TABLE}
     COGNITO_USER_POOL_ID: ${env:COGNITO_USER_POOL_ID}
     BETA_COGNITO_USER_POOL_ID: ${env:BETA_COGNITO_USER_POOL_ID}
     COGNITO_CLIENT_ID: ${env:COGNITO_CLIENT_ID}
@@ -57,6 +59,8 @@ custom:
     bundle: true
     minify: false
     sourcemap: true
+    # Use system temp to avoid EBUSY/lock on Windows when cleaning .esbuild
+    outputWorkFolder: .esbuild-build
     exclude:
       - aws-sdk
     target: node20
@@ -142,6 +146,23 @@ functions:
     events:
       - http:
           path: /boqs/{institutionId}/{boqId}
+          method: put
+          cors: true
+
+  # Purchase Order Management
+  createPurchaseOrder:
+    handler: modules/work-orders/functions/purchase-orders/create.main
+    events:
+      - http:
+          path: /purchase-orders
+          method: post
+          cors: true
+
+  updatePurchaseOrder:
+    handler: modules/work-orders/functions/purchase-orders/update.main
+    events:
+      - http:
+          path: /purchase-orders/{institutionId}/{poNumber}
           method: put
           cors: true
 

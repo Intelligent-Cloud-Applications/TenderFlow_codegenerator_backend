@@ -1,0 +1,16 @@
+{
+  "body": "{\"institutionId\": \"inst-001\", \"work_order_number\": \"WO-2024-001\", \"items\": [{\"serialNumber\": \"1\", \"description\": \"Earth work excavation\", \"unit\": \"cum\", \"quantity\": \"108.396\", \"rate\": \"276.89\", \"amount\": \"30013.77\"}]}",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "httpMethod": "POST",
+  "path": "/boqs",
+  "pathParameters": null,
+  "queryStringParameters": null,
+  "requestContext": {
+    "requestId": "test-request-id",
+    "stage": "dev",
+    "httpMethod": "POST",
+    "path": "/boqs"
+  }
+}

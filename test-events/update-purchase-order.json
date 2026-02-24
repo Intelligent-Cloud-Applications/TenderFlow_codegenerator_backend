@@ -1,0 +1,11 @@
+{
+  "body": "{\"vendor_name\": \"ABC Supplies Pvt Ltd (Updated)\", \"contact_number\": \"+91-9876543211\", \"expected_delivery_date\": \"2024-02-20\"}",
+  "headers": { "Content-Type": "application/json" },
+  "httpMethod": "PUT",
+  "path": "/purchase-orders",
+  "pathParameters": {
+    "institutionId": "inst-001",
+    "poNumber": "PO-2024-001"
+  },
+  "queryStringParameters": null
+}
