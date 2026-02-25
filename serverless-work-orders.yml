@@ -27,6 +27,8 @@ provider:
     BETA_BOQ_ITEMS_TABLE: ${env:BETA_BOQ_ITEMS_TABLE}
     PURCHASE_ORDERS_TABLE: ${env:PURCHASE_ORDERS_TABLE}
     BETA_PURCHASE_ORDERS_TABLE: ${env:BETA_PURCHASE_ORDERS_TABLE}
+    DOCUMENTS_BUCKET: ${env:DOCUMENTS_BUCKET, 'tenderflow-documents-prod'}
+    BETA_DOCUMENTS_BUCKET: ${env:BETA_DOCUMENTS_BUCKET, 'tenderflow-documents-dev'}
     COGNITO_USER_POOL_ID: ${env:COGNITO_USER_POOL_ID}
     BETA_COGNITO_USER_POOL_ID: ${env:BETA_COGNITO_USER_POOL_ID}
     COGNITO_CLIENT_ID: ${env:COGNITO_CLIENT_ID}
@@ -77,6 +79,7 @@ custom:
       - '@aws-sdk/lib-dynamodb'
       - '@aws-sdk/client-textract'
       - '@aws-sdk/client-s3'
+      - '@aws-sdk/s3-request-presigner'
 
 functions:
   # Work Order Management
@@ -164,6 +167,15 @@ functions:
       - http:
           path: /purchase-orders/{institutionId}/{poNumber}
           method: put
+          cors: true
+
+  # Document Upload (presigned URL)
+  getUploadUrl:
+    handler: modules/work-orders/functions/work-orders/upload-url.main
+    events:
+      - http:
+          path: /work-orders/upload-url
+          method: post
           cors: true
 
   # OCR Extraction
