@@ -53,7 +53,10 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
             ContentType: contentType,
         });
 
-        const uploadUrl = await getSignedUrl(s3Client, command, { expiresIn: 300 });
+        const uploadUrl = await getSignedUrl(s3Client, command, {
+            expiresIn: 300,
+            unhoistableHeaders: new Set(['x-amz-checksum-crc32']),
+        });
 
         // The public URL where the file will be accessible after upload
         const fileUrl = `https://${BUCKET_NAME}.s3.amazonaws.com/${s3Key}`;
