@@ -28,7 +28,7 @@ provider:
     PURCHASE_ORDERS_TABLE: ${env:PURCHASE_ORDERS_TABLE}
     BETA_PURCHASE_ORDERS_TABLE: ${env:BETA_PURCHASE_ORDERS_TABLE}
     DOCUMENTS_BUCKET: ${env:DOCUMENTS_BUCKET, 'tenderflow-documents-prod'}
-    BETA_DOCUMENTS_BUCKET: ${env:BETA_DOCUMENTS_BUCKET, 'tenderflow-documents-dev'}
+    BETA_DOCUMENTS_BUCKET: ${env:BETA_DOCUMENTS_BUCKET, 'tenderflow-documents-beta'}
     COGNITO_USER_POOL_ID: ${env:COGNITO_USER_POOL_ID}
     BETA_COGNITO_USER_POOL_ID: ${env:BETA_COGNITO_USER_POOL_ID}
     COGNITO_CLIENT_ID: ${env:COGNITO_CLIENT_ID}
@@ -159,6 +159,18 @@ functions:
       - http:
           path: /purchase-orders
           method: post
+          cors: true
+
+  getPurchaseOrder:
+    handler: modules/work-orders/functions/purchase-orders/get.main
+    events:
+      - http:
+          path: /purchase-orders
+          method: get
+          cors: true
+      - http:
+          path: /purchase-orders/{institutionId}/{poNumber}
+          method: get
           cors: true
 
   updatePurchaseOrder:

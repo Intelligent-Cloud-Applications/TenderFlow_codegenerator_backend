@@ -47,18 +47,22 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         const s3Key = `documents/${institutionId || 'default'}/${timestamp}_${sanitizedName}`;
 
         // Generate presigned PUT URL (valid for 5 minutes)
-        // NOTE: Do NOT include ContentType in the command — it becomes a signed
-        // header and any mismatch causes a 403 that the browser reports as CORS.
+        // Include ContentType to ensure proper handling by S3
         const command = new PutObjectCommand({
             Bucket: BUCKET_NAME,
             Key: s3Key,
+            ContentType: contentType,
+            // Allow browser to set additional headers
+            Metadata: {
+                'original-filename': fileName,
+            },
         });
+
+        console.log('command', command);
+        
 
         const uploadUrl = await getSignedUrl(s3Client, command, {
             expiresIn: 300,
-            // Only sign the host header; prevents SDK-generated checksum headers
-            // from being included in the signature (browser won't send them).
-            signableHeaders: new Set(['host']),
         });
 
         // The public URL where the file will be accessible after upload

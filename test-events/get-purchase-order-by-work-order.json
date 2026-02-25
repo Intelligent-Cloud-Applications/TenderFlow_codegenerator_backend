@@ -1,0 +1,11 @@
+{
+  "pathParameters": {
+    "institutionId": "inst-001"
+  },
+  "queryStringParameters": {
+    "work_order_number": "WO-2024-001"
+  },
+  "headers": { "Content-Type": "application/json" },
+  "httpMethod": "GET",
+  "path": "/purchase-orders/inst-001"
+}

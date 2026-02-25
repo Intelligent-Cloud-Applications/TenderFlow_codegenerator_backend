@@ -1,0 +1,10 @@
+{
+  "pathParameters": {
+    "institutionId": "inst-001",
+    "poNumber": "PO-2024-001"
+  },
+  "queryStringParameters": null,
+  "headers": { "Content-Type": "application/json" },
+  "httpMethod": "GET",
+  "path": "/purchase-orders/inst-001/PO-2024-001"
+}

@@ -1,0 +1,7 @@
+{
+  "pathParameters": null,
+  "queryStringParameters": null,
+  "headers": { "Content-Type": "application/json" },
+  "httpMethod": "GET",
+  "path": "/purchase-orders"
+}

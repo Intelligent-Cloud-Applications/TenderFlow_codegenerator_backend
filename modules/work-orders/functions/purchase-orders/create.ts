@@ -53,6 +53,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       expected_delivery_date: data.expected_delivery_date ?? '',
       created_at: data.created_at ?? now,
       updated_at: now,
+      ...data,
     };
 
     if (data.email != null && data.email !== '') {
