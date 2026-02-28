@@ -83,7 +83,7 @@ functions:
           method: get
           cors: true
       - http:
-          path: /items/{institutionId}/{productId}
+          path: /items/{institutionId}/{itemId}
           method: get
           cors: true
 
@@ -91,7 +91,7 @@ functions:
     handler: modules/inventory/functions/items/update.main
     events:
       - http:
-          path: /items/{institutionId}/{productId}
+          path: /items/{institutionId}/{itemId}
           method: put
           cors: true
 
@@ -116,7 +116,7 @@ functions:
           method: get
           cors: true
       - http:
-          path: /items/{institutionId}/{productId}/stocks
+          path: /items/{institutionId}/{itemId}/stocks
           method: get
           cors: true
 

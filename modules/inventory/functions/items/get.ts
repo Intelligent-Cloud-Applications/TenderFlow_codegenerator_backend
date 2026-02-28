@@ -12,14 +12,14 @@ const TABLE_NAME = process.env.STAGE === 'prod'
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
     const institutionId = event.pathParameters?.institutionId;
-    const productId = event.pathParameters?.productId;
+    const itemId = event.pathParameters?.itemId;
 
-    if (institutionId && productId) {
+    if (institutionId && itemId) {
       const result = await docClient.send(new GetCommand({
         TableName: TABLE_NAME,
         Key: { 
           institutionId,
-          product_id: productId,
+          item_id: itemId,
         },
       }));
 

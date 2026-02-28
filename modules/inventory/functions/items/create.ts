@@ -20,22 +20,23 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const item = JSON.parse(event.body);
     
-    if (!item.institutionId || !item.product_id) {
+    if (!item.institutionId || !item.item_id) {
       return {
         statusCode: 400,
         headers: {
           'Content-Type': 'application/json',
           'Access-Control-Allow-Origin': '*',
         },
-        body: JSON.stringify({ error: 'institutionId and product_id are required' }),
+        body: JSON.stringify({ error: 'institutionId and item_id are required' }),
       };
     }
     
     const itemData = {
       institutionId: item.institutionId,
-      product_id: item.product_id,
+      item_id: item.item_id,
       rate: item.rate || 0,
       amount: item.amount || 0,
+      category: item.category,
     };
 
     await docClient.send(new PutCommand({

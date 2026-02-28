@@ -12,16 +12,16 @@ const TABLE_NAME = process.env.STAGE === 'prod'
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
     const institutionId = event.pathParameters?.institutionId;
-    const productId = event.pathParameters?.productId;
+    const itemId = event.pathParameters?.itemId;
 
-    if (!institutionId || !productId || !event.body) {
+    if (!institutionId || !itemId || !event.body) {
       return {
         statusCode: 400,
         headers: {
           'Content-Type': 'application/json',
           'Access-Control-Allow-Origin': '*',
         },
-        body: JSON.stringify({ error: 'institutionId, product_id and request body are required' }),
+        body: JSON.stringify({ error: 'institutionId, item_id and request body are required' }),
       };
     }
 
@@ -32,7 +32,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const expressionAttributeValues: Record<string, any> = {};
 
     Object.keys(updateData).forEach((key) => {
-      if (key !== 'institutionId' && key !== 'product_id') {
+      if (key !== 'institutionId' && key !== 'item_id') {
         updateExpressions.push(`#${key} = :${key}`);
         expressionAttributeNames[`#${key}`] = key;
         expressionAttributeValues[`:${key}`] = updateData[key];
@@ -43,7 +43,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       TableName: TABLE_NAME,
       Key: { 
         institutionId,
-        product_id: productId,
+        item_id: itemId,
       },
       UpdateExpression: `SET ${updateExpressions.join(', ')}`,
       ExpressionAttributeNames: expressionAttributeNames,
