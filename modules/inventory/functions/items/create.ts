@@ -35,8 +35,9 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       institutionId: item.institutionId,
       item_id: item.item_id,
       rate: item.rate || 0,
-      amount: item.amount || 0,
+      unit: item.unit,
       category: item.category,
+      ...item,
     };
 
     await docClient.send(new PutCommand({
