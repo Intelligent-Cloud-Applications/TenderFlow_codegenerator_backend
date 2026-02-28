@@ -83,6 +83,10 @@ functions:
           method: get
           cors: true
       - http:
+          path: /items/{institutionId}
+          method: get
+          cors: true
+      - http:
           path: /items/{institutionId}/{itemId}
           method: get
           cors: true

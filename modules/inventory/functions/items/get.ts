@@ -11,9 +11,21 @@ const TABLE_NAME = process.env.STAGE === 'prod'
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
-    const institutionId = event.pathParameters?.institutionId;
-    const itemId = event.pathParameters?.itemId;
+    const institutionId = event.pathParameters?.institutionId || event.queryStringParameters?.institutionId;
+    const itemId = event.pathParameters?.itemId || event.queryStringParameters?.item_id;
 
+    if (!institutionId) {
+      return {
+        statusCode: 400,
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+        },
+        body: JSON.stringify({ error: 'institutionId is required' }),
+      };
+    }
+
+    // If both institutionId and itemId are provided, get single item
     if (institutionId && itemId) {
       const result = await docClient.send(new GetCommand({
         TableName: TABLE_NAME,
@@ -42,28 +54,27 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         },
         body: JSON.stringify(result.Item),
       };
-    } else {
-      const result = await docClient.send(new ScanCommand({
-        TableName: TABLE_NAME,
-        ...(institutionId && {
-          FilterExpression: 'institutionId = :institutionId',
-          ExpressionAttributeValues: {
-            ':institutionId': institutionId,
-          },
-        }),
-      }));
-
-      return {
-        statusCode: 200,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-        },
-        body: JSON.stringify(result.Items || []),
-      };
     }
+
+    // If only institutionId is provided, get all items for that institution
+    const result = await docClient.send(new ScanCommand({
+      TableName: TABLE_NAME,
+      FilterExpression: 'institutionId = :institutionId',
+      ExpressionAttributeValues: {
+        ':institutionId': institutionId,
+      },
+    }));
+
+    return {
+      statusCode: 200,
+      headers: {
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*',
+      },
+      body: JSON.stringify(result.Items || []),
+    };
   } catch (error) {
-    console.error('Error getting item:', error);
+    console.error('Error getting items:', error);
     return {
       statusCode: 500,
       headers: {
