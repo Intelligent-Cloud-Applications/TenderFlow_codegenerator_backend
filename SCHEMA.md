@@ -80,10 +80,10 @@ Based on the actual database schema, here are the table structures:
 
 ### 6. ITEMS
 - **Primary Key (PK):** `institutionId`
-- **Sort Key (SK):** `product_id`
+- **Sort Key (SK):** `item_id`
 - **Fields:**
   - institutionId (PK)
-  - product_id (SK)
+  - item_id (SK)
   - rate
   - amount
 
@@ -97,6 +97,24 @@ Based on the actual database schema, here are the table structures:
   - quantity
   - added_by
   - verified_by
+
+### 8. ACTIONS
+- **Primary Key (PK):** `institutionId`
+- **Sort Key (SK):** `action_id`
+- **Fields:**
+  - institutionId (PK)
+  - action_id (SK)
+  - action_type (required, validated against allowed values)
+  - created_at
+  - updated_at
+  - (other fields from frontend)
+- **Allowed action_type values:**
+  - Work Orders: `Create_WO`, `Verify_WO`, `Update_WO`, `delete_WO`
+  - Purchase Orders: `Create_PO`, `Verify_PO`, `Update_PO`, `delete_PO`
+  - Items: `Create_item`, `update_item`, `delete_item`
+  - Requisitions: `Create_Requisition`, `Update_Requisition`, `Verify_Requisition`, `Delete_Requisition`
+  - Reconciliations: `Create_Reconciliation`, `Update_Reconciliation`, `Verify_Reconciliation`, `Delete_Reconciliation`
+  - Issues: `Create_Issue`, `Update_Issue`, `Verify_Issue`, `Delete_Issue`
 
 ## Access Patterns
 

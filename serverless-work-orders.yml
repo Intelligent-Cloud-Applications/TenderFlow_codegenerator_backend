@@ -27,6 +27,8 @@ provider:
     BETA_BOQ_ITEMS_TABLE: ${env:BETA_BOQ_ITEMS_TABLE}
     PURCHASE_ORDERS_TABLE: ${env:PURCHASE_ORDERS_TABLE}
     BETA_PURCHASE_ORDERS_TABLE: ${env:BETA_PURCHASE_ORDERS_TABLE}
+    ACTIONS_TABLE: ${env:ACTIONS_TABLE}
+    BETA_ACTIONS_TABLE: ${env:BETA_ACTIONS_TABLE}
     DOCUMENTS_BUCKET: ${env:DOCUMENTS_BUCKET, 'tenderflow-documents-prod'}
     BETA_DOCUMENTS_BUCKET: ${env:BETA_DOCUMENTS_BUCKET, 'tenderflow-documents-beta'}
     COGNITO_USER_POOL_ID: ${env:COGNITO_USER_POOL_ID}
@@ -198,5 +200,14 @@ functions:
     events:
       - http:
           path: /work-orders/ocr/extract
+          method: post
+          cors: true
+
+  # Actions Management
+  createAction:
+    handler: modules/work-orders/functions/actions/create.main
+    events:
+      - http:
+          path: /actions
           method: post
           cors: true

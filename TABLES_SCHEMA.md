@@ -9,8 +9,9 @@
 | 3 | BILLS | institutionId | bill_number |
 | 4 | PURCHASE_ORDERS | institutionId | po_number |
 | 5 | VENDORS | institutionId | vendor_name |
-| 6 | ITEMS | institutionId | product_id |
+| 6 | ITEMS | institutionId | item_id |
 | 7 | STOCKS | institutionId | stock_id |
+| 8 | ACTIONS | institutionId | action_id |
 
 ---
 
@@ -60,7 +61,7 @@
 | Key Type | Key Name |
 |----------|----------|
 | **Primary Key (PK)** | institutionId |
-| **Sort Key (SK)** | product_id |
+| **Sort Key (SK)** | item_id |
 
 ---
 
@@ -69,6 +70,14 @@
 |----------|----------|
 | **Primary Key (PK)** | institutionId |
 | **Sort Key (SK)** | stock_id |
+
+---
+
+### 8. ACTIONS
+| Key Type | Key Name |
+|----------|----------|
+| **Primary Key (PK)** | institutionId |
+| **Sort Key (SK)** | action_id |
 
 ---
 
@@ -83,6 +92,7 @@
 | VENDORS | VENDORS_TABLE | BETA_VENDORS_TABLE |
 | ITEMS | ITEMS_TABLE | BETA_ITEMS_TABLE |
 | STOCKS | STOCKS_TABLE | BETA_STOCKS_TABLE |
+| ACTIONS | ACTIONS_TABLE | BETA_ACTIONS_TABLE |
 
 ---
 

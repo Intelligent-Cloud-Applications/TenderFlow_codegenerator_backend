@@ -1,6 +1,6 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, GetCommand, ScanCommand } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocumentClient, GetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 
 const client = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(client);
@@ -56,10 +56,10 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    // If only institutionId is provided, get all items for that institution
-    const result = await docClient.send(new ScanCommand({
+    // If only institutionId is provided, get all items for that institution (using Query - more efficient)
+    const result = await docClient.send(new QueryCommand({
       TableName: TABLE_NAME,
-      FilterExpression: 'institutionId = :institutionId',
+      KeyConditionExpression: 'institutionId = :institutionId',
       ExpressionAttributeValues: {
         ':institutionId': institutionId,
       },

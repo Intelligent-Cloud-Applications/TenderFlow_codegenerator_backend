@@ -116,6 +116,10 @@ functions:
           method: get
           cors: true
       - http:
+          path: /stocks/{institutionId}
+          method: get
+          cors: true
+      - http:
           path: /stocks/{institutionId}/{stockId}
           method: get
           cors: true
