@@ -13,34 +13,34 @@ const TABLE_NAME = process.env.STAGE === 'prod'
 // Allowed action types
 const ALLOWED_ACTION_TYPES = [
   // Work Order actions
-  'Create_WO',
-  'Verify_WO',
-  'Update_WO',
+  'create_WO',
+  'verify_WO',
+  'update_WO',
   'delete_WO',
   // Purchase Order actions
-  'Create_PO',
-  'Verify_PO',
-  'Update_PO',
+  'create_PO',
+  'verify_PO',
+  'update_PO',
   'delete_PO',
   // Item actions
-  'Create_item',
+  'create_item',
   'update_item',
   'delete_item',
   // Requisition actions
-  'Create_Requisition',
-  'Update_Requisition',
-  'Verify_Requisition',
-  'Delete_Requisition',
+  'create_Requisition',
+  'update_Requisition',
+  'verify_Requisition',
+  'delete_Requisition',
   // Reconciliation actions
-  'Create_Reconciliation',
-  'Update_Reconciliation',
-  'Verify_Reconciliation',
-  'Delete_Reconciliation',
+  'create_Reconciliation',
+  'update_Reconciliation',
+  'verify_Reconciliation',
+  'delete_Reconciliation',
   // Issue actions
-  'Create_Issue',
-  'Update_Issue',
-  'Verify_Issue',
-  'Delete_Issue',
+  'create_Issue',
+  'update_Issue',
+  'verify_Issue',
+  'delete_Issue',
 ];
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
