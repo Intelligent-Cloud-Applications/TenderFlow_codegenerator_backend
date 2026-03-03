@@ -211,3 +211,19 @@ functions:
           path: /actions
           method: post
           cors: true
+
+  getAction:
+    handler: modules/work-orders/functions/actions/get.main
+    events:
+      - http:
+          path: /actions
+          method: get
+          cors: true
+      - http:
+          path: /actions/{institutionId}
+          method: get
+          cors: true
+      - http:
+          path: /actions/{institutionId}/{actionId}
+          method: get
+          cors: true
