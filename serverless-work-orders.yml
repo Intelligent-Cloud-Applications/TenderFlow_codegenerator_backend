@@ -37,6 +37,9 @@ provider:
     BETA_COGNITO_CLIENT_ID: ${env:BETA_COGNITO_CLIENT_ID}
     COGNITO_IDENTITY_POOL_ID: ${env:COGNITO_IDENTITY_POOL_ID}
     BETA_COGNITO_IDENTITY_POOL_ID: ${env:BETA_COGNITO_IDENTITY_POOL_ID}
+        # Profile
+    PROFILE_TABLE: ${env:PROFILE_TABLE}
+    BETA_PROFILE_TABLE: ${env:BETA_PROFILE_TABLE}
 
   iam:
     role:
@@ -227,3 +230,13 @@ functions:
           path: /actions/{institutionId}/{actionId}
           method: get
           cors: true
+
+      # Profile Management
+  getProfile:
+    handler: functions/profile/get.main
+    events:
+      - http:
+          path: /profile/{institutionId}
+          method: get
+          cors: true
+          authorizer: aws_iam

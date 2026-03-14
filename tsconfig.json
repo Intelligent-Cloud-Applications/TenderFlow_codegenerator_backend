@@ -3,6 +3,7 @@
     "target": "ES2020",
     "module": "commonjs",
     "lib": ["ES2020"],
+    "types": ["node"],
     "outDir": "./dist",
     "rootDir": "./",
     "strict": true,
@@ -15,6 +16,6 @@
     "declarationMap": true,
     "sourceMap": true
   },
-  "include": ["functions/**/*"],
+  "include": ["functions/**/*", "modules/**/*"],
   "exclude": ["node_modules", "dist", ".serverless"]
 }
