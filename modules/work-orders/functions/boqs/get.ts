@@ -13,7 +13,11 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
   try {
     const institutionId = event.pathParameters?.institutionId;
     const boqId = event.pathParameters?.boqId;
-    const workOrderNumber = event.pathParameters?.workOrderNumber;
+    // Decode work order number to handle URL-encoded values (e.g., IND/01/001 -> IND%2F01%2F001)
+    // Also handles plain numbers (e.g., 12345)
+    const workOrderNumber = event.pathParameters?.workOrderNumber 
+      ? decodeURIComponent(event.pathParameters.workOrderNumber)
+      : undefined;
 
     if (institutionId && boqId) {
       // Get single BOQ
