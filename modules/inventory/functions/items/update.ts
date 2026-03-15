@@ -11,8 +11,14 @@ const TABLE_NAME = process.env.STAGE === 'prod'
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
-    const institutionId = event.pathParameters?.institutionId;
-    const itemId = event.pathParameters?.itemId;
+    // Decode path parameters to handle URL-encoded values (e.g., IND/01/001 -> IND%2F01%2F001)
+    // Also handles plain numbers/strings
+    const institutionId = event.pathParameters?.institutionId 
+      ? decodeURIComponent(event.pathParameters.institutionId)
+      : undefined;
+    const itemId = event.pathParameters?.itemId 
+      ? decodeURIComponent(event.pathParameters.itemId)
+      : undefined;
 
     if (!institutionId || !itemId || !event.body) {
       return {

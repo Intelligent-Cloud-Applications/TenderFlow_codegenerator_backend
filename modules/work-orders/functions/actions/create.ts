@@ -16,12 +16,14 @@ const ALLOWED_ACTION_TYPES = [
   'create_WO',
   'verify_WO',
   'update_WO',
-  'delete_WO',
+  'cancel_WO',
+  'complete_WO',
   // Purchase Order actions
   'create_PO',
   'verify_PO',
   'update_PO',
-  'delete_PO',
+  'cancel_PO',
+  'complete_PO',
   // Item actions
   'create_item',
   'update_item',
@@ -30,17 +32,27 @@ const ALLOWED_ACTION_TYPES = [
   'create_Requisition',
   'update_Requisition',
   'verify_Requisition',
-  'delete_Requisition',
+  'cancel_Requisition',
   // Reconciliation actions
   'create_Reconciliation',
   'update_Reconciliation',
   'verify_Reconciliation',
-  'delete_Reconciliation',
+  'cancel_Reconciliation',
   // Issue actions
   'create_Issue',
   'update_Issue',
-  'verify_Issue',
-  'delete_Issue',
+  'cancel_Issue',
+
+  //return actions
+  'create_Return',
+  'update_Return',
+  'cancel_Return',
+  'complete_Return',
+
+  //adjustment actions
+  'create_Adjustment',
+  'update_Adjustment',
+  'cancel_Adjustment',
 ];
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
@@ -98,7 +110,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
 
     // Generate action_id if not provided
-    const action_id = actionData.action_id || `ACT-${randomUUID()}`;
+    const action_id = actionData.action_id || `${randomUUID()}`;
     
     const action = {
       institutionId: actionData.institutionId,
