@@ -42,6 +42,9 @@ const ALLOWED_ACTION_TYPES = [
   'create_Issue',
   'update_Issue',
   'cancel_Issue',
+  'issue_Item',
+  'return_Item',
+  'adjust_Item',
 
   //return actions
   'create_Return',
