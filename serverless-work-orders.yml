@@ -240,3 +240,12 @@ functions:
           method: get
           cors: true
           authorizer: aws_iam
+
+  createProfile:
+    handler: functions/profile/create.main
+    events:
+      - http:
+          path: /profile/{institutionId}
+          method: post
+          cors: true
+          authorizer: aws_iam

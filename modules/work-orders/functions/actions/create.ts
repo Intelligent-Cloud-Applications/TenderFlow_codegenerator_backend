@@ -28,6 +28,9 @@ const ALLOWED_ACTION_TYPES = [
   'create_item',
   'update_item',
   'delete_item',
+  'issue_item',
+  'return_item',
+  'adjust_item',
   // Requisition actions
   'create_Requisition',
   'update_Requisition',
@@ -38,13 +41,12 @@ const ALLOWED_ACTION_TYPES = [
   'update_Reconciliation',
   'verify_Reconciliation',
   'cancel_Reconciliation',
+
   // Issue actions
   'create_Issue',
   'update_Issue',
   'cancel_Issue',
-  'issue_Item',
-  'return_Item',
-  'adjust_Item',
+
 
   //return actions
   'create_Return',
