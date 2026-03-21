@@ -249,3 +249,11 @@ functions:
           method: post
           cors: true
           authorizer: aws_iam
+
+  listProfiles:
+    handler: functions/profile/list.main
+    events:
+      - http:
+          path: /profilelist/{institutionId}
+          method: get
+          cors: true

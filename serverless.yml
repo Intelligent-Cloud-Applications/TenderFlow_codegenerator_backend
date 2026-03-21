@@ -350,3 +350,11 @@ functions:
           path: /profile/{institutionId}
           method: get
           cors: true
+
+  listProfiles:
+    handler: functions/profile/list.main
+    events:
+      - http:
+          path: /profilelist/{institutionId}
+          method: get
+          cors: true
