@@ -46,6 +46,7 @@ provider:
     # Profile
     PROFILE_TABLE: ${env:PROFILE_TABLE}
     BETA_PROFILE_TABLE: ${env:BETA_PROFILE_TABLE}
+    
 
   iam:
     role:
@@ -343,6 +344,14 @@ functions:
           cors: true
 
   # Profile Management
+  createStaff:
+    handler: functions/profile/create-staff.main
+    events:
+      - http:
+          path: /profile/staff/{institutionId}
+          method: post
+          cors: true
+
   getProfile:
     handler: functions/profile/get.main
     events:
@@ -358,3 +367,12 @@ functions:
           path: /profilelist/{institutionId}
           method: get
           cors: true
+
+  getProfileUploadUrl:
+    handler: functions/profile/upload-url.main
+    events:
+      - http:
+          path: /profile/upload-url
+          method: post
+          cors: true
+
