@@ -49,7 +49,10 @@ provider:
             - "dynamodb:*"
             - "cognito-idp:AdminCreateUser"
             - "cognito-idp:AdminGetUser"
+            - "cognito-idp:AdminSetUserPassword"
+            - "cognito-idp:AdminInitiateAuth"
             - "cognito-idp:ListUsers"
+            - "cognito-identity:GetId"
             - "textract:AnalyzeDocument"
             - "textract:DetectDocumentText"
             - "textract:StartDocumentAnalysis"
@@ -241,6 +244,14 @@ functions:
           cors: true
           authorizer: aws_iam
 
+  createStaff:
+    handler: functions/profile/create-staff.main
+    events:
+      - http:
+          path: /profile/staff/{institutionId}
+          method: post
+          cors: true
+
   createProfile:
     handler: functions/profile/create.main
     events:
@@ -249,3 +260,20 @@ functions:
           method: post
           cors: true
           authorizer: aws_iam
+
+  listProfiles:
+    handler: functions/profile/list.main
+    events:
+      - http:
+          path: /profilelist/{institutionId}
+          method: get
+          cors: true
+
+
+  getProfileUploadUrl:
+    handler: functions/profile/upload-url.main
+    events:
+      - http:
+          path: /profile/upload-url
+          method: post
+          cors: true
