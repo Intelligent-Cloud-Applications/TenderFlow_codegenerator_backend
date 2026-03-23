@@ -11,8 +11,24 @@ const TABLE_NAME = process.env.STAGE === 'prod'
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
-    const institutionId = event.pathParameters?.institutionId;
-    const workOrderNumber = event.pathParameters?.workOrderNumber;
+    const rawInstitutionId = event.pathParameters?.institutionId;
+    const rawWorkOrderNumber = event.pathParameters?.workOrderNumber;
+
+    let institutionId: string | undefined;
+    let workOrderNumber: string | undefined;
+    try {
+      institutionId = rawInstitutionId ? decodeURIComponent(rawInstitutionId) : undefined;
+      workOrderNumber = rawWorkOrderNumber ? decodeURIComponent(rawWorkOrderNumber) : undefined;
+    } catch {
+      return {
+        statusCode: 400,
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+        },
+        body: JSON.stringify({ error: 'Invalid URL-encoded path parameters' }),
+      };
+    }
 
     if (!institutionId || !workOrderNumber) {
       return {
