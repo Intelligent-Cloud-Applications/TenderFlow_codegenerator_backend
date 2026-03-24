@@ -352,6 +352,14 @@ functions:
           method: post
           cors: true
 
+  updateStaff:
+    handler: functions/profile/update-staff.main
+    events:
+      - http:
+          path: /profile/staff/{institutionId}/{cognitoId}
+          method: put
+          cors: true
+
   getProfile:
     handler: functions/profile/get.main
     events:
