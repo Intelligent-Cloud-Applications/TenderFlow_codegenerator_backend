@@ -29,6 +29,8 @@ provider:
     BETA_PURCHASE_ORDERS_TABLE: ${env:BETA_PURCHASE_ORDERS_TABLE}
     ACTIONS_TABLE: ${env:ACTIONS_TABLE}
     BETA_ACTIONS_TABLE: ${env:BETA_ACTIONS_TABLE}
+    VENDORS_TABLE: ${env:VENDORS_TABLE}
+    BETA_VENDORS_TABLE: ${env:BETA_VENDORS_TABLE}
     DOCUMENTS_BUCKET: ${env:DOCUMENTS_BUCKET, 'tenderflow-documents-prod'}
     BETA_DOCUMENTS_BUCKET: ${env:BETA_DOCUMENTS_BUCKET, 'tenderflow-documents-beta'}
     COGNITO_USER_POOL_ID: ${env:COGNITO_USER_POOL_ID}
@@ -232,6 +234,51 @@ functions:
       - http:
           path: /actions/{institutionId}/{actionId}
           method: get
+          cors: true
+
+  # Vendors Management
+  createVendor:
+    handler: modules/work-orders/functions/vendors/create.main
+    events:
+      - http:
+          path: /vendors
+          method: post
+          cors: true
+
+  getVendor:
+    handler: modules/work-orders/functions/vendors/get.main
+    events:
+      - http:
+          path: /vendors/{institutionId}/{vendorId}
+          method: get
+          cors: true
+
+  listVendors:
+    handler: modules/work-orders/functions/vendors/list.main
+    events:
+      - http:
+          path: /vendors
+          method: get
+          cors: true
+      - http:
+          path: /vendors/{institutionId}
+          method: get
+          cors: true
+
+  updateVendor:
+    handler: modules/work-orders/functions/vendors/update.main
+    events:
+      - http:
+          path: /vendors/{institutionId}/{vendorId}
+          method: put
+          cors: true
+
+  deleteVendor:
+    handler: modules/work-orders/functions/vendors/delete.main
+    events:
+      - http:
+          path: /vendors/{institutionId}/{vendorId}
+          method: delete
           cors: true
 
       # Profile Management
