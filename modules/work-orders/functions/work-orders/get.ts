@@ -12,7 +12,21 @@ const TABLE_NAME = process.env.STAGE === 'prod'
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
     const institutionId = event.pathParameters?.institutionId;
-    const workOrderNumber = event.pathParameters?.workOrderNumber;
+    let workOrderNumber = event.pathParameters?.workOrderNumber;
+    if (workOrderNumber) {
+      try {
+        // Handle double-encoded slashes and other characters
+        workOrderNumber = decodeURIComponent(workOrderNumber);
+        if (workOrderNumber.includes('%')) {
+          workOrderNumber = decodeURIComponent(workOrderNumber);
+        }
+      } catch (e) {
+        console.warn('Failed to fully decode workOrderNumber:', e);
+      }
+    }
+
+    console.log(institutionId, workOrderNumber);
+
 
     if (institutionId && workOrderNumber) {
       // Get single work order using composite key
