@@ -33,6 +33,8 @@ provider:
     BETA_BILLS_TABLE: ${env:BETA_BILLS_TABLE}
     COGNITO_USER_POOL_ID: ${env:COGNITO_USER_POOL_ID}
     BETA_COGNITO_USER_POOL_ID: ${env:BETA_COGNITO_USER_POOL_ID}
+    DOCUMENTS_BUCKET: ${env:DOCUMENTS_BUCKET, 'tenderflow-documents-prod'}
+    BETA_DOCUMENTS_BUCKET: ${env:BETA_DOCUMENTS_BUCKET, 'tenderflow-documents-beta'}
 
   iam:
     role:
@@ -40,6 +42,8 @@ provider:
         - Effect: "Allow"
           Action:
             - "dynamodb:*"
+            - "s3:GetObject"
+            - "s3:PutObject"
           Resource: "*"
 
 custom:
@@ -151,4 +155,13 @@ functions:
       - http:
           path: /dashboard/financial-summary
           method: get
+          cors: true
+
+  # Document Upload (presigned URL)
+  getUploadUrl:
+    handler: modules/inventory/functions/stocks/upload-url.main
+    events:
+      - http:
+          path: /inventory/upload-url
+          method: post
           cors: true
