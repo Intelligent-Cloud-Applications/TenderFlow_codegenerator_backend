@@ -182,6 +182,14 @@ functions:
           method: put
           cors: true
 
+  deleteBOQ:
+    handler: modules/work-orders/functions/boqs/delete.main
+    events:
+      - http:
+          path: /boqs/{institutionId}/{boqId}
+          method: delete
+          cors: true
+
   # Purchase Order Management
   createPurchaseOrder:
     handler: modules/work-orders/functions/purchase-orders/create.main
