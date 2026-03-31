@@ -12,8 +12,29 @@ const TABLE_NAME = process.env.STAGE === 'prod'
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
     const institutionId = event.pathParameters?.institutionId;
-    const poNumber = event.pathParameters?.poNumber;
-    const workOrderNumber = event.queryStringParameters?.work_order_number;
+    let poNumber = event.pathParameters?.poNumber;
+    if (poNumber) {
+      try {
+        poNumber = decodeURIComponent(poNumber);
+        if (poNumber.includes('%')) {
+          poNumber = decodeURIComponent(poNumber);
+        }
+      } catch (e) {
+        console.warn('Failed to fully decode poNumber:', e);
+      }
+    }
+
+    let workOrderNumber = event.queryStringParameters?.work_order_number;
+    if (workOrderNumber) {
+      try {
+        workOrderNumber = decodeURIComponent(workOrderNumber);
+        if (workOrderNumber.includes('%')) {
+          workOrderNumber = decodeURIComponent(workOrderNumber);
+        }
+      } catch (e) {
+        console.warn('Failed to fully decode workOrderNumber:', e);
+      }
+    }
 
     if (institutionId && poNumber) {
       // Get single purchase order
