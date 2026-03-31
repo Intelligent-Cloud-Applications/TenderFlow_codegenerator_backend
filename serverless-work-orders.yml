@@ -101,6 +101,22 @@ functions:
           method: post
           cors: true
 
+  listWorkOrderDepartments:
+    handler: modules/work-orders/functions/work-orders/list-departments.main
+    events:
+      - http:
+          path: /wo/list-work-orders
+          method: get
+          cors: true
+
+  listWorkOrderDivisions:
+    handler: modules/work-orders/functions/work-orders/list-divisions.main
+    events:
+      - http:
+          path: /wo/list-work-orders/{deptName}
+          method: get
+          cors: true
+
   getWorkOrder:
     handler: modules/work-orders/functions/work-orders/get.main
     events:
@@ -110,6 +126,10 @@ functions:
           cors: true
       - http:
           path: /work-orders/{institutionId}/{workOrderNumber}
+          method: get
+          cors: true
+      - http:
+          path: /list-work-orders/{deptName}/{division}
           method: get
           cors: true
 

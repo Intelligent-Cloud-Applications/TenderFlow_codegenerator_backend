@@ -8,46 +8,91 @@ const docClient = DynamoDBDocumentClient.from(client);
 const TABLE_NAME = process.env.STAGE === 'prod' 
   ? process.env.WORK_ORDERS_TABLE 
   : process.env.BETA_WORK_ORDERS_TABLE;
-//hello
+
+const HEADERS = {
+  'Content-Type': 'application/json',
+  'Access-Control-Allow-Origin': '*',
+};
+
+type WorkOrderStatus = 'pending' | 'verified' | 'completed' | 'boqPending';
+
+function stripWrappingQuotes(value: string): string {
+  const trimmed = value.trim();
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1);
+  }
+  return trimmed;
+}
+
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
     if (!event.body) {
       return {
         statusCode: 400,
+        headers: HEADERS,
         body: JSON.stringify({ error: 'Request body is required' }),
       };
     }
 
-    const workOrder = JSON.parse(event.body);
-    
-    // Validate required fields
-    if (!workOrder.institutionId) {
+    const institutionIdRaw = event.queryStringParameters?.institutionId;
+    const institutionId = institutionIdRaw ? stripWrappingQuotes(institutionIdRaw) : undefined;
+
+    if (!institutionId) {
       return {
         statusCode: 400,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-        },
-        body: JSON.stringify({ error: 'institutionId is required' }),
+        headers: HEADERS,
+        body: JSON.stringify({ error: 'institutionId (query param) is required' }),
       };
     }
 
-    if (!workOrder.work_order_number) {
+    const workOrder = JSON.parse(event.body) as {
+      deptName?: string;
+      division?: string;
+      contractorName?: string;
+      projectType?: string;
+      location?: string;
+      blockName?: string;
+      scheme?: string;
+      woNumber?: string; // Sort Key
+      woDate?: string; // Date
+      tenderNoticeNumber?: string;
+      completionDate?: string; // Date
+      tenderValue?: number;
+      tenderQuote?: number; // +/- percent
+      woValue?: string;
+      supportingDocument?: string;
+      status?: WorkOrderStatus;
+      [key: string]: unknown;
+    };
+    
+    // Validate required fields
+    if (!workOrder.woNumber) {
       return {
         statusCode: 400,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-        },
-        body: JSON.stringify({ error: 'work_order_number is required' }),
+        headers: HEADERS,
+        body: JSON.stringify({ error: 'woNumber is required' }),
       };
+    }
+
+    if (workOrder.status) {
+      const allowed: WorkOrderStatus[] = ['pending', 'verified', 'completed', 'boqPending'];
+      if (!allowed.includes(workOrder.status)) {
+        return {
+          statusCode: 400,
+          headers: HEADERS,
+          body: JSON.stringify({ error: `status must be one of: ${allowed.join(', ')}` }),
+        };
+      }
     }
     
     const item = {
-      institutionId: workOrder.institutionId,
-      work_order_number: workOrder.work_order_number,
       ...workOrder,
-      created_at: workOrder.created_at || new Date().toISOString(),
+      institutionId,
+      woNumber: workOrder.woNumber,
+      created_at: (workOrder as any).created_at || new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
 
@@ -58,20 +103,20 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     return {
       statusCode: 201,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-      },
-      body: JSON.stringify(item),
+      headers: HEADERS,
+      body: JSON.stringify({
+        message: 'Work Order created successfully',
+        data: {
+          woNum: item.woNumber,
+          woDate: item.woDate,
+        },
+      }),
     };
   } catch (error) {
     console.error('Error creating work order:', error);
     return {
       statusCode: 500,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-      },
+      headers: HEADERS,
       body: JSON.stringify({ error: 'Internal server error' }),
     };
   }
