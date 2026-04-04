@@ -1,17 +1,17 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, ScanCommand } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocumentClient, QueryCommand } from '@aws-sdk/lib-dynamodb';
+import {
+  formatOffsetListResponse,
+  HEADERS_JSON,
+  parseListQuery,
+} from '../../../shared/list-params';
 
 const client = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(client);
 
 const TABLE_NAME =
   process.env.STAGE === 'prod' ? process.env.WORK_ORDERS_TABLE : process.env.BETA_WORK_ORDERS_TABLE;
-
-const HEADERS = {
-  'Content-Type': 'application/json',
-  'Access-Control-Allow-Origin': '*',
-};
 
 function stripWrappingQuotes(value: string): string {
   const trimmed = value.trim();
@@ -24,16 +24,9 @@ function stripWrappingQuotes(value: string): string {
   return trimmed;
 }
 
-function toInt(value: string | undefined): number | undefined {
-  if (value === undefined) return undefined;
-  const n = Number.parseInt(value, 10);
-  return Number.isFinite(n) ? n : undefined;
-}
-
 function toNumber(value: unknown): number {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
   if (typeof value === 'string') {
-    // keep digits, decimal point, and leading minus
     const cleaned = value.replace(/[^0-9.-]/g, '');
     const n = Number.parseFloat(cleaned);
     return Number.isFinite(n) ? n : 0;
@@ -46,8 +39,37 @@ type WorkOrderLike = {
   deptName?: string;
   division?: string;
   woValue?: unknown;
+  created_at?: string;
+  woDate?: string;
   [key: string]: unknown;
 };
+
+async function queryAllByInstitution(institutionId: string): Promise<WorkOrderLike[]> {
+  const items: WorkOrderLike[] = [];
+  let key: Record<string, unknown> | undefined;
+  do {
+    const page = await docClient.send(
+      new QueryCommand({
+        TableName: TABLE_NAME!,
+        KeyConditionExpression: 'institutionId = :i',
+        ExpressionAttributeValues: { ':i': institutionId },
+        ExclusiveStartKey: key,
+      }),
+    );
+    items.push(...((page.Items ?? []) as WorkOrderLike[]));
+    key = page.LastEvaluatedKey as Record<string, unknown> | undefined;
+  } while (key);
+  return items;
+}
+
+function matchesDate(wo: WorkOrderLike, fromDate?: string, toDate?: string): boolean {
+  const ca = String(wo.created_at ?? wo.woDate ?? '');
+  if (!fromDate && !toDate) return true;
+  if (!ca) return true;
+  if (fromDate && ca < fromDate) return false;
+  if (toDate && ca > toDate) return false;
+  return true;
+}
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
@@ -57,33 +79,22 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     if (!institutionId) {
       return {
         statusCode: 400,
-        headers: HEADERS,
+        headers: HEADERS_JSON,
         body: JSON.stringify({ error: 'institutionId (query param) is required' }),
       };
     }
 
-    const queryRaw = event.queryStringParameters?.query;
-    const query = queryRaw ? stripWrappingQuotes(queryRaw).toLowerCase() : '';
+    const list = parseListQuery(event);
+    const search = (list.search ?? '').toLowerCase();
 
-    const limit = toInt(event.queryStringParameters?.limit) ?? 10;
-    const page = toInt(event.queryStringParameters?.page) ?? 1;
-    const safeLimit = Math.min(Math.max(limit, 1), 200);
-    const safePage = Math.max(page, 1);
-
-    const scan = await docClient.send(
-      new ScanCommand({
-        TableName: TABLE_NAME,
-      })
-    );
-
-    const items = (scan.Items || []) as WorkOrderLike[];
+    const items = await queryAllByInstitution(institutionId);
 
     const filtered = items.filter((wo) => {
-      if (wo.institutionId !== institutionId) return false;
+      if (!matchesDate(wo, list.fromDate, list.toDate)) return false;
       const dept = (wo.deptName ?? '').toString();
       if (!dept) return false;
-      if (!query) return true;
-      return dept.toLowerCase().includes(query);
+      if (!search) return true;
+      return dept.toLowerCase().includes(search);
     });
 
     const byDept = new Map<
@@ -116,28 +127,20 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       }))
       .sort((a, b) => a.deptName.localeCompare(b.deptName));
 
-    const start = (safePage - 1) * safeLimit;
-    const paged = rows.slice(start, start + safeLimit);
+    const payload = JSON.parse(formatOffsetListResponse(rows, list)) as Record<string, unknown>;
+    payload.message = 'Departments fetched successfully';
 
     return {
       statusCode: 200,
-      headers: HEADERS,
-      body: JSON.stringify({
-        message: 'Departments fetched successfully',
-        data: paged,
-        page: safePage,
-        limit: safeLimit,
-        totalPages: Math.max(1, Math.ceil(rows.length / safeLimit)),
-        totalWorkOrders: filtered.length,
-      }),
+      headers: HEADERS_JSON,
+      body: JSON.stringify(payload),
     };
   } catch (error) {
     console.error('Error listing departments:', error);
     return {
       statusCode: 500,
-      headers: HEADERS,
+      headers: HEADERS_JSON,
       body: JSON.stringify({ error: 'Internal server error' }),
     };
   }
 };
-

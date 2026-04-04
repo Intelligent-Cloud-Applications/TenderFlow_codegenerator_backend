@@ -1,79 +1,110 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, ScanCommand } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocumentClient, QueryCommand, ScanCommand } from '@aws-sdk/lib-dynamodb';
 
 const client = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(client);
 
-const WORK_ORDERS_TABLE = process.env.STAGE === 'prod' 
-  ? process.env.TENDERFLOW_WORK_ORDERS_TABLE 
-  : process.env.BETA_TENDERFLOW_WORK_ORDERS_TABLE;
+const WORK_ORDERS_TABLE = process.env.STAGE === 'prod'
+  ? process.env.WORK_ORDERS_TABLE
+  : process.env.BETA_WORK_ORDERS_TABLE;
 
-const PURCHASE_ORDERS_TABLE = process.env.STAGE === 'prod' 
-  ? process.env.TENDERFLOW_PURCHASE_ORDERS_TABLE 
-  : process.env.BETA_TENDERFLOW_PURCHASE_ORDERS_TABLE;
+const PURCHASE_ORDERS_TABLE = process.env.STAGE === 'prod'
+  ? process.env.PURCHASE_ORDERS_TABLE
+  : process.env.BETA_PURCHASE_ORDERS_TABLE;
 
-const INVOICES_TABLE = process.env.STAGE === 'prod' 
-  ? process.env.TENDERFLOW_INVOICES_TABLE 
-  : process.env.BETA_TENDERFLOW_INVOICES_TABLE;
+const TASKS_TABLE = process.env.STAGE === 'prod'
+  ? process.env.ACTIONS_TABLE
+  : process.env.BETA_ACTIONS_TABLE;
 
-const TASKS_TABLE = process.env.STAGE === 'prod' 
-  ? process.env.TENDERFLOW_TASKS_TABLE 
-  : process.env.BETA_TENDERFLOW_TASKS_TABLE;
+const HEADERS_JSON = {
+  'Content-Type': 'application/json',
+  'Access-Control-Allow-Origin': '*',
+};
+
+async function loadAllForInstitution(tableName: string, institutionId: string) {
+  const items: Record<string, unknown>[] = [];
+  let key: Record<string, unknown> | undefined;
+  do {
+    const page = await docClient.send(
+      new QueryCommand({
+        TableName: tableName,
+        KeyConditionExpression: 'institutionId = :i',
+        ExpressionAttributeValues: { ':i': institutionId },
+        ExclusiveStartKey: key,
+      }),
+    );
+    items.push(...(page.Items ?? []));
+    key = page.LastEvaluatedKey as Record<string, unknown> | undefined;
+  } while (key);
+  return items;
+}
+
+async function loadAllScan(tableName: string) {
+  const items: Record<string, unknown>[] = [];
+  let key: Record<string, unknown> | undefined;
+  do {
+    const page = await docClient.send(
+      new ScanCommand({
+        TableName: tableName,
+        ExclusiveStartKey: key,
+      }),
+    );
+    items.push(...(page.Items ?? []));
+    key = page.LastEvaluatedKey as Record<string, unknown> | undefined;
+  } while (key);
+  return items;
+}
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
-    // Get counts from various tables
-    const [workOrders, purchaseOrders, invoices, tasks] = await Promise.all([
-      docClient.send(new ScanCommand({ TableName: WORK_ORDERS_TABLE })),
-      docClient.send(new ScanCommand({ TableName: PURCHASE_ORDERS_TABLE })),
-      docClient.send(new ScanCommand({ TableName: INVOICES_TABLE })),
-      docClient.send(new ScanCommand({ TableName: TASKS_TABLE })),
+    const institutionId = event.queryStringParameters?.institutionId;
+
+    const [workOrderItems, purchaseOrderItems, taskItems] = await Promise.all([
+      institutionId
+        ? loadAllForInstitution(WORK_ORDERS_TABLE!, institutionId)
+        : loadAllScan(WORK_ORDERS_TABLE!),
+      institutionId
+        ? loadAllForInstitution(PURCHASE_ORDERS_TABLE!, institutionId)
+        : loadAllScan(PURCHASE_ORDERS_TABLE!),
+      institutionId
+        ? loadAllForInstitution(TASKS_TABLE!, institutionId)
+        : loadAllScan(TASKS_TABLE!),
     ]);
 
     const dashboard = {
+      ...(institutionId && { institutionId }),
       summary: {
-        totalWorkOrders: workOrders.Items?.length || 0,
-        totalPurchaseOrders: purchaseOrders.Items?.length || 0,
-        totalInvoices: invoices.Items?.length || 0,
-        totalTasks: tasks.Items?.length || 0,
+        totalWorkOrders: workOrderItems.length,
+        totalPurchaseOrders: purchaseOrderItems.length,
+        totalActions: taskItems.length,
       },
       workOrders: {
-        pending: workOrders.Items?.filter((wo: any) => wo.status === 'pending').length || 0,
-        inProgress: workOrders.Items?.filter((wo: any) => wo.status === 'in_progress').length || 0,
-        completed: workOrders.Items?.filter((wo: any) => wo.status === 'completed').length || 0,
+        pending: workOrderItems.filter((wo: any) => wo.status === 'pending').length,
+        inProgress: workOrderItems.filter((wo: any) => wo.status === 'in_progress').length,
+        completed: workOrderItems.filter((wo: any) => wo.status === 'completed').length,
       },
       purchaseOrders: {
-        pending: purchaseOrders.Items?.filter((po: any) => po.status === 'pending').length || 0,
-        approved: purchaseOrders.Items?.filter((po: any) => po.status === 'approved').length || 0,
-      },
-      invoices: {
-        pending: invoices.Items?.filter((inv: any) => inv.status === 'pending').length || 0,
-        validated: invoices.Items?.filter((inv: any) => inv.status === 'validated').length || 0,
+        pending: purchaseOrderItems.filter((po: any) => po.status === 'pending').length,
+        approved: purchaseOrderItems.filter((po: any) => po.status === 'approved').length,
       },
       tasks: {
-        pending: tasks.Items?.filter((task: any) => task.status === 'pending').length || 0,
-        inProgress: tasks.Items?.filter((task: any) => task.status === 'in_progress').length || 0,
-        completed: tasks.Items?.filter((task: any) => task.status === 'completed').length || 0,
+        pending: taskItems.filter((task: any) => task.status === 'pending').length,
+        inProgress: taskItems.filter((task: any) => task.status === 'in_progress').length,
+        completed: taskItems.filter((task: any) => task.status === 'completed').length,
       },
     };
 
     return {
       statusCode: 200,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-      },
+      headers: HEADERS_JSON,
       body: JSON.stringify(dashboard),
     };
   } catch (error) {
     console.error('Error getting dashboard:', error);
     return {
       statusCode: 500,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-      },
+      headers: HEADERS_JSON,
       body: JSON.stringify({ error: 'Internal server error' }),
     };
   }

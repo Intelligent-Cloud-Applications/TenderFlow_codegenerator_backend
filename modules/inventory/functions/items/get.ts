@@ -1,13 +1,21 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, GetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocumentClient, GetCommand } from '@aws-sdk/lib-dynamodb';
+import {
+  formatListResponse,
+  HEADERS_JSON,
+  parseListQuery,
+  queryByInstitution,
+} from '../../../shared/list-params';
 
 const client = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(client);
 
-const TABLE_NAME = process.env.STAGE === 'prod' 
-  ? process.env.ITEMS_TABLE 
+const TABLE_NAME = process.env.STAGE === 'prod'
+  ? process.env.ITEMS_TABLE
   : process.env.BETA_ITEMS_TABLE;
+
+const SEARCH_FIELDS = ['item_id', 'category', 'unit', 'name'];
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
@@ -17,19 +25,15 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     if (!institutionId) {
       return {
         statusCode: 400,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-        },
+        headers: HEADERS_JSON,
         body: JSON.stringify({ error: 'institutionId is required' }),
       };
     }
 
-    // If both institutionId and itemId are provided, get single item
     if (institutionId && itemId) {
       const result = await docClient.send(new GetCommand({
         TableName: TABLE_NAME,
-        Key: { 
+        Key: {
           institutionId,
           item_id: itemId,
         },
@@ -38,49 +42,33 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       if (!result.Item) {
         return {
           statusCode: 404,
-          headers: {
-            'Content-Type': 'application/json',
-            'Access-Control-Allow-Origin': '*',
-          },
+          headers: HEADERS_JSON,
           body: JSON.stringify({ error: 'Item not found' }),
         };
       }
 
       return {
         statusCode: 200,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-        },
+        headers: HEADERS_JSON,
         body: JSON.stringify(result.Item),
       };
     }
 
-    // If only institutionId is provided, get all items for that institution (using Query - more efficient)
-    const result = await docClient.send(new QueryCommand({
-      TableName: TABLE_NAME,
-      KeyConditionExpression: 'institutionId = :institutionId',
-      ExpressionAttributeValues: {
-        ':institutionId': institutionId,
-      },
-    }));
+    const list = parseListQuery(event);
+    const result = await queryByInstitution(docClient, TABLE_NAME!, institutionId, list, {
+      searchFields: SEARCH_FIELDS,
+    });
 
     return {
       statusCode: 200,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-      },
-      body: JSON.stringify(result.Items || []),
+      headers: HEADERS_JSON,
+      body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list),
     };
   } catch (error) {
     console.error('Error getting items:', error);
     return {
       statusCode: 500,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-      },
+      headers: HEADERS_JSON,
       body: JSON.stringify({ error: 'Internal server error' }),
     };
   }

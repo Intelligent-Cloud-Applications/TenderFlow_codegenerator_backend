@@ -46,7 +46,6 @@ switch ($Module) {
         Write-Host "Deploying all modules..." -ForegroundColor Cyan
         $success = $true
         $success = (Deploy-Module "work-orders" $Stage) -and $success
-        $success = (Deploy-Module "procurement" $Stage) -and $success
         $success = (Deploy-Module "inventory" $Stage) -and $success
         
         if ($success) {
@@ -56,7 +55,7 @@ switch ($Module) {
             exit 1
         }
     }
-    { $_ -in @("work-orders", "procurement", "inventory") } {
+    { $_ -in @("work-orders", "inventory") } {
         $success = Deploy-Module $Module $Stage
         if (-not $success) {
             exit 1
@@ -64,7 +63,7 @@ switch ($Module) {
     }
     default {
         Write-Host "❌ Invalid module: $Module" -ForegroundColor Red
-        Write-Host "Valid modules: all, work-orders, procurement, inventory"
+        Write-Host "Valid modules: all, work-orders, inventory"
         exit 1
     }
 }

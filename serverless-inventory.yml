@@ -29,8 +29,20 @@ provider:
     BETA_WORK_ORDERS_TABLE: ${env:BETA_WORK_ORDERS_TABLE}
     PURCHASE_ORDERS_TABLE: ${env:PURCHASE_ORDERS_TABLE}
     BETA_PURCHASE_ORDERS_TABLE: ${env:BETA_PURCHASE_ORDERS_TABLE}
-    BILLS_TABLE: ${env:BILLS_TABLE}
-    BETA_BILLS_TABLE: ${env:BETA_BILLS_TABLE}
+    ACTIONS_TABLE: ${env:ACTIONS_TABLE}
+    BETA_ACTIONS_TABLE: ${env:BETA_ACTIONS_TABLE}
+    PROFILE_TABLE: ${env:PROFILE_TABLE}
+    BETA_PROFILE_TABLE: ${env:BETA_PROFILE_TABLE}
+    STOCK_REQUISITION_TABLE: ${env:STOCK_REQUISITION_TABLE}
+    BETA_STOCK_REQUISITION_TABLE: ${env:BETA_STOCK_REQUISITION_TABLE}
+    RECONCILIATION_TABLE: ${env:RECONCILIATION_TABLE}
+    BETA_RECONCILIATION_TABLE: ${env:BETA_RECONCILIATION_TABLE}
+    STOCK_ISSUE_TABLE: ${env:STOCK_ISSUE_TABLE}
+    BETA_STOCK_ISSUE_TABLE: ${env:BETA_STOCK_ISSUE_TABLE}
+    STOCK_RETURN_TABLE: ${env:STOCK_RETURN_TABLE}
+    BETA_STOCK_RETURN_TABLE: ${env:BETA_STOCK_RETURN_TABLE}
+    STOCK_ADJUSTMENT_TABLE: ${env:STOCK_ADJUSTMENT_TABLE}
+    BETA_STOCK_ADJUSTMENT_TABLE: ${env:BETA_STOCK_ADJUSTMENT_TABLE}
     COGNITO_USER_POOL_ID: ${env:COGNITO_USER_POOL_ID}
     BETA_COGNITO_USER_POOL_ID: ${env:BETA_COGNITO_USER_POOL_ID}
     DOCUMENTS_BUCKET: ${env:DOCUMENTS_BUCKET, 'tenderflow-documents-prod'}
@@ -91,6 +103,10 @@ functions:
           method: get
           cors: true
       - http:
+          path: /items/{institutionId}/search
+          method: get
+          cors: true
+      - http:
           path: /items/{institutionId}/{itemId}
           method: get
           cors: true
@@ -101,6 +117,14 @@ functions:
       - http:
           path: /items/{institutionId}/{itemId}
           method: put
+          cors: true
+
+  deleteItem:
+    handler: modules/inventory/functions/items/delete.main
+    events:
+      - http:
+          path: /items/{institutionId}/{itemId}
+          method: delete
           cors: true
 
   # Stocks Management
@@ -124,11 +148,19 @@ functions:
           method: get
           cors: true
       - http:
+          path: /stocks/{institutionId}/search
+          method: get
+          cors: true
+      - http:
           path: /stocks/{institutionId}/{stockId}
           method: get
           cors: true
       - http:
           path: /items/{institutionId}/{itemId}/stocks
+          method: get
+          cors: true
+      - http:
+          path: /items/{institutionId}/{itemId}/stocks/search
           method: get
           cors: true
 
@@ -138,6 +170,239 @@ functions:
       - http:
           path: /stocks/{institutionId}/{stockId}
           method: put
+          cors: true
+
+  deleteStock:
+    handler: modules/inventory/functions/stocks/delete.main
+    events:
+      - http:
+          path: /stocks/{institutionId}/{stockId}
+          method: delete
+          cors: true
+
+  # Stock requisitions
+  createRequisition:
+    handler: modules/inventory/functions/requisitions/create.main
+    events:
+      - http:
+          path: /requisitions
+          method: post
+          cors: true
+
+  getRequisitions:
+    handler: modules/inventory/functions/requisitions/get.main
+    events:
+      - http:
+          path: /requisitions
+          method: get
+          cors: true
+      - http:
+          path: /requisitions/{institutionId}
+          method: get
+          cors: true
+      - http:
+          path: /requisitions/{institutionId}/search
+          method: get
+          cors: true
+      - http:
+          path: /requisitions/{institutionId}/{requisitionId}
+          method: get
+          cors: true
+
+  updateRequisition:
+    handler: modules/inventory/functions/requisitions/update.main
+    events:
+      - http:
+          path: /requisitions/{institutionId}/{requisitionId}
+          method: put
+          cors: true
+
+  deleteRequisition:
+    handler: modules/inventory/functions/requisitions/delete.main
+    events:
+      - http:
+          path: /requisitions/{institutionId}/{requisitionId}
+          method: delete
+          cors: true
+
+  # Reconciliations
+  createReconciliation:
+    handler: modules/inventory/functions/reconciliations/create.main
+    events:
+      - http:
+          path: /reconciliations
+          method: post
+          cors: true
+
+  getReconciliations:
+    handler: modules/inventory/functions/reconciliations/get.main
+    events:
+      - http:
+          path: /reconciliations
+          method: get
+          cors: true
+      - http:
+          path: /reconciliations/{institutionId}
+          method: get
+          cors: true
+      - http:
+          path: /reconciliations/{institutionId}/search
+          method: get
+          cors: true
+      - http:
+          path: /reconciliations/{institutionId}/{reconciliationId}
+          method: get
+          cors: true
+
+  updateReconciliation:
+    handler: modules/inventory/functions/reconciliations/update.main
+    events:
+      - http:
+          path: /reconciliations/{institutionId}/{reconciliationId}
+          method: put
+          cors: true
+
+  deleteReconciliation:
+    handler: modules/inventory/functions/reconciliations/delete.main
+    events:
+      - http:
+          path: /reconciliations/{institutionId}/{reconciliationId}
+          method: delete
+          cors: true
+
+  # Stock issues
+  createStockIssue:
+    handler: modules/inventory/functions/issues/create.main
+    events:
+      - http:
+          path: /stock-issues
+          method: post
+          cors: true
+
+  getStockIssues:
+    handler: modules/inventory/functions/issues/get.main
+    events:
+      - http:
+          path: /stock-issues
+          method: get
+          cors: true
+      - http:
+          path: /stock-issues/{institutionId}
+          method: get
+          cors: true
+      - http:
+          path: /stock-issues/{institutionId}/search
+          method: get
+          cors: true
+      - http:
+          path: /stock-issues/{institutionId}/{issueId}
+          method: get
+          cors: true
+
+  updateStockIssue:
+    handler: modules/inventory/functions/issues/update.main
+    events:
+      - http:
+          path: /stock-issues/{institutionId}/{issueId}
+          method: put
+          cors: true
+
+  deleteStockIssue:
+    handler: modules/inventory/functions/issues/delete.main
+    events:
+      - http:
+          path: /stock-issues/{institutionId}/{issueId}
+          method: delete
+          cors: true
+
+  # Stock returns
+  createStockReturn:
+    handler: modules/inventory/functions/returns/create.main
+    events:
+      - http:
+          path: /stock-returns
+          method: post
+          cors: true
+
+  getStockReturns:
+    handler: modules/inventory/functions/returns/get.main
+    events:
+      - http:
+          path: /stock-returns
+          method: get
+          cors: true
+      - http:
+          path: /stock-returns/{institutionId}
+          method: get
+          cors: true
+      - http:
+          path: /stock-returns/{institutionId}/search
+          method: get
+          cors: true
+      - http:
+          path: /stock-returns/{institutionId}/{returnId}
+          method: get
+          cors: true
+
+  updateStockReturn:
+    handler: modules/inventory/functions/returns/update.main
+    events:
+      - http:
+          path: /stock-returns/{institutionId}/{returnId}
+          method: put
+          cors: true
+
+  deleteStockReturn:
+    handler: modules/inventory/functions/returns/delete.main
+    events:
+      - http:
+          path: /stock-returns/{institutionId}/{returnId}
+          method: delete
+          cors: true
+
+  # Stock adjustments
+  createStockAdjustment:
+    handler: modules/inventory/functions/adjustments/create.main
+    events:
+      - http:
+          path: /stock-adjustments
+          method: post
+          cors: true
+
+  getStockAdjustments:
+    handler: modules/inventory/functions/adjustments/get.main
+    events:
+      - http:
+          path: /stock-adjustments
+          method: get
+          cors: true
+      - http:
+          path: /stock-adjustments/{institutionId}
+          method: get
+          cors: true
+      - http:
+          path: /stock-adjustments/{institutionId}/search
+          method: get
+          cors: true
+      - http:
+          path: /stock-adjustments/{institutionId}/{adjustmentId}
+          method: get
+          cors: true
+
+  updateStockAdjustment:
+    handler: modules/inventory/functions/adjustments/update.main
+    events:
+      - http:
+          path: /stock-adjustments/{institutionId}/{adjustmentId}
+          method: put
+          cors: true
+
+  deleteStockAdjustment:
+    handler: modules/inventory/functions/adjustments/delete.main
+    events:
+      - http:
+          path: /stock-adjustments/{institutionId}/{adjustmentId}
+          method: delete
           cors: true
 
   # Dashboard & Reporting

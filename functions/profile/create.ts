@@ -5,100 +5,49 @@ import { DynamoDBDocumentClient, PutCommand } from '@aws-sdk/lib-dynamodb';
 const client = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(client);
 
-const TABLE_NAME = process.env.STAGE === 'prod'
-    ? process.env.PROFILE_TABLE
-    : process.env.BETA_PROFILE_TABLE;
+const tableName = () =>
+  process.env.STAGE === 'prod' ? process.env.PROFILE_TABLE! : process.env.BETA_PROFILE_TABLE!;
+
+const HEADERS = {
+  'Content-Type': 'application/json',
+  'Access-Control-Allow-Origin': '*',
+};
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
-    try {
-        // Decode institutionId from path parameters
-        const institutionId = event.pathParameters?.institutionId
-            ? decodeURIComponent(event.pathParameters.institutionId)
-            : undefined;
-
-        if (!institutionId) {
-            return {
-                statusCode: 400,
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Access-Control-Allow-Origin': '*',
-                },
-                body: JSON.stringify({ error: 'institutionId is required' }),
-            };
-        }
-
-        // Extract cognitoId from request context
-        // Try multiple paths depending on authorization method:
-        // 1. Cognito User Pool authorizer: authorizer.claims.sub
-        // 2. Cognito Identity Pool: identity.cognitoIdentityId
-        const cognitoId =
-            (event.requestContext?.authorizer as any)?.claims?.sub ||
-            (event.requestContext?.identity as any)?.cognitoIdentityId;
-
-        if (!cognitoId) {
-            console.error('CognitoId extraction failed. Request context:', JSON.stringify(event.requestContext, null, 2));
-            return {
-                statusCode: 401,
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Access-Control-Allow-Origin': '*',
-                },
-                body: JSON.stringify({ error: 'Unauthorized: cognitoId not found in request context' }),
-            };
-        }
-
-        // Parse user data from request body
-        if (!event.body) {
-            return {
-                statusCode: 400,
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Access-Control-Allow-Origin': '*',
-                },
-                body: JSON.stringify({ error: 'Request body is required' }),
-            };
-        }
-
-        const userData = JSON.parse(event.body);
-
-        // Prepare profile item with required keys and user data
-        const profileItem = {
-            institution: institutionId, // Partition key
-            cognitoId: cognitoId,      // Sort key
-            ...userData,                // All other user data from body
-            createdAt: Date.now(),
-            updatedAt: Date.now(),
-        };
-
-        // Create profile in DynamoDB
-        await docClient.send(new PutCommand({
-            TableName: TABLE_NAME,
-            Item: profileItem,
-        }));
-
-        return {
-            statusCode: 201,
-            headers: {
-                'Content-Type': 'application/json',
-                'Access-Control-Allow-Origin': '*',
-            },
-            body: JSON.stringify({
-                message: 'Profile created successfully',
-                profile: profileItem,
-            }),
-        };
-    } catch (error) {
-        console.error('Error creating profile:', error);
-        return {
-            statusCode: 500,
-            headers: {
-                'Content-Type': 'application/json',
-                'Access-Control-Allow-Origin': '*',
-            },
-            body: JSON.stringify({
-                error: 'Internal server error',
-                message: error instanceof Error ? error.message : 'Unknown error',
-            }),
-        };
+  try {
+    const institutionId = event.pathParameters?.institutionId;
+    if (!institutionId || !event.body) {
+      return {
+        statusCode: 400,
+        headers: HEADERS,
+        body: JSON.stringify({ error: 'institutionId and body are required' }),
+      };
     }
+
+    const data = JSON.parse(event.body);
+    const cognitoId = data.cognitoId;
+    if (!cognitoId) {
+      return {
+        statusCode: 400,
+        headers: HEADERS,
+        body: JSON.stringify({ error: 'cognitoId is required in body' }),
+      };
+    }
+
+    const now = new Date().toISOString();
+    const item = {
+      institutionId,
+      cognitoId,
+      ...data,
+      created_at: data.created_at ?? now,
+      updated_at: now,
+    };
+
+    await docClient.send(new PutCommand({ TableName: tableName(), Item: item }));
+
+    return { statusCode: 201, headers: HEADERS, body: JSON.stringify(item) };
+  } catch (error) {
+    console.error('profile create', error);
+    return { statusCode: 500, headers: HEADERS, body: JSON.stringify({ error: 'Internal server error' }) };
+  }
 };

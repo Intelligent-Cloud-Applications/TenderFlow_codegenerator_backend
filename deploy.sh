@@ -41,16 +41,15 @@ case $MODULE in
     all)
         echo "Deploying all modules..."
         deploy_module "work-orders" "$STAGE"
-        deploy_module "procurement" "$STAGE"
         deploy_module "inventory" "$STAGE"
         echo "🎉 All modules deployed successfully!"
         ;;
-    work-orders|procurement|inventory)
+    work-orders|inventory)
         deploy_module "$MODULE" "$STAGE"
         ;;
     *)
         echo "❌ Invalid module: $MODULE"
-        echo "Valid modules: all, work-orders, procurement, inventory"
+        echo "Valid modules: all, work-orders, inventory"
         exit 1
         ;;
 esac

@@ -1,0 +1,284 @@
+import type { APIGatewayProxyEvent } from 'aws-lambda';
+import type { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
+import { QueryCommand, ScanCommand } from '@aws-sdk/lib-dynamodb';
+
+/** Default page size for all list GET endpoints */
+export const DEFAULT_PAGE_LIMIT = 100;
+export const MAX_PAGE_LIMIT = 100;
+/** Default page size for `GET .../search` routes (debounced typeahead) when `limit` is omitted */
+export const SEARCH_ROUTE_DEFAULT_LIMIT = 20;
+
+/** True when the request targets a dedicated `/search` HTTP route (see serverless yml). */
+export function isSearchRouteEvent(event: APIGatewayProxyEvent): boolean {
+  const path = event.path ?? event.requestContext?.path ?? '';
+  const resource = (event as { resource?: string }).resource ?? '';
+  return path.includes('/search') || resource.includes('/search');
+}
+
+export type ParsedListQuery = {
+  limit: number;
+  /** Cursor for DynamoDB Query/Scan (partition + sort key) */
+  exclusiveStartKey?: Record<string, unknown>;
+  /** Cursor for in-memory / aggregated pagination (`nextToken` = `{ "offset": number }`) */
+  offset?: number;
+  /** Request used a dedicated `GET .../search` route (smaller default limit for debouncing) */
+  isSearchRoute?: boolean;
+  fromDate?: string;
+  toDate?: string;
+  search?: string;
+};
+
+const HEADERS_JSON = {
+  'Content-Type': 'application/json',
+  'Access-Control-Allow-Origin': '*',
+};
+
+export { HEADERS_JSON };
+
+export function parseListQuery(event: APIGatewayProxyEvent): ParsedListQuery {
+  const q = event.queryStringParameters ?? {};
+  const searchRoute = isSearchRouteEvent(event);
+  let limit = searchRoute ? SEARCH_ROUTE_DEFAULT_LIMIT : DEFAULT_PAGE_LIMIT;
+  if (q.limit) {
+    const n = parseInt(q.limit, 10);
+    if (Number.isFinite(n) && n >= 1) {
+      limit = Math.min(n, MAX_PAGE_LIMIT);
+    }
+  }
+
+  let exclusiveStartKey: Record<string, unknown> | undefined;
+  let offset: number | undefined;
+  if (q.nextToken) {
+    try {
+      const json = Buffer.from(q.nextToken, 'base64url').toString('utf8');
+      const parsed = JSON.parse(json) as Record<string, unknown>;
+      if (typeof parsed.offset === 'number' && parsed.offset >= 0) {
+        offset = parsed.offset;
+      } else if (Object.keys(parsed).length > 0) {
+        exclusiveStartKey = parsed;
+      }
+    } catch {
+      exclusiveStartKey = undefined;
+    }
+  }
+
+  const fromDate = q.fromDate || q.startDate || q.dateFrom;
+  const toDate = q.toDate || q.endDate || q.dateTo;
+  const search = (q.q || q.search || q.query || '').trim() || undefined;
+
+  return {
+    limit,
+    exclusiveStartKey,
+    offset,
+    isSearchRoute: searchRoute,
+    fromDate: fromDate || undefined,
+    toDate: toDate || undefined,
+    search,
+  };
+}
+
+export function encodeNextToken(key?: Record<string, unknown>): string | undefined {
+  if (!key || Object.keys(key).length === 0) return undefined;
+  return Buffer.from(JSON.stringify(key), 'utf8').toString('base64url');
+}
+
+export function buildCreatedAtFilter(
+  fromDate?: string,
+  toDate?: string,
+  attrName = 'created_at',
+): {
+  FilterExpression?: string;
+  ExpressionAttributeNames?: Record<string, string>;
+  ExpressionAttributeValues?: Record<string, unknown>;
+} {
+  if (!fromDate && !toDate) return {};
+  const names: Record<string, string> = { '#dt': attrName };
+  const values: Record<string, unknown> = {};
+  let fe: string;
+  if (fromDate && toDate) {
+    values[':fd'] = fromDate;
+    values[':td'] = toDate;
+    fe = '#dt BETWEEN :fd AND :td';
+  } else if (fromDate) {
+    values[':fd'] = fromDate;
+    fe = '#dt >= :fd';
+  } else {
+    values[':td'] = toDate!;
+    fe = '#dt <= :td';
+  }
+  return { FilterExpression: fe, ExpressionAttributeNames: names, ExpressionAttributeValues: values };
+}
+
+/** DynamoDB `contains()` on string attributes (case-sensitive). */
+export function buildSearchContainsFilter(
+  search: string | undefined,
+  fieldNames: string[],
+): {
+  FilterExpression?: string;
+  ExpressionAttributeNames?: Record<string, string>;
+  ExpressionAttributeValues?: Record<string, unknown>;
+} {
+  if (!search || fieldNames.length === 0) return {};
+  const names: Record<string, string> = {};
+  const parts: string[] = [];
+  fieldNames.forEach((f, i) => {
+    const nk = `#s${i}`;
+    names[nk] = f;
+    parts.push(`contains(${nk}, :q)`);
+  });
+  return {
+    FilterExpression: `(${parts.join(' OR ')})`,
+    ExpressionAttributeNames: names,
+    ExpressionAttributeValues: { ':q': search },
+  };
+}
+
+export function mergeFilterExpressions(
+  ...parts: Array<
+    | {
+        FilterExpression?: string;
+        ExpressionAttributeNames?: Record<string, string>;
+        ExpressionAttributeValues?: Record<string, unknown>;
+      }
+    | undefined
+  >
+): {
+  FilterExpression?: string;
+  ExpressionAttributeNames?: Record<string, string>;
+  ExpressionAttributeValues?: Record<string, unknown>;
+} {
+  const filters: string[] = [];
+  let names: Record<string, string> = {};
+  let values: Record<string, unknown> = {};
+  for (const p of parts) {
+    if (!p?.FilterExpression) continue;
+    filters.push(`(${p.FilterExpression})`);
+    if (p.ExpressionAttributeNames) names = { ...names, ...p.ExpressionAttributeNames };
+    if (p.ExpressionAttributeValues) values = { ...values, ...p.ExpressionAttributeValues };
+  }
+  if (filters.length === 0) return {};
+  return {
+    FilterExpression: filters.join(' AND '),
+    ExpressionAttributeNames: Object.keys(names).length ? names : undefined,
+    ExpressionAttributeValues: values,
+  };
+}
+
+export function formatListResponse(
+  items: unknown[],
+  lastEvaluatedKey: Record<string, unknown> | undefined,
+  list: ParsedListQuery,
+): string {
+  return JSON.stringify({
+    items,
+    count: items.length,
+    limit: list.limit,
+    nextToken: encodeNextToken(lastEvaluatedKey),
+    hasMore: !!lastEvaluatedKey,
+    filters: {
+      ...(list.isSearchRoute && { searchRoute: true }),
+      ...(list.fromDate && { fromDate: list.fromDate }),
+      ...(list.toDate && { toDate: list.toDate }),
+      ...(list.search && { search: list.search }),
+    },
+  });
+}
+
+/** Paginate a pre-sorted array using `list.offset` and `list.limit`; `nextToken` encodes `{ offset }`. */
+export function formatOffsetListResponse(
+  allRows: unknown[],
+  list: ParsedListQuery,
+): string {
+  const start = list.offset ?? 0;
+  const page = allRows.slice(start, start + list.limit);
+  const nextOffset = start + page.length;
+  const hasMore = nextOffset < allRows.length;
+  return JSON.stringify({
+    items: page,
+    count: page.length,
+    limit: list.limit,
+    nextToken: hasMore ? encodeNextToken({ offset: nextOffset }) : undefined,
+    hasMore,
+    total: allRows.length,
+    filters: {
+      ...(list.isSearchRoute && { searchRoute: true }),
+      ...(list.fromDate && { fromDate: list.fromDate }),
+      ...(list.toDate && { toDate: list.toDate }),
+      ...(list.search && { search: list.search }),
+    },
+  });
+}
+
+type ExtraFilter = {
+  FilterExpression?: string;
+  ExpressionAttributeNames?: Record<string, string>;
+  ExpressionAttributeValues?: Record<string, unknown>;
+};
+
+export async function queryByInstitution(
+  docClient: DynamoDBDocumentClient,
+  tableName: string,
+  institutionId: string,
+  list: ParsedListQuery,
+  options?: {
+    dateAttribute?: string;
+    searchFields?: string[];
+    extra?: ExtraFilter;
+  },
+) {
+  const dateF = buildCreatedAtFilter(list.fromDate, list.toDate, options?.dateAttribute ?? 'created_at');
+  const searchF = buildSearchContainsFilter(list.search, options?.searchFields ?? []);
+  const merged = mergeFilterExpressions(dateF, searchF, options?.extra);
+
+  const base: ConstructorParameters<typeof QueryCommand>[0] = {
+    TableName: tableName,
+    KeyConditionExpression: 'institutionId = :i',
+    ExpressionAttributeValues: {
+      ':i': institutionId,
+      ...merged.ExpressionAttributeValues,
+    },
+    Limit: list.limit,
+    ExclusiveStartKey: list.exclusiveStartKey,
+  };
+  if (merged.FilterExpression) {
+    base.FilterExpression = merged.FilterExpression;
+    if (merged.ExpressionAttributeNames && Object.keys(merged.ExpressionAttributeNames).length > 0) {
+      base.ExpressionAttributeNames = merged.ExpressionAttributeNames;
+    }
+  }
+  return docClient.send(new QueryCommand(base));
+}
+
+export async function scanTable(
+  docClient: DynamoDBDocumentClient,
+  tableName: string,
+  list: ParsedListQuery,
+  options?: {
+    dateAttribute?: string;
+    searchFields?: string[];
+    extra?: ExtraFilter;
+  },
+) {
+  const dateF = buildCreatedAtFilter(list.fromDate, list.toDate, options?.dateAttribute ?? 'created_at');
+  const searchF = buildSearchContainsFilter(list.search, options?.searchFields ?? []);
+  const merged = mergeFilterExpressions(dateF, searchF, options?.extra);
+
+  const scanInput: ConstructorParameters<typeof ScanCommand>[0] = {
+    TableName: tableName,
+    Limit: list.limit,
+    ExclusiveStartKey: list.exclusiveStartKey,
+  };
+  if (
+    merged.ExpressionAttributeValues &&
+    Object.keys(merged.ExpressionAttributeValues).length > 0
+  ) {
+    scanInput.ExpressionAttributeValues = merged.ExpressionAttributeValues;
+  }
+  if (merged.FilterExpression) {
+    scanInput.FilterExpression = merged.FilterExpression;
+    if (merged.ExpressionAttributeNames && Object.keys(merged.ExpressionAttributeNames).length > 0) {
+      scanInput.ExpressionAttributeNames = merged.ExpressionAttributeNames;
+    }
+  }
+  return docClient.send(new ScanCommand(scanInput));
+}

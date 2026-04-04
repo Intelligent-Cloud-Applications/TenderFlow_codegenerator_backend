@@ -5,37 +5,21 @@ import { DynamoDBDocumentClient, ScanCommand } from '@aws-sdk/lib-dynamodb';
 const client = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(client);
 
-const PURCHASE_ORDERS_TABLE = process.env.STAGE === 'prod' 
-  ? process.env.TENDERFLOW_PURCHASE_ORDERS_TABLE 
-  : process.env.BETA_TENDERFLOW_PURCHASE_ORDERS_TABLE;
-
-const INVOICES_TABLE = process.env.STAGE === 'prod' 
-  ? process.env.TENDERFLOW_INVOICES_TABLE 
-  : process.env.BETA_TENDERFLOW_INVOICES_TABLE;
+const PURCHASE_ORDERS_TABLE = process.env.STAGE === 'prod'
+  ? process.env.PURCHASE_ORDERS_TABLE
+  : process.env.BETA_PURCHASE_ORDERS_TABLE;
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
-    const [purchaseOrders, invoices] = await Promise.all([
-      docClient.send(new ScanCommand({ TableName: PURCHASE_ORDERS_TABLE })),
-      docClient.send(new ScanCommand({ TableName: INVOICES_TABLE })),
-    ]);
+    const purchaseOrders = await docClient.send(
+      new ScanCommand({ TableName: PURCHASE_ORDERS_TABLE! }),
+    );
 
     const poItems = purchaseOrders.Items || [];
-    const invoiceItems = invoices.Items || [];
 
     const totalPurchaseOrderValue = poItems.reduce((sum: number, po: any) => {
-      return sum + (parseFloat(po.totalAmount || po.amount || 0));
+      return sum + parseFloat(po.totalAmount || po.amount || 0);
     }, 0);
-
-    const totalInvoiceValue = invoiceItems.reduce((sum: number, inv: any) => {
-      return sum + (parseFloat(inv.totalAmount || inv.amount || 0));
-    }, 0);
-
-    const validatedInvoiceValue = invoiceItems
-      .filter((inv: any) => inv.status === 'validated')
-      .reduce((sum: number, inv: any) => {
-        return sum + (parseFloat(inv.totalAmount || inv.amount || 0));
-      }, 0);
 
     const financialSummary = {
       purchaseOrders: {
@@ -44,20 +28,11 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         approved: poItems.filter((po: any) => po.status === 'approved').length,
         approvedValue: poItems
           .filter((po: any) => po.status === 'approved')
-          .reduce((sum: number, po: any) => sum + (parseFloat(po.totalAmount || po.amount || 0)), 0),
-      },
-      invoices: {
-        total: invoiceItems.length,
-        totalValue: totalInvoiceValue,
-        validated: invoiceItems.filter((inv: any) => inv.status === 'validated').length,
-        validatedValue: validatedInvoiceValue,
-        pending: invoiceItems.filter((inv: any) => inv.status === 'pending').length,
+          .reduce((sum: number, po: any) => sum + parseFloat(po.totalAmount || po.amount || 0), 0),
+        pending: poItems.filter((po: any) => po.status === 'pending').length,
       },
       summary: {
         committed: totalPurchaseOrderValue,
-        invoiced: totalInvoiceValue,
-        validated: validatedInvoiceValue,
-        pendingValidation: totalInvoiceValue - validatedInvoiceValue,
       },
     };
 

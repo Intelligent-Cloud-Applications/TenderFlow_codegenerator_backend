@@ -1,13 +1,24 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, GetCommand, QueryCommand, ScanCommand } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocumentClient, GetCommand } from '@aws-sdk/lib-dynamodb';
+import {
+  formatListResponse,
+  HEADERS_JSON,
+  parseListQuery,
+  queryByInstitution,
+  scanTable,
+} from '../../../shared/list-params';
 
 const client = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(client);
 
-const TABLE_NAME = process.env.STAGE === 'prod' 
-  ? process.env.ACTIONS_TABLE 
+const TABLE_NAME = process.env.STAGE === 'prod'
+  ? process.env.ACTIONS_TABLE
   : process.env.BETA_ACTIONS_TABLE;
+
+const SEARCH_FIELDS = ['action_id', 'action_type', 'status', 'work_order_number'];
+
+const HEADERS = HEADERS_JSON;
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
@@ -15,11 +26,10 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const actionId = event.pathParameters?.actionId;
     const actionType = event.queryStringParameters?.action_type;
 
-    // Get single action by institutionId and actionId
     if (institutionId && actionId) {
       const result = await docClient.send(new GetCommand({
         TableName: TABLE_NAME,
-        Key: { 
+        Key: {
           institutionId,
           action_id: actionId,
         },
@@ -28,82 +38,52 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       if (!result.Item) {
         return {
           statusCode: 404,
-          headers: {
-            'Content-Type': 'application/json',
-            'Access-Control-Allow-Origin': '*',
-          },
+          headers: HEADERS,
           body: JSON.stringify({ error: 'Action not found' }),
         };
       }
 
       return {
         statusCode: 200,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-        },
+        headers: HEADERS,
         body: JSON.stringify(result.Item),
       };
     }
-    // Get all actions for an institution (using Query - more efficient)
-    else if (institutionId) {
-      const result = await docClient.send(new QueryCommand({
-        TableName: TABLE_NAME,
-        KeyConditionExpression: 'institutionId = :institutionId',
-        ...(actionType && {
-          FilterExpression: 'action_type = :actionType',
-        }),
-        ExpressionAttributeValues: {
-          ':institutionId': institutionId,
-          ...(actionType && { ':actionType': actionType }),
-        },
-      }));
 
+    const list = parseListQuery(event);
+    const typeFilter = actionType
+      ? {
+          FilterExpression: 'action_type = :actionType',
+          ExpressionAttributeValues: { ':actionType': actionType },
+        }
+      : undefined;
+
+    if (institutionId) {
+      const result = await queryByInstitution(docClient, TABLE_NAME!, institutionId, list, {
+        searchFields: SEARCH_FIELDS,
+        extra: typeFilter,
+      });
       return {
         statusCode: 200,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-        },
-        body: JSON.stringify({
-          institutionId,
-          count: result.Items?.length || 0,
-          actions: result.Items || [],
-        }),
+        headers: HEADERS,
+        body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list),
       };
     }
-    // Get all actions (scan - use sparingly)
-    else {
-      const result = await docClient.send(new ScanCommand({
-        TableName: TABLE_NAME,
-        ...(actionType && {
-          FilterExpression: 'action_type = :actionType',
-          ExpressionAttributeValues: {
-            ':actionType': actionType,
-          },
-        }),
-      }));
 
-      return {
-        statusCode: 200,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-        },
-        body: JSON.stringify({
-          count: result.Items?.length || 0,
-          actions: result.Items || [],
-        }),
-      };
-    }
+    const result = await scanTable(docClient, TABLE_NAME!, list, {
+      searchFields: SEARCH_FIELDS,
+      extra: typeFilter,
+    });
+    return {
+      statusCode: 200,
+      headers: HEADERS,
+      body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list),
+    };
   } catch (error) {
     console.error('Error getting actions:', error);
     return {
       statusCode: 500,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-      },
+      headers: HEADERS,
       body: JSON.stringify({ error: 'Internal server error' }),
     };
   }

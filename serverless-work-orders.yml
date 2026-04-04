@@ -31,6 +31,18 @@ provider:
     BETA_ACTIONS_TABLE: ${env:BETA_ACTIONS_TABLE}
     VENDORS_TABLE: ${env:VENDORS_TABLE}
     BETA_VENDORS_TABLE: ${env:BETA_VENDORS_TABLE}
+    VENDORS_MANAGEMENT_TABLE: ${env:VENDORS_MANAGEMENT_TABLE}
+    BETA_VENDORS_MANAGEMENT_TABLE: ${env:BETA_VENDORS_MANAGEMENT_TABLE}
+    STOCK_REQUISITION_TABLE: ${env:STOCK_REQUISITION_TABLE}
+    BETA_STOCK_REQUISITION_TABLE: ${env:BETA_STOCK_REQUISITION_TABLE}
+    RECONCILIATION_TABLE: ${env:RECONCILIATION_TABLE}
+    BETA_RECONCILIATION_TABLE: ${env:BETA_RECONCILIATION_TABLE}
+    STOCK_ISSUE_TABLE: ${env:STOCK_ISSUE_TABLE}
+    BETA_STOCK_ISSUE_TABLE: ${env:BETA_STOCK_ISSUE_TABLE}
+    STOCK_RETURN_TABLE: ${env:STOCK_RETURN_TABLE}
+    BETA_STOCK_RETURN_TABLE: ${env:BETA_STOCK_RETURN_TABLE}
+    STOCK_ADJUSTMENT_TABLE: ${env:STOCK_ADJUSTMENT_TABLE}
+    BETA_STOCK_ADJUSTMENT_TABLE: ${env:BETA_STOCK_ADJUSTMENT_TABLE}
     DOCUMENTS_BUCKET: ${env:DOCUMENTS_BUCKET, 'tenderflow-documents-prod'}
     BETA_DOCUMENTS_BUCKET: ${env:BETA_DOCUMENTS_BUCKET, 'tenderflow-documents-beta'}
     COGNITO_USER_POOL_ID: ${env:COGNITO_USER_POOL_ID}
@@ -80,8 +92,12 @@ custom:
     concurrency: 10
     packager: "npm"
     watch:
-      pattern: ['modules/work-orders/functions/**/*.ts']
-      ignore: ['modules/work-orders/functions/**/*.test.ts', 'modules/work-orders/functions/**/*.spec.ts']
+      pattern:
+        - 'modules/work-orders/functions/**/*.ts'
+        - 'functions/**/*.ts'
+      ignore:
+        - 'modules/work-orders/functions/**/*.test.ts'
+        - 'modules/work-orders/functions/**/*.spec.ts'
     external:
       - '@aws-sdk/client-cognito-identity-provider'
       - '@aws-sdk/client-cognito-identity'
@@ -108,6 +124,10 @@ functions:
           path: /wo/list-work-orders
           method: get
           cors: true
+      - http:
+          path: /wo/list-work-orders/search
+          method: get
+          cors: true
 
   listWorkOrderDivisions:
     handler: modules/work-orders/functions/work-orders/list-divisions.main
@@ -116,12 +136,20 @@ functions:
           path: /wo/list-work-orders/{deptName}
           method: get
           cors: true
+      - http:
+          path: /wo/list-work-orders/{deptName}/search
+          method: get
+          cors: true
 
   getWorkOrder:
     handler: modules/work-orders/functions/work-orders/get.main
     events:
       - http:
           path: /work-orders
+          method: get
+          cors: true
+      - http:
+          path: /work-orders/search
           method: get
           cors: true
       - http:
@@ -166,11 +194,19 @@ functions:
           method: get
           cors: true
       - http:
+          path: /boqs/{institutionId}/search
+          method: get
+          cors: true
+      - http:
           path: /boqs/{institutionId}/{boqId}
           method: get
           cors: true
       - http:
           path: /work-orders/{institutionId}/{workOrderNumber}/boqs
+          method: get
+          cors: true
+      - http:
+          path: /work-orders/{institutionId}/{workOrderNumber}/boqs/search
           method: get
           cors: true
 
@@ -207,6 +243,10 @@ functions:
           method: get
           cors: true
       - http:
+          path: /purchase-orders/{institutionId}/search
+          method: get
+          cors: true
+      - http:
           path: /purchase-orders/{institutionId}/{poNumber}
           method: get
           cors: true
@@ -217,6 +257,22 @@ functions:
       - http:
           path: /purchase-orders/{institutionId}/{poNumber}
           method: put
+          cors: true
+
+  deletePurchaseOrder:
+    handler: modules/work-orders/functions/purchase-orders/delete.main
+    events:
+      - http:
+          path: /purchase-orders/{institutionId}/{poNumber}
+          method: delete
+          cors: true
+
+  approvePurchaseOrder:
+    handler: modules/work-orders/functions/purchase-orders/approve.main
+    events:
+      - http:
+          path: /purchase-orders/{institutionId}/{poNumber}/approve
+          method: post
           cors: true
 
   # Document Upload (presigned URL)
@@ -260,8 +316,28 @@ functions:
           method: get
           cors: true
       - http:
+          path: /actions/{institutionId}/search
+          method: get
+          cors: true
+      - http:
           path: /actions/{institutionId}/{actionId}
           method: get
+          cors: true
+
+  updateAction:
+    handler: modules/work-orders/functions/actions/update.main
+    events:
+      - http:
+          path: /actions/{institutionId}/{actionId}
+          method: put
+          cors: true
+
+  deleteAction:
+    handler: modules/work-orders/functions/actions/delete.main
+    events:
+      - http:
+          path: /actions/{institutionId}/{actionId}
+          method: delete
           cors: true
 
   # Vendors Management
@@ -292,6 +368,10 @@ functions:
           path: /vendors/{institutionId}
           method: get
           cors: true
+      - http:
+          path: /vendors/{institutionId}/search
+          method: get
+          cors: true
 
   updateVendor:
     handler: modules/work-orders/functions/vendors/update.main
@@ -315,6 +395,11 @@ functions:
     events:
       - http:
           path: /profile/{institutionId}
+          method: get
+          cors: true
+          authorizer: aws_iam
+      - http:
+          path: /profile/{institutionId}/search
           method: get
           cors: true
           authorizer: aws_iam
@@ -351,7 +436,26 @@ functions:
           path: /profilelist/{institutionId}
           method: get
           cors: true
+      - http:
+          path: /profilelist/{institutionId}/search
+          method: get
+          cors: true
 
+  updateProfile:
+    handler: functions/profile/update.main
+    events:
+      - http:
+          path: /profile/{institutionId}/{cognitoId}
+          method: put
+          cors: true
+
+  deleteProfile:
+    handler: functions/profile/delete.main
+    events:
+      - http:
+          path: /profile/{institutionId}/{cognitoId}
+          method: delete
+          cors: true
 
   getProfileUploadUrl:
     handler: functions/profile/upload-url.main

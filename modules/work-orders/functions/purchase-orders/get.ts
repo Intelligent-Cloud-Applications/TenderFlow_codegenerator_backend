@@ -1,6 +1,13 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, GetCommand, ScanCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocumentClient, GetCommand } from '@aws-sdk/lib-dynamodb';
+import {
+  formatListResponse,
+  HEADERS_JSON,
+  parseListQuery,
+  queryByInstitution,
+  scanTable,
+} from '../../../shared/list-params';
 
 const client = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(client);
@@ -8,6 +15,10 @@ const docClient = DynamoDBDocumentClient.from(client);
 const TABLE_NAME = process.env.STAGE === 'prod'
   ? process.env.PURCHASE_ORDERS_TABLE
   : process.env.BETA_PURCHASE_ORDERS_TABLE;
+
+const SEARCH_FIELDS = ['po_number', 'work_order_number', 'vendor_name', 'status'];
+
+const HEADERS = HEADERS_JSON;
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
@@ -37,7 +48,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
 
     if (institutionId && poNumber) {
-      // Get single purchase order
       const result = await docClient.send(
         new GetCommand({
           TableName: TABLE_NAME,
@@ -45,82 +55,58 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
             institutionId,
             po_number: poNumber,
           },
-        })
+        }),
       );
 
       if (!result.Item) {
         return {
           statusCode: 404,
-          headers: {
-            'Content-Type': 'application/json',
-            'Access-Control-Allow-Origin': '*',
-          },
+          headers: HEADERS,
           body: JSON.stringify({ error: 'Purchase order not found' }),
         };
       }
 
       return {
         statusCode: 200,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-        },
+        headers: HEADERS,
         body: JSON.stringify(result.Item),
       };
-    } else if (institutionId) {
-      // Get all purchase orders for institution
-      const result = await docClient.send(
-        new QueryCommand({
-          TableName: TABLE_NAME,
-          KeyConditionExpression: 'institutionId = :institutionId',
-          ExpressionAttributeValues: {
-            ':institutionId': institutionId,
-          },
-        })
-      );
+    }
 
-      let items = result.Items || [];
+    const list = parseListQuery(event);
+    const workOrderFilter =
+      workOrderNumber && institutionId
+        ? {
+            FilterExpression: 'work_order_number = :won',
+            ExpressionAttributeValues: { ':won': workOrderNumber },
+          }
+        : undefined;
 
-      // Filter by work_order_number if provided
-      if (workOrderNumber) {
-        items = items.filter(
-          (item: any) => item.work_order_number === workOrderNumber
-        );
-      }
-
+    if (institutionId) {
+      const result = await queryByInstitution(docClient, TABLE_NAME!, institutionId, list, {
+        searchFields: SEARCH_FIELDS,
+        extra: workOrderFilter,
+      });
       return {
         statusCode: 200,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-        },
-        body: JSON.stringify(items),
-      };
-    } else {
-      // Get all purchase orders
-      const result = await docClient.send(
-        new ScanCommand({
-          TableName: TABLE_NAME,
-        })
-      );
-
-      return {
-        statusCode: 200,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-        },
-        body: JSON.stringify(result.Items || []),
+        headers: HEADERS,
+        body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list),
       };
     }
+
+    const result = await scanTable(docClient, TABLE_NAME!, list, {
+      searchFields: SEARCH_FIELDS,
+    });
+    return {
+      statusCode: 200,
+      headers: HEADERS,
+      body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list),
+    };
   } catch (error) {
     console.error('Error getting purchase order:', error);
     return {
       statusCode: 500,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-      },
+      headers: HEADERS,
       body: JSON.stringify({ error: 'Internal server error' }),
     };
   }

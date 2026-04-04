@@ -27,16 +27,10 @@ jobs:
       - name: TypeScript type check
         run: npx tsc --noEmit
 
-      - name: Check serverless configuration
-        run: npx serverless print || echo "Serverless not installed globally, skipping..."
-
-      - name: Validate serverless.yml syntax
+      - name: Check serverless configuration (work-orders + inventory)
         run: |
-          if command -v serverless &> /dev/null; then
-            npx serverless print
-          else
-            echo "Serverless CLI not available, skipping validation"
-          fi
+          npx serverless print --config serverless-work-orders.yml
+          npx serverless print --config serverless-inventory.yml
 
   security-scan:
     name: Security Scan

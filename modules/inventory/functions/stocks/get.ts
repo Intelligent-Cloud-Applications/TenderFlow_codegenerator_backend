@@ -1,26 +1,35 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, GetCommand, QueryCommand, ScanCommand } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocumentClient, GetCommand } from '@aws-sdk/lib-dynamodb';
+import {
+  formatListResponse,
+  HEADERS_JSON,
+  mergeFilterExpressions,
+  parseListQuery,
+  queryByInstitution,
+  scanTable,
+} from '../../../shared/list-params';
 
 const client = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(client);
 
-const TABLE_NAME = process.env.STAGE === 'prod' 
-  ? process.env.STOCKS_TABLE 
+const TABLE_NAME = process.env.STAGE === 'prod'
+  ? process.env.STOCKS_TABLE
   : process.env.BETA_STOCKS_TABLE;
+
+const SEARCH_FIELDS = ['stock_id', 'product_id'];
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
     const institutionId = event.pathParameters?.institutionId;
     const stockId = event.pathParameters?.stockId;
-    const itemId = event.pathParameters?.itemId; // For /items/{institutionId}/{itemId}/stocks path
+    const itemId = event.pathParameters?.itemId;
     const productId = event.queryStringParameters?.productId;
 
-    // Get single stock by institutionId and stockId
     if (institutionId && stockId) {
       const result = await docClient.send(new GetCommand({
         TableName: TABLE_NAME,
-        Key: { 
+        Key: {
           institutionId,
           stock_id: stockId,
         },
@@ -29,102 +38,53 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       if (!result.Item) {
         return {
           statusCode: 404,
-          headers: {
-            'Content-Type': 'application/json',
-            'Access-Control-Allow-Origin': '*',
-          },
+          headers: HEADERS_JSON,
           body: JSON.stringify({ error: 'Stock not found' }),
         };
       }
 
       return {
         statusCode: 200,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-        },
+        headers: HEADERS_JSON,
         body: JSON.stringify(result.Item),
       };
     }
-    // Get stocks for a specific item (from /items/{institutionId}/{itemId}/stocks path)
-    else if (institutionId && itemId) {
-      const result = await docClient.send(new QueryCommand({
-        TableName: TABLE_NAME,
-        KeyConditionExpression: 'institutionId = :institutionId',
-        FilterExpression: 'product_id = :itemId',
-        ExpressionAttributeValues: {
-          ':institutionId': institutionId,
-          ':itemId': itemId,
-        },
-      }));
 
-      return {
-        statusCode: 200,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-        },
-        body: JSON.stringify({
-          institutionId,
-          itemId,
-          count: result.Items?.length || 0,
-          stocks: result.Items || [],
-        }),
-      };
-    }
-    // Get all stocks for an institution (using Query - more efficient)
-    else if (institutionId) {
-      const result = await docClient.send(new QueryCommand({
-        TableName: TABLE_NAME,
-        KeyConditionExpression: 'institutionId = :institutionId',
-        ...(productId && {
+    const list = parseListQuery(event);
+
+    const productFilter = productId || itemId
+      ? mergeFilterExpressions({
           FilterExpression: 'product_id = :productId',
-        }),
-        ExpressionAttributeValues: {
-          ':institutionId': institutionId,
-          ...(productId && { ':productId': productId }),
-        },
-      }));
+          ExpressionAttributeValues: { ':productId': (productId || itemId)! },
+        })
+      : undefined;
 
+    if (institutionId) {
+      const result = await queryByInstitution(docClient, TABLE_NAME!, institutionId, list, {
+        searchFields: SEARCH_FIELDS,
+        extra: productFilter,
+      });
       return {
         statusCode: 200,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-        },
-        body: JSON.stringify({
-          institutionId,
-          count: result.Items?.length || 0,
-          stocks: result.Items || [],
-        }),
+        headers: HEADERS_JSON,
+        body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list),
       };
     }
-    // Get all stocks (scan - use sparingly)
-    else {
-      const result = await docClient.send(new ScanCommand({
-        TableName: TABLE_NAME,
-      }));
 
-      return {
-        statusCode: 200,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-        },
-        body: JSON.stringify({
-          count: result.Items?.length || 0,
-          stocks: result.Items || [],
-        }),
-      };
-    }
+    const result = await scanTable(docClient, TABLE_NAME!, list, {
+      searchFields: SEARCH_FIELDS,
+      extra: productFilter,
+    });
+    return {
+      statusCode: 200,
+      headers: HEADERS_JSON,
+      body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list),
+    };
   } catch (error) {
     console.error('Error getting stock:', error);
     return {
       statusCode: 500,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-      },
+      headers: HEADERS_JSON,
       body: JSON.stringify({ error: 'Internal server error' }),
     };
   }

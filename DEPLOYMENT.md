@@ -1,36 +1,14 @@
 # Deployment Guide
 
-This project uses a modular serverless architecture with 3 separate serverless.yml files for better organization and faster deployments.
+This project deploys with **two** Serverless stacks: `serverless-work-orders.yml` and `serverless-inventory.yml`.
 
 ## Module Structure
 
-The project is organized into 3 modules, each with its own folder structure and serverless configuration:
+### 1. **Work Orders stack** (`serverless-work-orders.yml`)
+- **Code:** `modules/work-orders/functions/` (work orders, BOQs, purchase orders, vendors, actions, profile, etc.)
 
-### 1. **Work Orders Module** (`modules/work-orders/`)
-- **Config:** `serverless-work-orders.yml`
-- **Functions:**
-  - Work Orders Management (create, get, update, delete)
-  - BOQ (Bill of Quantities) Management (create, get, update)
-- **Endpoints:** 7 API endpoints
-- **Location:** `modules/work-orders/functions/`
-
-### 2. **Procurement Module** (`modules/procurement/`)
-- **Config:** `serverless-procurement.yml`
-- **Functions:**
-  - Purchase Orders Management (create, get, update)
-  - Vendor Management (create, get, update)
-  - Bills Management (create, get, update)
-- **Endpoints:** 10 API endpoints
-- **Location:** `modules/procurement/functions/`
-
-### 3. **Inventory Module** (`modules/inventory/`)
-- **Config:** `serverless-inventory.yml`
-- **Functions:**
-  - Items Management (create, get, update)
-  - Stocks Management (create, get, update)
-  - Dashboard & Reporting (get, financial-summary)
-- **Endpoints:** 8 API endpoints
-- **Location:** `modules/inventory/functions/`
+### 2. **Inventory stack** (`serverless-inventory.yml`)
+- **Code:** `modules/inventory/functions/` (items, stocks, dashboard, requisitions, reconciliations, stock issues/returns/adjustments, etc.)
 
 ## Deployment Methods
 
@@ -51,10 +29,6 @@ npm run deploy:all:prod
 npm run deploy:work-orders:dev
 npm run deploy:work-orders:prod
 
-# Procurement Module
-npm run deploy:procurement:dev
-npm run deploy:procurement:prod
-
 # Inventory Module
 npm run deploy:inventory:dev
 npm run deploy:inventory:prod
@@ -72,7 +46,6 @@ npm run deploy:inventory:prod
 
 # Deploy specific module
 .\deploy.ps1 work-orders dev
-.\deploy.ps1 procurement prod
 .\deploy.ps1 inventory dev
 ```
 
@@ -89,7 +62,6 @@ chmod +x deploy.sh
 
 # Deploy specific module
 ./deploy.sh work-orders dev
-./deploy.sh procurement prod
 ./deploy.sh inventory dev
 ```
 
@@ -98,9 +70,6 @@ chmod +x deploy.sh
 ```bash
 # Deploy work-orders module
 npx serverless deploy --config serverless-work-orders.yml --stage dev
-
-# Deploy procurement module
-npx serverless deploy --config serverless-procurement.yml --stage dev
 
 # Deploy inventory module
 npx serverless deploy --config serverless-inventory.yml --stage dev
@@ -116,14 +85,12 @@ npm run remove:all
 
 # Remove individual modules
 npm run remove:work-orders
-npm run remove:procurement
 npm run remove:inventory
 ```
 
 Or using direct commands:
 ```bash
 npx serverless remove --config serverless-work-orders.yml
-npx serverless remove --config serverless-procurement.yml
 npx serverless remove --config serverless-inventory.yml
 ```
 
@@ -143,11 +110,9 @@ BETA_WORK_ORDERS_TABLE=work-orders-dev
 BOQ_ITEMS_TABLE=boq-items-dev
 BETA_BOQ_ITEMS_TABLE=boq-items-dev
 
-# Tables - Procurement
+# Tables - Purchase orders & vendors
 PURCHASE_ORDERS_TABLE=purchase-orders-dev
 BETA_PURCHASE_ORDERS_TABLE=purchase-orders-dev
-BILLS_TABLE=bills-dev
-BETA_BILLS_TABLE=bills-dev
 VENDORS_TABLE=vendors-dev
 BETA_VENDORS_TABLE=vendors-dev
 
@@ -171,8 +136,7 @@ BETA_COGNITO_IDENTITY_POOL_ID=your-identity-pool-id
 When deploying for the first time, deploy in this order:
 
 1. **Work Orders** (foundation)
-2. **Procurement** (depends on work orders)
-3. **Inventory** (depends on work orders and procurement for dashboard)
+2. **Inventory** (can be deployed after work orders; dashboard reads shared tables)
 
 For updates, you can deploy modules independently.
 
