@@ -1,10 +1,9 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
-import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, PutCommand } from '@aws-sdk/lib-dynamodb';
+import { PutCommand } from '@aws-sdk/lib-dynamodb';
+import { inventoryDocClient } from '../../dynamo-client';
 import { randomUUID } from 'crypto';
 
-const client = new DynamoDBClient({});
-const docClient = DynamoDBDocumentClient.from(client);
+const docClient = inventoryDocClient;
 
 const TABLE_NAME = process.env.STAGE === 'prod'
   ? process.env.RECONCILIATION_TABLE

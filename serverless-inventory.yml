@@ -49,6 +49,7 @@ provider:
     BETA_COGNITO_USER_POOL_ID: ${env:BETA_COGNITO_USER_POOL_ID}
     DOCUMENTS_BUCKET: ${env:DOCUMENTS_BUCKET, 'tenderflow-documents-prod'}
     BETA_DOCUMENTS_BUCKET: ${env:BETA_DOCUMENTS_BUCKET, 'tenderflow-documents-beta'}
+    INVENTORY_DYNAMODB_REGION: ${env:INVENTORY_DYNAMODB_REGION, ''}
 
   iam:
     role:

@@ -1,6 +1,6 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
-import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, GetCommand } from '@aws-sdk/lib-dynamodb';
+import { GetCommand } from '@aws-sdk/lib-dynamodb';
+import { inventoryDocClient } from '../../dynamo-client';
 import {
   formatListResponse,
   HEADERS_JSON,
@@ -8,8 +8,7 @@ import {
   queryByInstitution,
 } from '../../../shared/list-params';
 
-const client = new DynamoDBClient({});
-const docClient = DynamoDBDocumentClient.from(client);
+const docClient = inventoryDocClient;
 
 const TABLE_NAME = process.env.STAGE === 'prod'
   ? process.env.ITEMS_TABLE

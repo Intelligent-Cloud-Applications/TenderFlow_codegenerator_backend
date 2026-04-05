@@ -51,9 +51,10 @@ provider:
     BETA_COGNITO_CLIENT_ID: ${env:BETA_COGNITO_CLIENT_ID}
     COGNITO_IDENTITY_POOL_ID: ${env:COGNITO_IDENTITY_POOL_ID}
     BETA_COGNITO_IDENTITY_POOL_ID: ${env:BETA_COGNITO_IDENTITY_POOL_ID}
-        # Profile
+        # Profile (optional override; default region is us-east-1 if STAGE=prod else us-east-2)
     PROFILE_TABLE: ${env:PROFILE_TABLE}
     BETA_PROFILE_TABLE: ${env:BETA_PROFILE_TABLE}
+    PROFILE_DYNAMODB_REGION: ${env:PROFILE_DYNAMODB_REGION, ''}
 
   iam:
     role:
