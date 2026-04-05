@@ -1,15 +1,13 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
-import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 import {
   formatListResponse,
   HEADERS_JSON,
   parseListQuery,
   queryByInstitution,
 } from '../../modules/shared/list-params';
+import { profileDocClient } from './dynamo-client';
 
-const client = new DynamoDBClient({});
-const docClient = DynamoDBDocumentClient.from(client);
+const docClient = profileDocClient;
 
 const tableName = () =>
   process.env.STAGE === 'prod' ? process.env.PROFILE_TABLE! : process.env.BETA_PROFILE_TABLE!;
@@ -25,6 +23,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const list = parseListQuery(event);
     const result = await queryByInstitution(docClient, tableName(), institutionId, list, {
+      partitionKey: 'institution',
       searchFields: SEARCH_FIELDS,
     });
 

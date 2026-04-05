@@ -221,18 +221,21 @@ export async function queryByInstitution(
   institutionId: string,
   list: ParsedListQuery,
   options?: {
+    /** Partition key attribute name (default `institutionId`; profile table uses `institution`) */
+    partitionKey?: string;
     dateAttribute?: string;
     searchFields?: string[];
     extra?: ExtraFilter;
   },
 ) {
+  const pk = options?.partitionKey ?? 'institutionId';
   const dateF = buildCreatedAtFilter(list.fromDate, list.toDate, options?.dateAttribute ?? 'created_at');
   const searchF = buildSearchContainsFilter(list.search, options?.searchFields ?? []);
   const merged = mergeFilterExpressions(dateF, searchF, options?.extra);
 
   const base: ConstructorParameters<typeof QueryCommand>[0] = {
     TableName: tableName,
-    KeyConditionExpression: 'institutionId = :i',
+    KeyConditionExpression: `${pk} = :i`,
     ExpressionAttributeValues: {
       ':i': institutionId,
       ...merged.ExpressionAttributeValues,

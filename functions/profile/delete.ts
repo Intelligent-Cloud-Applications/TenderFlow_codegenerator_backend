@@ -1,9 +1,8 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
-import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, DeleteCommand } from '@aws-sdk/lib-dynamodb';
+import { DeleteCommand } from '@aws-sdk/lib-dynamodb';
+import { profileDocClient } from './dynamo-client';
 
-const client = new DynamoDBClient({});
-const docClient = DynamoDBDocumentClient.from(client);
+const docClient = profileDocClient;
 
 const tableName = () =>
   process.env.STAGE === 'prod' ? process.env.PROFILE_TABLE! : process.env.BETA_PROFILE_TABLE!;
@@ -28,7 +27,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     await docClient.send(
       new DeleteCommand({
         TableName: tableName(),
-        Key: { institutionId, cognitoId },
+        Key: { institution: institutionId, cognitoId },
       }),
     );
 

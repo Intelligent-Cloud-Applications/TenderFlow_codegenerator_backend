@@ -4,11 +4,11 @@ import {
   AdminCreateUserCommand,
   AdminSetUserPasswordCommand,
 } from '@aws-sdk/client-cognito-identity-provider';
-import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, PutCommand } from '@aws-sdk/lib-dynamodb';
+import { PutCommand } from '@aws-sdk/lib-dynamodb';
+import { profileDocClient } from './dynamo-client';
 
 const cognito = new CognitoIdentityProviderClient({});
-const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
+const ddb = profileDocClient;
 
 const poolId = () =>
   process.env.STAGE === 'prod' ? process.env.COGNITO_USER_POOL_ID! : process.env.BETA_COGNITO_USER_POOL_ID!;
@@ -70,7 +70,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const now = new Date().toISOString();
     const profile = {
-      institutionId,
+      institution: institutionId,
       cognitoId: sub,
       email,
       username,

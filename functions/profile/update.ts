@@ -1,9 +1,8 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
-import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import { UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import { profileDocClient } from './dynamo-client';
 
-const client = new DynamoDBClient({});
-const docClient = DynamoDBDocumentClient.from(client);
+const docClient = profileDocClient;
 
 const tableName = () =>
   process.env.STAGE === 'prod' ? process.env.PROFILE_TABLE! : process.env.BETA_PROFILE_TABLE!;
@@ -31,7 +30,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const expressionAttributeValues: Record<string, unknown> = {};
 
     Object.keys(updateData).forEach((key) => {
-      if (key !== 'institutionId' && key !== 'cognitoId' && key !== 'created_at') {
+      if (key !== 'institution' && key !== 'institutionId' && key !== 'cognitoId' && key !== 'created_at') {
         updateExpressions.push(`#${key} = :${key}`);
         expressionAttributeNames[`#${key}`] = key;
         expressionAttributeValues[`:${key}`] = updateData[key];
@@ -53,7 +52,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const result = await docClient.send(
       new UpdateCommand({
         TableName: tableName(),
-        Key: { institutionId, cognitoId },
+        Key: { institution: institutionId, cognitoId },
         UpdateExpression: `SET ${updateExpressions.join(', ')}`,
         ExpressionAttributeNames: expressionAttributeNames,
         ExpressionAttributeValues: expressionAttributeValues,

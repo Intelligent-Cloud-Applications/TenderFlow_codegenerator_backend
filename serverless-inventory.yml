@@ -23,6 +23,8 @@ provider:
     STAGE: ${env:STAGE, 'prod'}
     ITEMS_TABLE: ${env:ITEMS_TABLE}
     BETA_ITEMS_TABLE: ${env:BETA_ITEMS_TABLE}
+    ITEMS_GROUP_TABLE: ${env:ITEMS_GROUP_TABLE}
+    BETA_ITEMS_GROUP_TABLE: ${env:BETA_ITEMS_GROUP_TABLE}
     STOCKS_TABLE: ${env:STOCKS_TABLE}
     BETA_STOCKS_TABLE: ${env:BETA_STOCKS_TABLE}
     WORK_ORDERS_TABLE: ${env:WORK_ORDERS_TABLE}
@@ -124,6 +126,59 @@ functions:
     events:
       - http:
           path: /items/{institutionId}/{itemId}
+          method: delete
+          cors: true
+
+  batchUpdateItemGroupAllocations:
+    handler: modules/inventory/functions/items/batch-group-allocations.main
+    events:
+      - http:
+          path: /items/batch-group-allocations
+          method: post
+          cors: true
+
+  # Item groups (items_group table)
+  createItemsGroup:
+    handler: modules/inventory/functions/items-group/create.main
+    events:
+      - http:
+          path: /items-groups
+          method: post
+          cors: true
+
+  getItemsGroup:
+    handler: modules/inventory/functions/items-group/get.main
+    events:
+      - http:
+          path: /items-groups
+          method: get
+          cors: true
+      - http:
+          path: /items-groups/{institutionId}
+          method: get
+          cors: true
+      - http:
+          path: /items-groups/{institutionId}/search
+          method: get
+          cors: true
+      - http:
+          path: /items-groups/{institutionId}/{groupId}
+          method: get
+          cors: true
+
+  updateItemsGroup:
+    handler: modules/inventory/functions/items-group/update.main
+    events:
+      - http:
+          path: /items-groups/{institutionId}/{groupId}
+          method: put
+          cors: true
+
+  deleteItemsGroup:
+    handler: modules/inventory/functions/items-group/delete.main
+    events:
+      - http:
+          path: /items-groups/{institutionId}/{groupId}
           method: delete
           cors: true
 

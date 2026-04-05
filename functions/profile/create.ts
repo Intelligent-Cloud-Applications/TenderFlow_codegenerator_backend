@@ -1,9 +1,8 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
-import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, PutCommand } from '@aws-sdk/lib-dynamodb';
+import { PutCommand } from '@aws-sdk/lib-dynamodb';
+import { profileDocClient } from './dynamo-client';
 
-const client = new DynamoDBClient({});
-const docClient = DynamoDBDocumentClient.from(client);
+const docClient = profileDocClient;
 
 const tableName = () =>
   process.env.STAGE === 'prod' ? process.env.PROFILE_TABLE! : process.env.BETA_PROFILE_TABLE!;
@@ -24,7 +23,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    const data = JSON.parse(event.body);
+    const data = JSON.parse(event.body) as Record<string, unknown>;
     const cognitoId = data.cognitoId;
     if (!cognitoId) {
       return {
@@ -35,11 +34,14 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
 
     const now = new Date().toISOString();
+    const rest = { ...data } as Record<string, unknown>;
+    delete rest.institutionId;
+    delete rest.institution;
     const item = {
-      institutionId,
+      ...rest,
+      institution: institutionId,
       cognitoId,
-      ...data,
-      created_at: data.created_at ?? now,
+      created_at: (data.created_at as string) ?? now,
       updated_at: now,
     };
 
