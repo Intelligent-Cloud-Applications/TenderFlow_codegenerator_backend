@@ -1,5 +1,6 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { GetCommand } from '@aws-sdk/lib-dynamodb';
+import { handleApiError } from '../../modules/shared/api-errors';
 import { HEADERS_JSON } from '../../modules/shared/list-params';
 import { profileDocClient, profileDynamoRegionLabel } from './dynamo-client';
 
@@ -132,6 +133,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         !tableFromEnv,
       );
     }
-    return { statusCode: 500, headers: HEADERS_JSON, body: JSON.stringify({ error: 'Internal server error' }) };
+    return handleApiError(error, event, 'profile/get');
   }
 };

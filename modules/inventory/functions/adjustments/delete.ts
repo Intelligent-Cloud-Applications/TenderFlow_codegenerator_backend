@@ -1,6 +1,7 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DeleteCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
+import { handleApiError } from '../../../shared/api-errors';
 
 const docClient = inventoryDocClient;
 
@@ -42,11 +43,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       body: JSON.stringify({ message: 'Stock adjustment deleted successfully' }),
     };
   } catch (error) {
-    console.error('Error deleting stock adjustment:', error);
-    return {
-      statusCode: 500,
-      headers: HEADERS,
-      body: JSON.stringify({ error: 'Internal server error' }),
-    };
+    return handleApiError(error, event, 'adjustments/delete');
   }
 };

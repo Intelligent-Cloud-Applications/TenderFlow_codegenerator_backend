@@ -1,6 +1,7 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, DeleteCommand, GetCommand } from '@aws-sdk/lib-dynamodb';
+import { handleApiError } from '../../../shared/api-errors';
 
 const client = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(client);
@@ -74,12 +75,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       }),
     };
   } catch (error) {
-    console.error('Error deleting BOQ:', error);
-    return {
-      statusCode: 500,
-      headers: HEADERS,
-      body: JSON.stringify({ error: 'Internal server error' }),
-    };
+    return handleApiError(error, event, 'boqs/delete');
   }
 };
 

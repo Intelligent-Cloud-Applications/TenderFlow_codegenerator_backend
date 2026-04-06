@@ -1,6 +1,7 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { handleApiError } from '../../modules/shared/api-errors';
 
 const s3Client = new S3Client({});
 
@@ -55,11 +56,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       body: JSON.stringify({ uploadUrl, fileUrl, s3Key }),
     };
   } catch (error) {
-    console.error('profile upload-url', error);
-    return {
-      statusCode: 500,
-      headers: HEADERS,
-      body: JSON.stringify({ error: 'Internal server error' }),
-    };
+    return handleApiError(error, event, 'profile/upload-url');
   }
 };

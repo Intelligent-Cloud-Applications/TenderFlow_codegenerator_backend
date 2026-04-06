@@ -9,7 +9,7 @@ import {
   queryByInstitution,
   scanTable,
 } from '../../../shared/list-params';
-
+import { handleApiError } from '../../../shared/api-errors';
 const docClient = inventoryDocClient;
 
 const TABLE_NAME = process.env.STAGE === 'prod'
@@ -80,11 +80,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list),
     };
   } catch (error) {
-    console.error('Error getting stock:', error);
-    return {
-      statusCode: 500,
-      headers: HEADERS_JSON,
-      body: JSON.stringify({ error: 'Internal server error' }),
-    };
+    return handleApiError(error, event, 'stocks/get');
   }
 };

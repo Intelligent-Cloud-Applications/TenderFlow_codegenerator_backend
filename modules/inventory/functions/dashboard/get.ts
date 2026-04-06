@@ -1,6 +1,7 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { QueryCommand, ScanCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
+import { handleApiError } from '../../../shared/api-errors';
 
 const docClient = inventoryDocClient;
 
@@ -100,11 +101,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       body: JSON.stringify(dashboard),
     };
   } catch (error) {
-    console.error('Error getting dashboard:', error);
-    return {
-      statusCode: 500,
-      headers: HEADERS_JSON,
-      body: JSON.stringify({ error: 'Internal server error' }),
-    };
+    return handleApiError(error, event, 'dashboard/get');
   }
 };

@@ -2,6 +2,7 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { PutCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
 import { randomUUID } from 'crypto';
+import { handleApiError } from '../../../shared/api-errors';
 
 const docClient = inventoryDocClient;
 
@@ -59,11 +60,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       body: JSON.stringify(item),
     };
   } catch (error) {
-    console.error('Error creating item group:', error);
-    return {
-      statusCode: 500,
-      headers: HEADERS,
-      body: JSON.stringify({ error: 'Internal server error' }),
-    };
+    return handleApiError(error, event, 'items-group/create');
   }
 };

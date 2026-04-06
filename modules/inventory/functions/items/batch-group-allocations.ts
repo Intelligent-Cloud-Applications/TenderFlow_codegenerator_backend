@@ -1,6 +1,7 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
+import { handleApiError } from '../../../shared/api-errors';
 
 const docClient = inventoryDocClient;
 
@@ -152,11 +153,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       }),
     };
   } catch (error) {
-    console.error('batch group allocations:', error);
-    return {
-      statusCode: 500,
-      headers: HEADERS,
-      body: JSON.stringify({ error: 'Internal server error' }),
-    };
+    return handleApiError(error, event, 'items/batch-group-allocations');
   }
 };

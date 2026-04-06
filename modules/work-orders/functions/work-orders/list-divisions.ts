@@ -6,7 +6,7 @@ import {
   HEADERS_JSON,
   parseListQuery,
 } from '../../../shared/list-params';
-
+import { handleApiError } from '../../../shared/api-errors';
 const client = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(client);
 
@@ -149,11 +149,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       body: JSON.stringify(payload),
     };
   } catch (error) {
-    console.error('Error listing divisions:', error);
-    return {
-      statusCode: 500,
-      headers: HEADERS_JSON,
-      body: JSON.stringify({ error: 'Internal server error' }),
-    };
+    return handleApiError(error, event, 'work-orders/list-divisions');
   }
 };

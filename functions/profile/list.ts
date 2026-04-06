@@ -5,6 +5,7 @@ import {
   parseListQuery,
   queryByInstitution,
 } from '../../modules/shared/list-params';
+import { handleApiError } from '../../modules/shared/api-errors';
 import { profileDocClient } from './dynamo-client';
 
 const docClient = profileDocClient;
@@ -33,7 +34,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list),
     };
   } catch (error) {
-    console.error('profile list', error);
-    return { statusCode: 500, headers: HEADERS_JSON, body: JSON.stringify({ error: 'Internal server error' }) };
+    return handleApiError(error, event, 'profile/list');
   }
 };

@@ -4,6 +4,7 @@ import { S3Client, GetObjectCommand } from '@aws-sdk/client-s3';
 import * as fs from 'fs';
 import * as path from 'path';
 import Jimp from 'jimp';
+import { handleApiError } from '../../../shared/api-errors';
 
 const region = process.env.AWS_REGION || process.env.AWS_DEFAULT_REGION || 'us-east-2';
 const textractClient = new TextractClient({ region });
@@ -415,20 +416,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         rawBlocks: extractedData.metadata.rawBlocks ?? 0,
       }),
     };
-  } catch (error: any) {
-    console.error('Error extracting OCR data:', error);
-    return {
-      statusCode: 500,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-      },
-      body: JSON.stringify({ 
-        error: 'Internal server error',
-        message: error.message || 'Unknown error',
-        stack: process.env.NODE_ENV === 'development' ? error.stack : undefined,
-      }),
-    };
+  } catch (error) {
+    return handleApiError(error, event, 'work-orders/ocr-extract');
   }
 };
 

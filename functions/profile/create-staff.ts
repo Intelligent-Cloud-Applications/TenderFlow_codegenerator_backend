@@ -4,6 +4,7 @@ import {
   AdminCreateUserCommand,
   AdminSetUserPasswordCommand,
 } from '@aws-sdk/client-cognito-identity-provider';
+import { handleApiError } from '../../modules/shared/api-errors';
 import { PutCommand } from '@aws-sdk/lib-dynamodb';
 import { profileDocClient } from './dynamo-client';
 
@@ -87,11 +88,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       body: JSON.stringify({ ...profile, temporaryPassword: tempPassword }),
     };
   } catch (error) {
-    console.error('create-staff', error);
-    return {
-      statusCode: 500,
-      headers: HEADERS,
-      body: JSON.stringify({ error: 'Internal server error' }),
-    };
+    return handleApiError(error, event, 'profile/create-staff');
   }
 };

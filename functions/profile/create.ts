@@ -1,6 +1,7 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { PutCommand } from '@aws-sdk/lib-dynamodb';
 import { profileDocClient } from './dynamo-client';
+import { handleApiError } from '../../modules/shared/api-errors';
 
 const docClient = profileDocClient;
 
@@ -49,7 +50,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     return { statusCode: 201, headers: HEADERS, body: JSON.stringify(item) };
   } catch (error) {
-    console.error('profile create', error);
-    return { statusCode: 500, headers: HEADERS, body: JSON.stringify({ error: 'Internal server error' }) };
+    return handleApiError(error, event, 'profile/create');
   }
 };
