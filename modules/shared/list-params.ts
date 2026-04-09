@@ -147,12 +147,19 @@ export function mergeFilterExpressions(
   ExpressionAttributeNames?: Record<string, string>;
   ExpressionAttributeValues?: Record<string, unknown>;
 } {
+  const wrap = (expr: string) => {
+    const t = expr.trim();
+    // If it's already wrapped like "(a OR b)" avoid double-parens "((a OR b))"
+    if (t.startsWith('(') && t.endsWith(')')) return t;
+    return `(${t})`;
+  };
+
   const filters: string[] = [];
   let names: Record<string, string> = {};
   let values: Record<string, unknown> = {};
   for (const p of parts) {
     if (!p?.FilterExpression) continue;
-    filters.push(`(${p.FilterExpression})`);
+    filters.push(wrap(p.FilterExpression));
     if (p.ExpressionAttributeNames) names = { ...names, ...p.ExpressionAttributeNames };
     if (p.ExpressionAttributeValues) values = { ...values, ...p.ExpressionAttributeValues };
   }

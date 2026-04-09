@@ -4,6 +4,7 @@ import { DynamoDBDocumentClient, GetCommand } from '@aws-sdk/lib-dynamodb';
 import {
   formatListResponse,
   HEADERS_JSON,
+  mergeFilterExpressions,
   parseListQuery,
   queryByInstitution,
   scanTable,
@@ -16,7 +17,15 @@ const TABLE_NAME = process.env.STAGE === 'prod'
   ? process.env.ACTIONS_TABLE
   : process.env.BETA_ACTIONS_TABLE;
 
-const SEARCH_FIELDS = ['action_id', 'action_type', 'status', 'work_order_number'];
+const SEARCH_FIELDS = [
+  'action_id',
+  'action_type',
+  'status',
+  'work_order_number',
+  'woNumber',
+  'item_id',
+  'itemId',
+];
 
 const HEADERS = HEADERS_JSON;
 
@@ -24,7 +33,12 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
   try {
     const institutionId = event.pathParameters?.institutionId;
     const actionId = event.pathParameters?.actionId;
-    const actionType = event.queryStringParameters?.action_type;
+    const q = event.queryStringParameters ?? {};
+    const actionType = q.action_type ?? q.actype ?? q.actionType;
+    // Query param is `item_id`; DynamoDB attribute on actions is `itemId`.
+    const itemIdFromQuery = q.item_id ?? q.itemId;
+    const woNumber =
+      q.work_order_number ?? q.workOrderNumber ?? q.woNumber ?? q.wonumber;
 
     if (institutionId && actionId) {
       const result = await docClient.send(new GetCommand({
@@ -51,17 +65,35 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
 
     const list = parseListQuery(event);
-    const typeFilter = actionType
+
+    const actionTypeFilter = actionType
       ? {
           FilterExpression: 'action_type = :actionType',
           ExpressionAttributeValues: { ':actionType': actionType },
         }
       : undefined;
 
+    const itemIdFilter = itemIdFromQuery
+      ? {
+          FilterExpression: 'itemId = :itemIdValue',
+          ExpressionAttributeValues: { ':itemIdValue': itemIdFromQuery },
+        }
+      : undefined;
+
+    const woFilter = woNumber
+      ? {
+          FilterExpression: '(work_order_number = :won OR woNumber = :won)',
+          ExpressionAttributeValues: { ':won': woNumber },
+        }
+      : undefined;
+
+    const extraMerged = mergeFilterExpressions(actionTypeFilter, itemIdFilter, woFilter);
+    const extra = extraMerged.FilterExpression ? extraMerged : undefined;
+
     if (institutionId) {
       const result = await queryByInstitution(docClient, TABLE_NAME!, institutionId, list, {
         searchFields: SEARCH_FIELDS,
-        extra: typeFilter,
+        extra,
       });
       return {
         statusCode: 200,
@@ -72,7 +104,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const result = await scanTable(docClient, TABLE_NAME!, list, {
       searchFields: SEARCH_FIELDS,
-      extra: typeFilter,
+      extra,
     });
     return {
       statusCode: 200,
