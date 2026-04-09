@@ -33,16 +33,22 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    const body = JSON.parse(event.body);
-    const username = body.username ?? body.email;
-    const email = body.email;
-    const tempPassword = body.temporaryPassword ?? `Tmp#${Date.now()}aA1!`;
+    const body = JSON.parse(event.body) as Record<string, unknown>;
+    const emailId =
+      typeof body.emailId === 'string' ? body.emailId.trim() : undefined;
+    const usernameRaw =
+      typeof body.username === 'string' ? body.username.trim() : undefined;
+    const username = usernameRaw && usernameRaw.length > 0 ? usernameRaw : emailId;
+    const tempPassword =
+      (typeof body.temporaryPassword === 'string' && body.temporaryPassword
+        ? body.temporaryPassword
+        : undefined) ?? `Tmp#${Date.now()}aA1!`;
 
-    if (!username || !email) {
+    if (!emailId) {
       return {
         statusCode: 400,
         headers: HEADERS,
-        body: JSON.stringify({ error: 'username and email are required' }),
+        body: JSON.stringify({ error: 'emailId is required' }),
       };
     }
 
@@ -50,8 +56,9 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       new AdminCreateUserCommand({
         UserPoolId: poolId(),
         Username: username,
+        // Cognito standard attribute name is `email`; value is our app’s emailId.
         UserAttributes: [
-          { Name: 'email', Value: email },
+          { Name: 'email', Value: emailId },
           { Name: 'email_verified', Value: 'true' },
         ],
         MessageAction: 'SUPPRESS',
@@ -70,13 +77,20 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     );
 
     const now = new Date().toISOString();
-    const profile = {
+    const rest = { ...body } as Record<string, unknown>;
+    delete rest.institutionId;
+    delete rest.institution;
+    delete rest.temporaryPassword;
+
+    const profile: Record<string, unknown> = {
+      ...rest,
       institution: institutionId,
       cognitoId: sub,
-      email,
+      emailId,
       username,
-      role: body.role ?? 'staff',
-      created_at: now,
+      role:
+        rest.role != null && String(rest.role).length > 0 ? rest.role : 'staff',
+      created_at: typeof rest.created_at === 'string' ? rest.created_at : now,
       updated_at: now,
     };
 

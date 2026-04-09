@@ -41,15 +41,32 @@ function stripWrappingQuotes(value: string): string {
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
-    const institutionId = event.pathParameters?.institutionId;
-    const workOrderNumber = event.pathParameters?.workOrderNumber;
+    const rawInstitutionId = event.pathParameters?.institutionId;
+    const rawWorkOrderNumber = event.pathParameters?.workOrderNumber;
     const deptName = event.pathParameters?.deptName;
     const division = event.pathParameters?.division;
 
     const institutionIdQueryRaw = event.queryStringParameters?.institutionId;
-    const institutionIdQuery = institutionIdQueryRaw
-      ? stripWrappingQuotes(institutionIdQueryRaw)
-      : undefined;
+    const rawInstitutionIdQuery = institutionIdQueryRaw ? stripWrappingQuotes(institutionIdQueryRaw) : undefined;
+
+    let institutionId: string | undefined;
+    let workOrderNumber: string | undefined;
+    let institutionIdQuery: string | undefined;
+    try {
+      institutionId = rawInstitutionId ? stripWrappingQuotes(decodeURIComponent(rawInstitutionId)) : undefined;
+      workOrderNumber = rawWorkOrderNumber
+        ? stripWrappingQuotes(decodeURIComponent(rawWorkOrderNumber))
+        : undefined;
+      institutionIdQuery = rawInstitutionIdQuery
+        ? stripWrappingQuotes(decodeURIComponent(rawInstitutionIdQuery))
+        : undefined;
+    } catch {
+      return {
+        statusCode: 400,
+        headers: HEADERS_JSON,
+        body: JSON.stringify({ error: 'Invalid URL-encoded path/query parameters' }),
+      };
+    }
 
     if (institutionId && workOrderNumber) {
       const result = await docClient.send(new GetCommand({

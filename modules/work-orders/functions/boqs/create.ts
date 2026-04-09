@@ -17,6 +17,8 @@ const HEADERS = {
 
 type BoqType = 'supply' | 'service' | 'local_purchase';
 
+const ALLOWED_TYPES: BoqType[] = ['supply', 'service', 'local_purchase'];
+
 function stripWrappingQuotes(value: string): string {
   const trimmed = value.trim();
   if (
@@ -26,6 +28,34 @@ function stripWrappingQuotes(value: string): string {
     return trimmed.slice(1, -1);
   }
   return trimmed;
+}
+
+function parseNum(v: unknown): number | undefined {
+  if (v == null || v === '') return undefined;
+  if (typeof v === 'number' && Number.isFinite(v)) return v;
+  const n = Number(String(v).trim());
+  return Number.isFinite(n) ? n : undefined;
+}
+
+function resolveInstitutionId(
+  event: APIGatewayProxyEvent,
+  parsed: Record<string, unknown>,
+  firstRow: Record<string, unknown> | undefined,
+): string | undefined {
+  const fromQuery = event.queryStringParameters?.institutionId;
+  const fromRoot = typeof parsed.institutionId === 'string' ? parsed.institutionId : undefined;
+  const fromRow = typeof firstRow?.institutionId === 'string' ? firstRow.institutionId : undefined;
+  const raw = fromQuery ?? fromRoot ?? fromRow;
+  return raw ? stripWrappingQuotes(raw) : undefined;
+}
+
+/** `boqNumber` / `boq_id` = explicit, or `${work_order_number}-${serialNumber}`. */
+function buildBoqNumber(row: Record<string, unknown>, wo: string): string | undefined {
+  const explicit = String(row.boqNumber ?? row.boq_id ?? '').trim();
+  if (explicit) return explicit;
+  const serial = row.serialNumber != null ? String(row.serialNumber).trim() : '';
+  if (wo && serial) return `${wo}-${serial}`;
+  return undefined;
 }
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
@@ -38,77 +68,132 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    const institutionIdRaw =
-      event.queryStringParameters?.institutionId ?? (JSON.parse(event.body)?.institutionId as string | undefined);
-    const institutionId = institutionIdRaw ? stripWrappingQuotes(institutionIdRaw) : undefined;
+    const parsed = JSON.parse(event.body) as Record<string, unknown>;
+    const rows: Record<string, unknown>[] = Array.isArray(parsed.boqs)
+      ? (parsed.boqs as Record<string, unknown>[])
+      : [parsed];
 
+    if (rows.length === 0) {
+      return {
+        statusCode: 400,
+        headers: HEADERS,
+        body: JSON.stringify({ error: 'Request body must be a BOQ object or { boqs: [...] } with at least one line' }),
+      };
+    }
+
+    const institutionId = resolveInstitutionId(event, parsed, rows[0]);
     if (!institutionId) {
       return {
         statusCode: 400,
         headers: HEADERS,
-        body: JSON.stringify({ error: 'institutionId (query param) is required' }),
+        body: JSON.stringify({
+          error: 'institutionId is required (query param, body.institutionId, or each line item)',
+        }),
       };
     }
 
-    const boq = JSON.parse(event.body) as {
-      boqNumber?: string;
-      boqDate?: string;
-      woNumber?: string;
-      boqType?: BoqType;
-      itemId?: string;
-      itemDescription?: string;
-      qty?: number;
-      unit?: string;
-      amount?: number;
-      groupId?: string;
-      groupItemDetails?: unknown;
-      [key: string]: unknown;
-    };
-
-    if (!boq.boqNumber) {
-      return { statusCode: 400, headers: HEADERS, body: JSON.stringify({ error: 'boqNumber is required' }) };
-    }
-    if (!boq.woNumber) {
-      return { statusCode: 400, headers: HEADERS, body: JSON.stringify({ error: 'woNumber is required' }) };
-    }
-    if (!boq.boqType) {
-      return { statusCode: 400, headers: HEADERS, body: JSON.stringify({ error: 'boqType is required' }) };
-    }
-    const allowedTypes: BoqType[] = ['supply', 'service', 'local_purchase'];
-    if (!allowedTypes.includes(boq.boqType)) {
-      return {
-        statusCode: 400,
-        headers: HEADERS,
-        body: JSON.stringify({ error: `boqType must be one of: ${allowedTypes.join(', ')}` }),
-      };
+    const sharedBoqDate =
+      typeof parsed.boqDate === 'string' ? parsed.boqDate : undefined;
+    let sharedBoqType: BoqType = 'supply';
+    if (parsed.boqType != null && String(parsed.boqType).length > 0) {
+      if (!ALLOWED_TYPES.includes(parsed.boqType as BoqType)) {
+        return {
+          statusCode: 400,
+          headers: HEADERS,
+          body: JSON.stringify({ error: `boqType must be one of: ${ALLOWED_TYPES.join(', ')}` }),
+        };
+      }
+      sharedBoqType = parsed.boqType as BoqType;
     }
 
     const now = new Date().toISOString();
-    const item = {
-      ...boq,
-      institutionId,
-      // Keep legacy key for existing consumers, while using boqNumber as the canonical identifier
-      boq_id: (boq as any).boq_id ?? boq.boqNumber,
-      created_at: (boq as any).created_at ?? now,
-      updated_at: now,
-    };
+    const results: { boqNumber: string; boqDate?: string }[] = [];
 
-    await docClient.send(
-      new PutCommand({
-        TableName: TABLE_NAME,
-        Item: item,
-      })
-    );
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      const wo = String(row.work_order_number ?? row.woNumber ?? '').trim();
+      if (!wo) {
+        return {
+          statusCode: 400,
+          headers: HEADERS,
+          body: JSON.stringify({
+            error: 'work_order_number or woNumber is required',
+            index: i,
+          }),
+        };
+      }
+
+      const boqNumber = buildBoqNumber(row, wo);
+      if (!boqNumber) {
+        return {
+          statusCode: 400,
+          headers: HEADERS,
+          body: JSON.stringify({
+            error: 'boqNumber is required, or provide serialNumber with work_order_number to form {wo}-{serial}',
+            index: i,
+          }),
+        };
+      }
+
+      const rowBoqType = row.boqType as BoqType | undefined;
+      const boqType = rowBoqType ?? sharedBoqType;
+      if (!ALLOWED_TYPES.includes(boqType)) {
+        return {
+          statusCode: 400,
+          headers: HEADERS,
+          body: JSON.stringify({
+            error: `boqType must be one of: ${ALLOWED_TYPES.join(', ')}`,
+            index: i,
+          }),
+        };
+      }
+
+      const qty = parseNum(row.qty ?? row.quantity);
+      const amount = parseNum(row.amount);
+      const rate = parseNum(row.rate);
+      const itemDescription =
+        (row.itemDescription as string | undefined) ??
+        (row.description as string | undefined) ??
+        (row.item_description as string | undefined);
+
+      const item = {
+        ...row,
+        institutionId,
+        boqNumber,
+        boq_id: (row.boq_id as string | undefined) ?? boqNumber,
+        work_order_number: wo,
+        woNumber: (row.woNumber as string | undefined) ?? wo,
+        boqDate: (row.boqDate as string | undefined) ?? sharedBoqDate,
+        boqType,
+        itemDescription,
+        ...(qty !== undefined ? { qty } : {}),
+        ...(amount !== undefined ? { amount } : {}),
+        ...(rate !== undefined ? { rate } : {}),
+        created_at: (row.created_at as string | undefined) ?? now,
+        updated_at: now,
+      };
+
+      await docClient.send(
+        new PutCommand({
+          TableName: TABLE_NAME,
+          Item: item,
+        }),
+      );
+
+      results.push({
+        boqNumber,
+        boqDate: item.boqDate as string | undefined,
+      });
+    }
 
     return {
       statusCode: 201,
       headers: HEADERS,
       body: JSON.stringify({
-        message: 'BOQ created successfully',
-        data: {
-          boqNumber: item.boqNumber,
-          boqDate: item.boqDate,
-        },
+        message:
+          rows.length > 1 ? `${rows.length} BOQ lines created successfully` : 'BOQ created successfully',
+        count: results.length,
+        data: results,
       }),
     };
   } catch (error) {

@@ -28,6 +28,15 @@ function stripWrappingQuotes(value: string): string {
   return trimmed;
 }
 
+/** Normalize PK/SK segments after decode (trim; drop accidental whitespace-only). */
+function normalizeKeySegment(value: string): string {
+  return stripWrappingQuotes(value).trim();
+}
+
+/**
+ * Table key schema (WORK_ORDERS): PK `institutionId` (S), SK `work_order_number` (S).
+ * `woNumber` on items is a non-key copy of the WO id for APIs — do not use it as the DynamoDB key.
+ */
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
     const rawInstitutionId =
@@ -35,22 +44,23 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const rawWorkOrderNumber =
       event.pathParameters?.workOrderNumber ??
       event.queryStringParameters?.workOrderNumber ??
+      event.queryStringParameters?.work_order_number ??
       event.queryStringParameters?.woNumber;
 
     let institutionId: string | undefined;
     let workOrderNumber: string | undefined;
     try {
       institutionId = rawInstitutionId
-        ? stripWrappingQuotes(decodeURIComponent(rawInstitutionId))
+        ? normalizeKeySegment(decodeURIComponent(rawInstitutionId))
         : undefined;
       workOrderNumber = rawWorkOrderNumber
-        ? stripWrappingQuotes(decodeURIComponent(rawWorkOrderNumber))
+        ? normalizeKeySegment(decodeURIComponent(rawWorkOrderNumber))
         : undefined;
     } catch {
       return {
         statusCode: 400,
         headers: HEADERS,
-        body: JSON.stringify({ error: 'Invalid URL-encoded path parameters' }),
+        body: JSON.stringify({ error: 'Invalid URL-encoded path or query parameters' }),
       };
     }
 
@@ -58,7 +68,9 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       return {
         statusCode: 400,
         headers: HEADERS,
-        body: JSON.stringify({ error: 'institutionId and woNumber are required' }),
+        body: JSON.stringify({
+          error: 'institutionId and work order id are required (path or query: workOrderNumber / work_order_number / woNumber)',
+        }),
       };
     }
 
@@ -97,6 +109,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         key !== 'createdAt' &&
         key !== 'institutionId' &&
         key !== 'woNumber' &&
+        key !== 'work_order_number' &&
         key !== 'workOrderNumber' &&
         key !== 'created_at' &&
         key !== 'updated_at'
@@ -111,17 +124,24 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     expressionAttributeNames['#updated_at'] = 'updated_at';
     expressionAttributeValues[':updated_at'] = new Date().toISOString();
 
-    const result = await docClient.send(new UpdateCommand({
-      TableName: TABLE_NAME,
-      Key: { 
-        institutionId,
-        woNumber: workOrderNumber,
-      },
-      UpdateExpression: `SET ${updateExpressions.join(', ')}`,
-      ExpressionAttributeNames: expressionAttributeNames,
-      ExpressionAttributeValues: expressionAttributeValues,
-      ReturnValues: 'ALL_NEW',
-    }));
+    // Keep duplicate `woNumber` attribute in sync with SK (clients often read `woNumber`).
+    updateExpressions.push('#woNumber = :woNumberSync');
+    expressionAttributeNames['#woNumber'] = 'woNumber';
+    expressionAttributeValues[':woNumberSync'] = workOrderNumber;
+
+    const result = await docClient.send(
+      new UpdateCommand({
+        TableName: TABLE_NAME,
+        Key: {
+          institutionId,
+          work_order_number: workOrderNumber,
+        },
+        UpdateExpression: `SET ${updateExpressions.join(', ')}`,
+        ExpressionAttributeNames: expressionAttributeNames,
+        ExpressionAttributeValues: expressionAttributeValues,
+        ReturnValues: 'ALL_NEW',
+      }),
+    );
 
     return {
       statusCode: 200,

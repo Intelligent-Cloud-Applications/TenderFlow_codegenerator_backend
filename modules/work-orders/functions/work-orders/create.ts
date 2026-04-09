@@ -57,7 +57,9 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       location?: string;
       blockName?: string;
       scheme?: string;
-      woNumber?: string; // Sort Key
+      /** Client-facing id; persisted as DynamoDB sort key `work_order_number`. */
+      woNumber?: string;
+      work_order_number?: string;
       woDate?: string; // Date
       tenderNoticeNumber?: string;
       completionDate?: string; // Date
@@ -69,12 +71,12 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       [key: string]: unknown;
     };
     
-    // Validate required fields
-    if (!workOrder.woNumber) {
+    const woNum = workOrder.woNumber ?? workOrder.work_order_number;
+    if (!woNum) {
       return {
         statusCode: 400,
         headers: HEADERS,
-        body: JSON.stringify({ error: 'woNumber is required' }),
+        body: JSON.stringify({ error: 'woNumber or work_order_number is required' }),
       };
     }
 
@@ -92,8 +94,9 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const item = {
       ...workOrder,
       institutionId,
-      woNumber: workOrder.woNumber,
-      created_at: (workOrder as any).created_at || new Date().toISOString(),
+      work_order_number: woNum,
+      woNumber: woNum,
+      created_at: (workOrder as { created_at?: string }).created_at || new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
 
@@ -108,7 +111,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       body: JSON.stringify({
         message: 'Work Order created successfully',
         data: {
-          woNum: item.woNumber,
+          woNum: item.work_order_number,
           woDate: item.woDate,
         },
       }),
