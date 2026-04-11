@@ -187,6 +187,8 @@ export function formatListResponse(
   items: unknown[],
   lastEvaluatedKey: Record<string, unknown> | undefined,
   list: ParsedListQuery,
+  /** Total rows matching the same filters (not just this page). Omit when unknown. */
+  total?: number,
 ): string {
   return JSON.stringify({
     items,
@@ -194,6 +196,7 @@ export function formatListResponse(
     limit: list.limit,
     nextToken: encodeNextToken(lastEvaluatedKey),
     hasMore: !!lastEvaluatedKey,
+    ...(typeof total === 'number' ? { total } : {}),
     filters: {
       ...(list.isSearchRoute && { searchRoute: true }),
       ...(list.fromDate && { fromDate: list.fromDate }),
@@ -339,6 +342,95 @@ export async function queryByInstitution(
     Items: (res.Items ?? []) as Record<string, unknown>[],
     LastEvaluatedKey: res.LastEvaluatedKey,
   };
+}
+
+/**
+ * Total number of rows for `institutionId` matching the same filters as `queryByInstitution`
+ * (used for list `total` — may scan the full partition when case-insensitive search is active).
+ */
+export async function countByInstitution(
+  docClient: DynamoDBDocumentClient,
+  tableName: string,
+  institutionId: string,
+  list: ParsedListQuery,
+  options?: {
+    partitionKey?: string;
+    dateAttribute?: string;
+    searchFields?: string[];
+    extra?: ExtraFilter;
+  },
+): Promise<number> {
+  const pk = options?.partitionKey ?? 'institutionId';
+  const dateF = buildCreatedAtFilter(list.fromDate, list.toDate, options?.dateAttribute ?? 'created_at');
+  const fields = options?.searchFields ?? [];
+  const searchTrim = list.search?.trim();
+  const useCaseInsensitiveSearch = Boolean(searchTrim && fields.length > 0);
+
+  if (useCaseInsensitiveSearch) {
+    const merged = mergeFilterExpressions(dateF, options?.extra);
+    let total = 0;
+    let lastKey: Record<string, unknown> | undefined = undefined;
+    const batchLimit = 500;
+
+    for (;;) {
+      const base: ConstructorParameters<typeof QueryCommand>[0] = {
+        TableName: tableName,
+        KeyConditionExpression: `${pk} = :i`,
+        ExpressionAttributeValues: {
+          ':i': institutionId,
+          ...merged.ExpressionAttributeValues,
+        },
+        Limit: batchLimit,
+        ExclusiveStartKey: lastKey,
+      };
+      if (merged.FilterExpression) {
+        base.FilterExpression = merged.FilterExpression;
+        if (merged.ExpressionAttributeNames && Object.keys(merged.ExpressionAttributeNames).length > 0) {
+          base.ExpressionAttributeNames = merged.ExpressionAttributeNames;
+        }
+      }
+      const res = await docClient.send(new QueryCommand(base));
+      const batch = (res.Items ?? []) as Record<string, unknown>[];
+      for (const it of batch) {
+        if (itemMatchesCaseInsensitiveSearch(it, searchTrim, fields)) {
+          total++;
+        }
+      }
+      lastKey = res.LastEvaluatedKey;
+      if (!lastKey) break;
+    }
+    return total;
+  }
+
+  const searchF = buildSearchContainsFilter(list.search, fields);
+  const merged = mergeFilterExpressions(dateF, searchF, options?.extra);
+  let total = 0;
+  let lastKey: Record<string, unknown> | undefined = undefined;
+
+  for (;;) {
+    const base: ConstructorParameters<typeof QueryCommand>[0] = {
+      TableName: tableName,
+      KeyConditionExpression: `${pk} = :i`,
+      ExpressionAttributeValues: {
+        ':i': institutionId,
+        ...merged.ExpressionAttributeValues,
+      },
+      Select: 'COUNT',
+      Limit: 500,
+      ExclusiveStartKey: lastKey,
+    };
+    if (merged.FilterExpression) {
+      base.FilterExpression = merged.FilterExpression;
+      if (merged.ExpressionAttributeNames && Object.keys(merged.ExpressionAttributeNames).length > 0) {
+        base.ExpressionAttributeNames = merged.ExpressionAttributeNames;
+      }
+    }
+    const res = await docClient.send(new QueryCommand(base));
+    total += res.Count ?? 0;
+    lastKey = res.LastEvaluatedKey;
+    if (!lastKey) break;
+  }
+  return total;
 }
 
 export async function scanTable(

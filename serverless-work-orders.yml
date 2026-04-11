@@ -300,6 +300,17 @@ functions:
           method: post
           cors: true
 
+  # OCR one page per request (avoids API Gateway 30s timeout on multi-page Textract)
+  extractOCRPage:
+    handler: modules/work-orders/functions/work-orders/ocr-extract-page.main
+    timeout: 60
+    memorySize: 1024
+    events:
+      - http:
+          path: /work-orders/ocr/extract-page
+          method: post
+          cors: true
+
   # Actions Management
   createAction:
     handler: modules/work-orders/functions/actions/create.main

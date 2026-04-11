@@ -1,8 +1,10 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
+import type { QueryCommandOutput } from '@aws-sdk/lib-dynamodb';
 import { GetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
 import {
   buildCreatedAtFilter,
+  countByInstitution,
   formatListResponse,
   HEADERS_JSON,
   itemMatchesCaseInsensitiveSearch,
@@ -19,6 +21,80 @@ const TABLE_NAME = process.env.STAGE === 'prod'
 
 /** `item_id` is the table sort key — it cannot be used in a FilterExpression. Use `item_id_prefix` for id prefix search. */
 const SEARCH_FIELDS = ['category', 'unit', 'item_name', 'name'];
+
+/** Total rows matching `begins_with(item_id)` + date filter (+ optional case-insensitive search). */
+async function countItemsWithIdPrefix(
+  institutionId: string,
+  itemIdPrefix: string,
+  dateF: ReturnType<typeof buildCreatedAtFilter>,
+  searchTrim: string | undefined,
+): Promise<number> {
+  const merged = mergeFilterExpressions(dateF);
+  const useCiSearch = Boolean(searchTrim?.trim());
+
+  if (useCiSearch) {
+    let total = 0;
+    let lastKey: Record<string, unknown> | undefined = undefined;
+    for (;;) {
+      const page: QueryCommandOutput = await docClient.send(
+        new QueryCommand({
+          TableName: TABLE_NAME!,
+          KeyConditionExpression: 'institutionId = :i AND begins_with(item_id, :pfx)',
+          ExpressionAttributeValues: {
+            ':i': institutionId,
+            ':pfx': itemIdPrefix,
+            ...merged.ExpressionAttributeValues,
+          },
+          ...(merged.FilterExpression
+            ? {
+                FilterExpression: merged.FilterExpression,
+                ExpressionAttributeNames: merged.ExpressionAttributeNames,
+              }
+            : {}),
+          Limit: 500,
+          ExclusiveStartKey: lastKey,
+        }),
+      );
+      for (const it of page.Items ?? []) {
+        if (itemMatchesCaseInsensitiveSearch(it as Record<string, unknown>, searchTrim, SEARCH_FIELDS)) {
+          total++;
+        }
+      }
+      lastKey = page.LastEvaluatedKey;
+      if (!lastKey) break;
+    }
+    return total;
+  }
+
+  let total = 0;
+  let lastKey: Record<string, unknown> | undefined = undefined;
+  for (;;) {
+    const page: QueryCommandOutput = await docClient.send(
+      new QueryCommand({
+        TableName: TABLE_NAME!,
+        KeyConditionExpression: 'institutionId = :i AND begins_with(item_id, :pfx)',
+        ExpressionAttributeValues: {
+          ':i': institutionId,
+          ':pfx': itemIdPrefix,
+          ...merged.ExpressionAttributeValues,
+        },
+        ...(merged.FilterExpression
+          ? {
+              FilterExpression: merged.FilterExpression,
+              ExpressionAttributeNames: merged.ExpressionAttributeNames,
+            }
+          : {}),
+        Select: 'COUNT',
+        Limit: 500,
+        ExclusiveStartKey: lastKey,
+      }),
+    );
+    total += page.Count ?? 0;
+    lastKey = page.LastEvaluatedKey;
+    if (!lastKey) break;
+  }
+  return total;
+}
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
@@ -72,60 +148,72 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       const searchTrim = list.search?.trim();
       const useCiSearch = Boolean(searchTrim);
 
-      const collected: Record<string, unknown>[] = [];
-      let lastKey: Record<string, unknown> | undefined = list.exclusiveStartKey;
-      let iterations = 0;
-      const batchLimit = 500;
+      const listPromise = (async () => {
+        const collected: Record<string, unknown>[] = [];
+        let lastKey: Record<string, unknown> | undefined = list.exclusiveStartKey;
+        let iterations = 0;
+        const batchLimit = 500;
 
-      while (collected.length < list.limit && iterations < 50) {
-        const result = await docClient.send(
-          new QueryCommand({
-            TableName: TABLE_NAME!,
-            KeyConditionExpression: 'institutionId = :i AND begins_with(item_id, :pfx)',
-            ExpressionAttributeValues: {
-              ':i': institutionId,
-              ':pfx': itemIdPrefix,
-              ...merged.ExpressionAttributeValues,
-            },
-            ...(merged.FilterExpression
-              ? {
-                  FilterExpression: merged.FilterExpression,
-                  ExpressionAttributeNames: merged.ExpressionAttributeNames,
-                }
-              : {}),
-            Limit: batchLimit,
-            ExclusiveStartKey: lastKey,
-          }),
-        );
-        const batch = (result.Items ?? []) as Record<string, unknown>[];
-        for (const it of batch) {
-          if (useCiSearch && !itemMatchesCaseInsensitiveSearch(it, searchTrim, SEARCH_FIELDS)) {
-            continue;
+        while (collected.length < list.limit && iterations < 50) {
+          const result = await docClient.send(
+            new QueryCommand({
+              TableName: TABLE_NAME!,
+              KeyConditionExpression: 'institutionId = :i AND begins_with(item_id, :pfx)',
+              ExpressionAttributeValues: {
+                ':i': institutionId,
+                ':pfx': itemIdPrefix,
+                ...merged.ExpressionAttributeValues,
+              },
+              ...(merged.FilterExpression
+                ? {
+                    FilterExpression: merged.FilterExpression,
+                    ExpressionAttributeNames: merged.ExpressionAttributeNames,
+                  }
+                : {}),
+              Limit: batchLimit,
+              ExclusiveStartKey: lastKey,
+            }),
+          );
+          const batch = (result.Items ?? []) as Record<string, unknown>[];
+          for (const it of batch) {
+            if (useCiSearch && !itemMatchesCaseInsensitiveSearch(it, searchTrim, SEARCH_FIELDS)) {
+              continue;
+            }
+            collected.push(it);
+            if (collected.length >= list.limit) break;
           }
-          collected.push(it);
+          lastKey = result.LastEvaluatedKey;
+          iterations++;
+          if (!lastKey) break;
           if (collected.length >= list.limit) break;
         }
-        lastKey = result.LastEvaluatedKey;
-        iterations++;
-        if (!lastKey) break;
-        if (collected.length >= list.limit) break;
-      }
+        return { collected, lastKey };
+      })();
+
+      const totalPromise = countItemsWithIdPrefix(institutionId, itemIdPrefix, dateF, searchTrim);
+
+      const [{ collected, lastKey }, total] = await Promise.all([listPromise, totalPromise]);
 
       return {
         statusCode: 200,
         headers: HEADERS_JSON,
-        body: formatListResponse(collected, lastKey, list),
+        body: formatListResponse(collected, lastKey, list, total),
       };
     }
 
-    const result = await queryByInstitution(docClient, TABLE_NAME!, institutionId, list, {
-      searchFields: SEARCH_FIELDS,
-    });
+    const [result, total] = await Promise.all([
+      queryByInstitution(docClient, TABLE_NAME!, institutionId, list, {
+        searchFields: SEARCH_FIELDS,
+      }),
+      countByInstitution(docClient, TABLE_NAME!, institutionId, list, {
+        searchFields: SEARCH_FIELDS,
+      }),
+    ]);
 
     return {
       statusCode: 200,
       headers: HEADERS_JSON,
-      body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list),
+      body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list, total),
     };
   } catch (error) {
     return handleApiError(error, event, 'items/get');
