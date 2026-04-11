@@ -33,9 +33,11 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
   try {
     const institutionId = event.pathParameters?.institutionId;
     const actionId = event.pathParameters?.actionId;
+    /** `GET .../actions/{institutionId}/items/{itemId}` — list all action logs for that inventory item */
+    const itemIdFromPath = event.pathParameters?.itemId;
     const q = event.queryStringParameters ?? {};
     const actionType = q.action_type ?? q.actype ?? q.actionType;
-    // Query param is `item_id`; DynamoDB attribute on actions is `itemId`.
+    // Query param is `item_id`; DynamoDB attribute on actions is `itemId` (also may appear under `action_details.item_id`).
     const itemIdFromQuery = q.item_id ?? q.itemId;
     const woNumber =
       q.work_order_number ?? q.workOrderNumber ?? q.woNumber ?? q.wonumber;
@@ -73,10 +75,12 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         }
       : undefined;
 
-    const itemIdFilter = itemIdFromQuery
+    const resolvedItemId = itemIdFromPath ?? itemIdFromQuery;
+    const itemIdFilter = resolvedItemId
       ? {
-          FilterExpression: 'itemId = :itemIdValue',
-          ExpressionAttributeValues: { ':itemIdValue': itemIdFromQuery },
+          FilterExpression:
+            '(itemId = :itemIdValue OR action_details.item_id = :itemIdValue)',
+          ExpressionAttributeValues: { ':itemIdValue': resolvedItemId },
         }
       : undefined;
 

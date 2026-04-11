@@ -325,6 +325,14 @@ functions:
           method: get
           cors: true
       - http:
+          path: /actions/{institutionId}/items/{itemId}
+          method: get
+          cors: true
+      - http:
+          path: /actions/{institutionId}/items/{itemId}/search
+          method: get
+          cors: true
+      - http:
           path: /actions/{institutionId}/{actionId}
           method: get
           cors: true
