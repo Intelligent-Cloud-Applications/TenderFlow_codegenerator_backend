@@ -2,9 +2,12 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand } from '@aws-sdk/lib-dynamodb';
 import {
+  buildOperationLocationFilter,
   formatListResponse,
   HEADERS_JSON,
+  mergeFilterExpressions,
   parseListQuery,
+  parseRequiredSingleLoc,
   queryByInstitution,
   scanTable,
 } from '../../../shared/list-params';
@@ -22,6 +25,16 @@ const HEADERS = HEADERS_JSON;
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
+    const locParsed = parseRequiredSingleLoc(event);
+    if (!locParsed.ok) {
+      return {
+        statusCode: 400,
+        headers: HEADERS,
+        body: JSON.stringify({ error: locParsed.error }),
+      };
+    }
+    const { loc } = locParsed;
+
     const institutionId = event.pathParameters?.institutionId;
     let poNumber = event.pathParameters?.poNumber;
     if (poNumber) {
@@ -66,6 +79,15 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         };
       }
 
+      const itemLoc = result.Item.operationLocation as string | undefined;
+      if (itemLoc !== loc) {
+        return {
+          statusCode: 404,
+          headers: HEADERS,
+          body: JSON.stringify({ error: 'Purchase order not found' }),
+        };
+      }
+
       return {
         statusCode: 200,
         headers: HEADERS,
@@ -82,10 +104,12 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
           }
         : undefined;
 
+    const locationExtra = mergeFilterExpressions(buildOperationLocationFilter(loc), workOrderFilter);
+
     if (institutionId) {
       const result = await queryByInstitution(docClient, TABLE_NAME!, institutionId, list, {
         searchFields: SEARCH_FIELDS,
-        extra: workOrderFilter,
+        extra: locationExtra,
       });
       return {
         statusCode: 200,
@@ -96,6 +120,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const result = await scanTable(docClient, TABLE_NAME!, list, {
       searchFields: SEARCH_FIELDS,
+      extra: locationExtra,
     });
     return {
       statusCode: 200,

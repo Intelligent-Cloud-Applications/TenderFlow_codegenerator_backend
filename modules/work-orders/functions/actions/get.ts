@@ -6,6 +6,7 @@ import {
   HEADERS_JSON,
   mergeFilterExpressions,
   parseListQuery,
+  queryByActionType,
   queryByInstitution,
   scanTable,
 } from '../../../shared/list-params';
@@ -68,13 +69,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const list = parseListQuery(event);
 
-    const actionTypeFilter = actionType
-      ? {
-          FilterExpression: 'action_type = :actionType',
-          ExpressionAttributeValues: { ':actionType': actionType },
-        }
-      : undefined;
-
     const resolvedItemId = itemIdFromPath ?? itemIdFromQuery;
     const itemIdFilter = resolvedItemId
       ? {
@@ -91,8 +85,22 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         }
       : undefined;
 
-    const extraMerged = mergeFilterExpressions(actionTypeFilter, itemIdFilter, woFilter);
-    const extra = extraMerged.FilterExpression ? extraMerged : undefined;
+    const extraWithoutActionType = mergeFilterExpressions(itemIdFilter, woFilter);
+    const extra =
+      extraWithoutActionType.FilterExpression ? extraWithoutActionType : undefined;
+
+    if (actionType) {
+      const result = await queryByActionType(docClient, TABLE_NAME!, actionType, list, {
+        searchFields: SEARCH_FIELDS,
+        extra,
+        ...(institutionId ? { institutionId } : {}),
+      });
+      return {
+        statusCode: 200,
+        headers: HEADERS,
+        body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list),
+      };
+    }
 
     if (institutionId) {
       const result = await queryByInstitution(docClient, TABLE_NAME!, institutionId, list, {

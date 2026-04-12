@@ -35,6 +35,52 @@ const HEADERS_JSON = {
 
 export { HEADERS_JSON };
 
+/** DynamoDB attribute used for site / warehouse location on inventory and related records */
+export const OPERATION_LOCATION_ATTR = 'operationLocation';
+
+/**
+ * Requires exactly one `loc` query param. Rejects missing/empty values, comma-separated lists,
+ * or multiple `loc` keys on the same request.
+ */
+export function parseRequiredSingleLoc(event: APIGatewayProxyEvent):
+  | { ok: true; loc: string }
+  | { ok: false; error: string } {
+  const multi = event.multiValueQueryStringParameters?.loc;
+  if (multi && multi.length > 1) {
+    return { ok: false, error: 'Exactly one loc query parameter is required; multiple loc values are not allowed' };
+  }
+  const raw = event.queryStringParameters?.loc;
+  if (raw === undefined || raw === null) {
+    return { ok: false, error: 'loc query parameter is required' };
+  }
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(String(raw).trim());
+  } catch {
+    return { ok: false, error: 'Invalid URL-encoded loc query parameter' };
+  }
+  if (!decoded) {
+    return { ok: false, error: 'loc query parameter is required' };
+  }
+  const parts = decoded
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+  if (parts.length > 1) {
+    return { ok: false, error: 'Exactly one loc value is allowed; multiple locations are not supported' };
+  }
+  return { ok: true, loc: parts[0] ?? decoded };
+}
+
+/** FilterExpression: single operation location (attribute {@link OPERATION_LOCATION_ATTR}). */
+export function buildOperationLocationFilter(loc: string): ExtraFilter {
+  return {
+    FilterExpression: '#opLoc = :opLoc',
+    ExpressionAttributeNames: { '#opLoc': OPERATION_LOCATION_ATTR },
+    ExpressionAttributeValues: { ':opLoc': loc },
+  };
+}
+
 export function parseListQuery(event: APIGatewayProxyEvent): ParsedListQuery {
   const q = event.queryStringParameters ?? {};
   const searchRoute = isSearchRouteEvent(event);
@@ -231,7 +277,7 @@ export function formatOffsetListResponse(
   });
 }
 
-type ExtraFilter = {
+export type ExtraFilter = {
   FilterExpression?: string;
   ExpressionAttributeNames?: Record<string, string>;
   ExpressionAttributeValues?: Record<string, unknown>;
@@ -326,6 +372,112 @@ export async function queryByInstitution(
     KeyConditionExpression: `${pk} = :i`,
     ExpressionAttributeValues: {
       ':i': institutionId,
+      ...merged.ExpressionAttributeValues,
+    },
+    Limit: effectiveReadLimitForTextSearch(list, hasTextSearch && Boolean(searchF.FilterExpression)),
+    ExclusiveStartKey: list.exclusiveStartKey,
+  };
+  if (merged.FilterExpression) {
+    base.FilterExpression = merged.FilterExpression;
+    if (merged.ExpressionAttributeNames && Object.keys(merged.ExpressionAttributeNames).length > 0) {
+      base.ExpressionAttributeNames = merged.ExpressionAttributeNames;
+    }
+  }
+  const res = await docClient.send(new QueryCommand(base));
+  return {
+    Items: (res.Items ?? []) as Record<string, unknown>[],
+    LastEvaluatedKey: res.LastEvaluatedKey,
+  };
+}
+
+/** GSI on the actions table: partition key `action_type` (must match DynamoDB index name). */
+export const ACTION_TYPE_INDEX_NAME = 'actiontype';
+
+/**
+ * Query actions by `action_type` via the global secondary index (replaces Scan / main-table Query
+ * with a filter on `action_type`). When `institutionId` is set, it is applied as a FilterExpression.
+ */
+export async function queryByActionType(
+  docClient: DynamoDBDocumentClient,
+  tableName: string,
+  actionType: string,
+  list: ParsedListQuery,
+  options?: {
+    dateAttribute?: string;
+    searchFields?: string[];
+    extra?: ExtraFilter;
+    institutionId?: string;
+    /** Override default {@link ACTION_TYPE_INDEX_NAME} */
+    indexName?: string;
+  },
+): Promise<ListQueryResult> {
+  const indexName = options?.indexName ?? ACTION_TYPE_INDEX_NAME;
+  const dateF = buildCreatedAtFilter(list.fromDate, list.toDate, options?.dateAttribute ?? 'created_at');
+  const instF: ExtraFilter | undefined = options?.institutionId
+    ? {
+        FilterExpression: 'institutionId = :instId',
+        ExpressionAttributeValues: { ':instId': options.institutionId },
+      }
+    : undefined;
+  const fields = options?.searchFields ?? [];
+  const searchTrim = list.search?.trim();
+  const useCaseInsensitiveSearch = Boolean(searchTrim && fields.length > 0);
+
+  if (useCaseInsensitiveSearch) {
+    const merged = mergeFilterExpressions(dateF, instF, options?.extra);
+    const collected: Record<string, unknown>[] = [];
+    let lastKey: Record<string, unknown> | undefined = list.exclusiveStartKey;
+    let iterations = 0;
+    const batchLimit = 500;
+
+    while (collected.length < list.limit && iterations < 50) {
+      const base: ConstructorParameters<typeof QueryCommand>[0] = {
+        TableName: tableName,
+        IndexName: indexName,
+        KeyConditionExpression: 'action_type = :at',
+        ExpressionAttributeValues: {
+          ':at': actionType,
+          ...merged.ExpressionAttributeValues,
+        },
+        Limit: batchLimit,
+        ExclusiveStartKey: lastKey,
+      };
+      if (merged.FilterExpression) {
+        base.FilterExpression = merged.FilterExpression;
+        if (merged.ExpressionAttributeNames && Object.keys(merged.ExpressionAttributeNames).length > 0) {
+          base.ExpressionAttributeNames = merged.ExpressionAttributeNames;
+        }
+      }
+      const res = await docClient.send(new QueryCommand(base));
+      const batch = (res.Items ?? []) as Record<string, unknown>[];
+      for (const it of batch) {
+        if (itemMatchesCaseInsensitiveSearch(it, searchTrim, fields)) {
+          collected.push(it);
+          if (collected.length >= list.limit) break;
+        }
+      }
+      lastKey = res.LastEvaluatedKey;
+      iterations++;
+      if (!lastKey) break;
+      if (collected.length >= list.limit) break;
+    }
+
+    return {
+      Items: collected.slice(0, list.limit),
+      LastEvaluatedKey: lastKey,
+    };
+  }
+
+  const searchF = buildSearchContainsFilter(list.search, fields);
+  const merged = mergeFilterExpressions(dateF, searchF, instF, options?.extra);
+  const hasTextSearch = Boolean(list.search?.trim());
+
+  const base: ConstructorParameters<typeof QueryCommand>[0] = {
+    TableName: tableName,
+    IndexName: indexName,
+    KeyConditionExpression: 'action_type = :at',
+    ExpressionAttributeValues: {
+      ':at': actionType,
       ...merged.ExpressionAttributeValues,
     },
     Limit: effectiveReadLimitForTextSearch(list, hasTextSearch && Boolean(searchF.FilterExpression)),

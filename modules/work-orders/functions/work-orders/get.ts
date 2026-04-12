@@ -2,10 +2,12 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand } from '@aws-sdk/lib-dynamodb';
 import {
+  buildOperationLocationFilter,
   formatListResponse,
   HEADERS_JSON,
   mergeFilterExpressions,
   parseListQuery,
+  parseRequiredSingleLoc,
   queryByInstitution,
   scanTable,
 } from '../../../shared/list-params';
@@ -41,6 +43,16 @@ function stripWrappingQuotes(value: string): string {
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
+    const locParsed = parseRequiredSingleLoc(event);
+    if (!locParsed.ok) {
+      return {
+        statusCode: 400,
+        headers: HEADERS_JSON,
+        body: JSON.stringify({ error: locParsed.error }),
+      };
+    }
+    const { loc } = locParsed;
+
     const rawInstitutionId = event.pathParameters?.institutionId;
     const rawWorkOrderNumber = event.pathParameters?.workOrderNumber;
     const deptName = event.pathParameters?.deptName;
@@ -85,6 +97,15 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         };
       }
 
+      const itemLoc = result.Item.operationLocation as string | undefined;
+      if (itemLoc !== loc) {
+        return {
+          statusCode: 404,
+          headers: HEADERS_JSON,
+          body: JSON.stringify({ error: 'Work order not found' }),
+        };
+      }
+
       return {
         statusCode: 200,
         headers: HEADERS_JSON,
@@ -96,6 +117,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const institutionFilter = institutionIdQuery ?? institutionId;
 
     const routeExtra = mergeFilterExpressions(
+      buildOperationLocationFilter(loc),
       deptName
         ? {
             FilterExpression: 'deptName = :deptName',
@@ -110,7 +132,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         : undefined,
     );
 
-    const extra = routeExtra.FilterExpression ? routeExtra : undefined;
+    const extra = routeExtra;
 
     const result = institutionFilter
       ? await queryByInstitution(docClient, TABLE_NAME!, institutionFilter, list, {

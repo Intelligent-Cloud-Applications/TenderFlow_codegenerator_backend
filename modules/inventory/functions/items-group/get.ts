@@ -67,7 +67,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     if (institutionId && groupId) {
       console.info(LOG, 'resolve group + items', {
-        institutionId,
+        institutionId,                                  
         groupId,
         stage: process.env.STAGE,
         groupTable: GROUP_TABLE_NAME,
