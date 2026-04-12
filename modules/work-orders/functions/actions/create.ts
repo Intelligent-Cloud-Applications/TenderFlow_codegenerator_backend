@@ -1,7 +1,6 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, PutCommand } from '@aws-sdk/lib-dynamodb';
-import { randomUUID } from 'crypto';
 import { handleApiError } from '../../../shared/api-errors';
 
 const client = new DynamoDBClient({});
@@ -115,8 +114,9 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    // Generate action_id if not provided
-    const action_id = actionData.action_id || `${randomUUID()}`;
+    // Generate action_id if not provided: Unix epoch time in milliseconds (string for DynamoDB keys / API consistency)
+    const action_id =
+      actionData.action_id ?? String(Date.now());
     
     const action = {
       institutionId: actionData.institutionId,
