@@ -7,6 +7,7 @@ import {
   countByInstitution,
   formatListResponse,
   HEADERS_JSON,
+  ITEM_NAME_INDEX_NAME,
   itemMatchesCaseInsensitiveSearch,
   mergeFilterExpressions,
   parseListQuery,
@@ -91,6 +92,87 @@ async function countItemsWithIdPrefix(
     );
     total += page.Count ?? 0;
     lastKey = page.LastEvaluatedKey;
+    if (!lastKey) break;
+  }
+  return total;
+}
+
+/** Exact `item_name` lookup via GSI (avoids scanning the whole institution partition). */
+async function queryItemsByItemNameGsi(
+  institutionId: string,
+  itemName: string,
+  list: ReturnType<typeof parseListQuery>,
+): Promise<{ Items: Record<string, unknown>[]; LastEvaluatedKey?: Record<string, unknown> }> {
+  const dateF = buildCreatedAtFilter(list.fromDate, list.toDate, 'created_at');
+  const instF = {
+    FilterExpression: 'institutionId = :inst',
+    ExpressionAttributeValues: { ':inst': institutionId },
+  };
+  const merged = mergeFilterExpressions(instF, dateF);
+
+  const res = await docClient.send(
+    new QueryCommand({
+      TableName: TABLE_NAME!,
+      IndexName: ITEM_NAME_INDEX_NAME,
+      KeyConditionExpression: 'item_name = :n',
+      ExpressionAttributeValues: {
+        ':n': itemName,
+        ...merged.ExpressionAttributeValues,
+      },
+      ...(merged.FilterExpression
+        ? {
+            FilterExpression: merged.FilterExpression,
+            ExpressionAttributeNames: merged.ExpressionAttributeNames,
+          }
+        : {}),
+      Limit: list.limit,
+      ExclusiveStartKey: list.exclusiveStartKey,
+    }),
+  );
+
+  return {
+    Items: (res.Items ?? []) as Record<string, unknown>[],
+    LastEvaluatedKey: res.LastEvaluatedKey,
+  };
+}
+
+async function countItemsByItemNameGsi(
+  institutionId: string,
+  itemName: string,
+  list: ReturnType<typeof parseListQuery>,
+): Promise<number> {
+  const dateF = buildCreatedAtFilter(list.fromDate, list.toDate, 'created_at');
+  const instF = {
+    FilterExpression: 'institutionId = :inst',
+    ExpressionAttributeValues: { ':inst': institutionId },
+  };
+  const merged = mergeFilterExpressions(instF, dateF);
+
+  let total = 0;
+  let lastKey: Record<string, unknown> | undefined = undefined;
+  for (;;) {
+    const res = await docClient.send(
+      new QueryCommand({
+        TableName: TABLE_NAME!,
+        IndexName: ITEM_NAME_INDEX_NAME,
+        KeyConditionExpression: 'item_name = :n',
+        ExpressionAttributeValues: {
+          ':n': itemName,
+          ...merged.ExpressionAttributeValues,
+        },
+        ...(merged.FilterExpression
+          ? {
+              FilterExpression: merged.FilterExpression,
+              ExpressionAttributeNames: merged.ExpressionAttributeNames,
+            }
+          : {}),
+        Select: 'COUNT',
+        Limit: 500,
+        ExclusiveStartKey: lastKey,
+      }),
+    );
+    total += res.Count ?? 0;
+    lastKey = res.LastEvaluatedKey as Record<string, unknown> | undefined;
     if (!lastKey) break;
   }
   return total;
@@ -198,6 +280,25 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         statusCode: 200,
         headers: HEADERS_JSON,
         body: formatListResponse(collected, lastKey, list, total),
+      };
+    }
+
+    const exactItemName =
+      typeof qs.item_name === 'string'
+        ? qs.item_name.trim()
+        : typeof qs.itemName === 'string'
+          ? qs.itemName.trim()
+          : '';
+
+    if (exactItemName) {
+      const [result, total] = await Promise.all([
+        queryItemsByItemNameGsi(institutionId, exactItemName, list),
+        countItemsByItemNameGsi(institutionId, exactItemName, list),
+      ]);
+      return {
+        statusCode: 200,
+        headers: HEADERS_JSON,
+        body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list, total),
       };
     }
 
