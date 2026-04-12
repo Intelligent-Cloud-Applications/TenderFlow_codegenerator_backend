@@ -30,6 +30,8 @@ const SEARCH_FIELDS = [
   'division',
 ];
 
+const LOG = '[work-orders/get]';
+
 function stripWrappingQuotes(value: string): string {
   const trimmed = value.trim();
   if (
@@ -43,8 +45,19 @@ function stripWrappingQuotes(value: string): string {
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
+    const reqId = event.requestContext?.requestId;
+    console.log(LOG, 'request', {
+      requestId: reqId,
+      path: event.path,
+      resource: event.resource,
+      httpMethod: event.httpMethod,
+      pathParameters: event.pathParameters,
+      queryKeys: event.queryStringParameters ? Object.keys(event.queryStringParameters) : [],
+    });
+
     const locParsed = parseRequiredSingleLoc(event);
     if (!locParsed.ok) {
+      console.warn(LOG, 'loc rejected', locParsed.error);
       return {
         statusCode: 400,
         headers: HEADERS_JSON,
@@ -52,6 +65,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
     const { loc } = locParsed;
+    console.log(LOG, 'loc ok', { loc });
 
     const rawInstitutionId = event.pathParameters?.institutionId;
     const rawWorkOrderNumber = event.pathParameters?.workOrderNumber;
@@ -72,7 +86,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       institutionIdQuery = rawInstitutionIdQuery
         ? stripWrappingQuotes(decodeURIComponent(rawInstitutionIdQuery))
         : undefined;
-    } catch {
+    } catch (e) {
+      console.warn(LOG, 'decode path/query failed', e);
       return {
         statusCode: 400,
         headers: HEADERS_JSON,
@@ -80,7 +95,20 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
+    console.log(LOG, 'parsed', {
+      institutionId,
+      workOrderNumber,
+      institutionIdQuery,
+      deptName,
+      division,
+      tableName: TABLE_NAME,
+    });
+
     if (institutionId && workOrderNumber) {
+      console.log(LOG, 'branch single GetCommand', {
+        key: { institutionId, work_order_number: workOrderNumber },
+        expectedLoc: loc,
+      });
       const result = await docClient.send(new GetCommand({
         TableName: TABLE_NAME!,
         Key: {
@@ -90,6 +118,10 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       }));
 
       if (!result.Item) {
+        console.warn(LOG, 'GetCommand empty item', {
+          institutionId,
+          work_order_number: workOrderNumber,
+        });
         return {
           statusCode: 404,
           headers: HEADERS_JSON,
@@ -99,6 +131,11 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
       const itemLoc = result.Item.operationLocation as string | undefined;
       if (itemLoc !== loc) {
+        console.warn(LOG, 'operationLocation mismatch', {
+          requestLoc: loc,
+          itemOperationLocation: itemLoc,
+          work_order_number: workOrderNumber,
+        });
         return {
           statusCode: 404,
           headers: HEADERS_JSON,
@@ -106,6 +143,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         };
       }
 
+      console.log(LOG, 'single get ok', { work_order_number: workOrderNumber });
       return {
         statusCode: 200,
         headers: HEADERS_JSON,
@@ -115,6 +153,15 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const list = parseListQuery(event);
     const institutionFilter = institutionIdQuery ?? institutionId;
+
+    console.log(LOG, 'branch list', {
+      institutionFilter: institutionFilter ?? '(none — will scan)',
+      listLimit: list.limit,
+      hasNextToken: Boolean(list.exclusiveStartKey),
+      search: list.search,
+      fromDate: list.fromDate,
+      toDate: list.toDate,
+    });
 
     const routeExtra = mergeFilterExpressions(
       buildOperationLocationFilter(loc),
@@ -133,6 +180,12 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     );
 
     const extra = routeExtra;
+    if (extra.FilterExpression) {
+      console.log(LOG, 'merged FilterExpression', {
+        filter: extra.FilterExpression,
+        hasNames: Boolean(extra.ExpressionAttributeNames),
+      });
+    }
 
     const result = institutionFilter
       ? await queryByInstitution(docClient, TABLE_NAME!, institutionFilter, list, {
@@ -145,6 +198,11 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         });
 
     const rawItems = result.Items ?? [];
+    console.log(LOG, 'dynamo list result', {
+      mode: institutionFilter ? 'queryByInstitution' : 'scanTable',
+      itemCount: rawItems.length,
+      hasMore: Boolean(result.LastEvaluatedKey),
+    });
     const isListRoute = Boolean(deptName || division);
     const items = isListRoute
       ? rawItems.map((item: Record<string, unknown>) => ({
@@ -173,6 +231,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       body: JSON.stringify(payload),
     };
   } catch (error) {
+    console.error(LOG, 'unhandled error', error);
     return handleApiError(error, event, 'work-orders/get');
   }
 };
