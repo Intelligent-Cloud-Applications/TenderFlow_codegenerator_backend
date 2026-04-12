@@ -55,9 +55,8 @@ const ALLOWED_ACTION_TYPES = [
   'complete_Return',
 
   //adjustment actions
-  'create_Adjustment',
-  'update_Adjustment',
-  'cancel_Adjustment',
+  'adjustment_in',
+  'adjustment_out'
 ];
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
@@ -115,8 +114,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
 
     // Generate action_id if not provided: Unix epoch time in milliseconds (string for DynamoDB keys / API consistency)
-    const action_id =
-      actionData.action_id ?? String(Date.now());
+    const action_id = String(Date.now());
     
     const action = {
       institutionId: actionData.institutionId,
