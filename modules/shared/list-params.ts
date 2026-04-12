@@ -393,6 +393,9 @@ export async function queryByInstitution(
 /** GSI on the actions table: partition key `action_type` (must match DynamoDB index name). */
 export const ACTION_TYPE_INDEX_NAME = 'actiontype';
 
+/** GSI on the items table: partition key `item_name` (must match DynamoDB index name). */
+export const ITEM_NAME_INDEX_NAME = 'item_name';
+
 /**
  * Query actions by `action_type` via the global secondary index (replaces Scan / main-table Query
  * with a filter on `action_type`). When `institutionId` is set, it is applied as a FilterExpression.
