@@ -191,6 +191,18 @@ export function itemMatchesCaseInsensitiveSearch(
   return fieldNames.some((f) => String(item[f] ?? '').toLowerCase().includes(q));
 }
 
+/** Prefix match on string fields, case-insensitive (for typeahead on `item_name` / `name`). */
+export function itemMatchesCaseInsensitivePrefix(
+  item: Record<string, unknown>,
+  prefix: string | undefined,
+  fieldNames: string[],
+): boolean {
+  const p = prefix?.trim().toLowerCase() ?? '';
+  if (!p) return true;
+  if (fieldNames.length === 0) return true;
+  return fieldNames.some((f) => String(item[f] ?? '').toLowerCase().startsWith(p));
+}
+
 export function mergeFilterExpressions(
   ...parts: Array<
     | {
@@ -393,6 +405,9 @@ export async function queryByInstitution(
 /** GSI on the actions table: partition key `action_type` (must match DynamoDB index name). */
 export const ACTION_TYPE_INDEX_NAME = 'actiontype';
 
+/** GSI on the actions table: partition key `work_order_id` (must match DynamoDB index name). */
+export const WORK_ORDER_ID_INDEX_NAME = 'work_order_id';
+
 /** GSI on the items table: partition key `item_name` (must match DynamoDB index name). */
 export const ITEM_NAME_INDEX_NAME = 'item_name';
 
@@ -481,6 +496,108 @@ export async function queryByActionType(
     KeyConditionExpression: 'action_type = :at',
     ExpressionAttributeValues: {
       ':at': actionType,
+      ...merged.ExpressionAttributeValues,
+    },
+    Limit: effectiveReadLimitForTextSearch(list, hasTextSearch && Boolean(searchF.FilterExpression)),
+    ExclusiveStartKey: list.exclusiveStartKey,
+  };
+  if (merged.FilterExpression) {
+    base.FilterExpression = merged.FilterExpression;
+    if (merged.ExpressionAttributeNames && Object.keys(merged.ExpressionAttributeNames).length > 0) {
+      base.ExpressionAttributeNames = merged.ExpressionAttributeNames;
+    }
+  }
+  const res = await docClient.send(new QueryCommand(base));
+  return {
+    Items: (res.Items ?? []) as Record<string, unknown>[],
+    LastEvaluatedKey: res.LastEvaluatedKey,
+  };
+}
+
+/**
+ * Query actions by `work_order_id` via the global secondary index. When `institutionId` is set,
+ * it is applied as a FilterExpression.
+ */
+export async function queryByWorkOrderId(
+  docClient: DynamoDBDocumentClient,
+  tableName: string,
+  workOrderId: string,
+  list: ParsedListQuery,
+  options?: {
+    dateAttribute?: string;
+    searchFields?: string[];
+    extra?: ExtraFilter;
+    institutionId?: string;
+    indexName?: string;
+  },
+): Promise<ListQueryResult> {
+  const indexName = options?.indexName ?? WORK_ORDER_ID_INDEX_NAME;
+  const dateF = buildCreatedAtFilter(list.fromDate, list.toDate, options?.dateAttribute ?? 'created_at');
+  const instF: ExtraFilter | undefined = options?.institutionId
+    ? {
+        FilterExpression: 'institutionId = :instId',
+        ExpressionAttributeValues: { ':instId': options.institutionId },
+      }
+    : undefined;
+  const fields = options?.searchFields ?? [];
+  const searchTrim = list.search?.trim();
+  const useCaseInsensitiveSearch = Boolean(searchTrim && fields.length > 0);
+
+  if (useCaseInsensitiveSearch) {
+    const merged = mergeFilterExpressions(dateF, instF, options?.extra);
+    const collected: Record<string, unknown>[] = [];
+    let lastKey: Record<string, unknown> | undefined = list.exclusiveStartKey;
+    let iterations = 0;
+    const batchLimit = 500;
+
+    while (collected.length < list.limit && iterations < 50) {
+      const base: ConstructorParameters<typeof QueryCommand>[0] = {
+        TableName: tableName,
+        IndexName: indexName,
+        KeyConditionExpression: 'work_order_id = :woid',
+        ExpressionAttributeValues: {
+          ':woid': workOrderId,
+          ...merged.ExpressionAttributeValues,
+        },
+        Limit: batchLimit,
+        ExclusiveStartKey: lastKey,
+      };
+      if (merged.FilterExpression) {
+        base.FilterExpression = merged.FilterExpression;
+        if (merged.ExpressionAttributeNames && Object.keys(merged.ExpressionAttributeNames).length > 0) {
+          base.ExpressionAttributeNames = merged.ExpressionAttributeNames;
+        }
+      }
+      const res = await docClient.send(new QueryCommand(base));
+      const batch = (res.Items ?? []) as Record<string, unknown>[];
+      for (const it of batch) {
+        if (itemMatchesCaseInsensitiveSearch(it, searchTrim, fields)) {
+          collected.push(it);
+          if (collected.length >= list.limit) break;
+        }
+      }
+      lastKey = res.LastEvaluatedKey;
+      iterations++;
+      if (!lastKey) break;
+      if (collected.length >= list.limit) break;
+    }
+
+    return {
+      Items: collected.slice(0, list.limit),
+      LastEvaluatedKey: lastKey,
+    };
+  }
+
+  const searchF = buildSearchContainsFilter(list.search, fields);
+  const merged = mergeFilterExpressions(dateF, searchF, instF, options?.extra);
+  const hasTextSearch = Boolean(list.search?.trim());
+
+  const base: ConstructorParameters<typeof QueryCommand>[0] = {
+    TableName: tableName,
+    IndexName: indexName,
+    KeyConditionExpression: 'work_order_id = :woid',
+    ExpressionAttributeValues: {
+      ':woid': workOrderId,
       ...merged.ExpressionAttributeValues,
     },
     Limit: effectiveReadLimitForTextSearch(list, hasTextSearch && Boolean(searchF.FilterExpression)),

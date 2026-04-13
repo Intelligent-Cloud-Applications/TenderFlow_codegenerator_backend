@@ -8,6 +8,7 @@ import {
   parseListQuery,
   queryByActionType,
   queryByInstitution,
+  queryByWorkOrderId,
   scanTable,
 } from '../../../shared/list-params';
 import { handleApiError } from '../../../shared/api-errors';
@@ -42,6 +43,9 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const itemIdFromQuery = q.item_id ?? q.itemId;
     const woNumber =
       q.work_order_number ?? q.workOrderNumber ?? q.woNumber ?? q.wonumber;
+    const workOrderIdRaw = q.work_order_id ?? q.workOrderId ?? q.wo_id ?? q.woId;
+    const workOrderId =
+      typeof workOrderIdRaw === 'string' ? workOrderIdRaw.trim() : '';
 
     if (institutionId && actionId) {
       const result = await docClient.send(new GetCommand({
@@ -85,9 +89,33 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         }
       : undefined;
 
-    const extraWithoutActionType = mergeFilterExpressions(itemIdFilter, woFilter);
+    const actionTypeFilter = actionType
+      ? {
+          FilterExpression: 'action_type = :at',
+          ExpressionAttributeValues: { ':at': actionType },
+        }
+      : undefined;
+
+    const extraForActionType = mergeFilterExpressions(itemIdFilter, woFilter);
     const extra =
-      extraWithoutActionType.FilterExpression ? extraWithoutActionType : undefined;
+      extraForActionType.FilterExpression ? extraForActionType : undefined;
+
+    const extraForWorkOrderId = mergeFilterExpressions(itemIdFilter, woFilter, actionTypeFilter);
+    const extraWo =
+      extraForWorkOrderId.FilterExpression ? extraForWorkOrderId : undefined;
+
+    if (workOrderId) {
+      const result = await queryByWorkOrderId(docClient, TABLE_NAME!, workOrderId, list, {
+        searchFields: SEARCH_FIELDS,
+        extra: extraWo,
+        ...(institutionId ? { institutionId } : {}),
+      });
+      return {
+        statusCode: 200,
+        headers: HEADERS,
+        body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list),
+      };
+    }
 
     if (actionType) {
       const result = await queryByActionType(docClient, TABLE_NAME!, actionType, list, {

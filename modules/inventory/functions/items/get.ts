@@ -8,6 +8,7 @@ import {
   formatListResponse,
   HEADERS_JSON,
   ITEM_NAME_INDEX_NAME,
+  itemMatchesCaseInsensitivePrefix,
   itemMatchesCaseInsensitiveSearch,
   mergeFilterExpressions,
   parseListQuery,
@@ -22,6 +23,12 @@ const TABLE_NAME = process.env.STAGE === 'prod'
 
 /** `item_id` is the table sort key — it cannot be used in a FilterExpression. Use `item_id_prefix` for id prefix search. */
 const SEARCH_FIELDS = ['category', 'unit', 'item_name', 'name'];
+
+/** Typeahead on `/search`: match start of display name fields (case-insensitive). GSI `item_name` is exact-key only; prefix uses base-table Query + filter. */
+const NAME_PREFIX_FIELDS = ['item_name', 'name'] as const;
+
+/** Avoid scanning the partition for single-character typeahead. */
+const ITEM_SEARCH_PREFIX_MIN_LEN = 2;
 
 /** Total rows matching `begins_with(item_id)` + date filter (+ optional case-insensitive search). */
 async function countItemsWithIdPrefix(
@@ -178,6 +185,99 @@ async function countItemsByItemNameGsi(
   return total;
 }
 
+async function queryItemsByInstitutionNamePrefix(
+  institutionId: string,
+  prefix: string,
+  list: ReturnType<typeof parseListQuery>,
+): Promise<{ Items: Record<string, unknown>[]; LastEvaluatedKey?: Record<string, unknown> }> {
+  const dateF = buildCreatedAtFilter(list.fromDate, list.toDate, 'created_at');
+  const merged = mergeFilterExpressions(dateF);
+  const nameFields = [...NAME_PREFIX_FIELDS];
+
+  const collected: Record<string, unknown>[] = [];
+  let lastKey: Record<string, unknown> | undefined = list.exclusiveStartKey;
+  let iterations = 0;
+  const batchLimit = 500;
+
+  while (collected.length < list.limit && iterations < 50) {
+    const result = await docClient.send(
+      new QueryCommand({
+        TableName: TABLE_NAME!,
+        KeyConditionExpression: 'institutionId = :i',
+        ExpressionAttributeValues: {
+          ':i': institutionId,
+          ...merged.ExpressionAttributeValues,
+        },
+        ...(merged.FilterExpression
+          ? {
+              FilterExpression: merged.FilterExpression,
+              ExpressionAttributeNames: merged.ExpressionAttributeNames,
+            }
+          : {}),
+        Limit: batchLimit,
+        ExclusiveStartKey: lastKey,
+      }),
+    );
+    const batch = (result.Items ?? []) as Record<string, unknown>[];
+    for (const it of batch) {
+      if (!itemMatchesCaseInsensitivePrefix(it, prefix, nameFields)) continue;
+      collected.push(it);
+      if (collected.length >= list.limit) break;
+    }
+    lastKey = result.LastEvaluatedKey;
+    iterations++;
+    if (!lastKey) break;
+    if (collected.length >= list.limit) break;
+  }
+
+  return {
+    Items: collected.slice(0, list.limit),
+    LastEvaluatedKey: lastKey,
+  };
+}
+
+async function countItemsByInstitutionNamePrefix(
+  institutionId: string,
+  prefix: string,
+  list: ReturnType<typeof parseListQuery>,
+): Promise<number> {
+  const dateF = buildCreatedAtFilter(list.fromDate, list.toDate, 'created_at');
+  const merged = mergeFilterExpressions(dateF);
+  const nameFields = [...NAME_PREFIX_FIELDS];
+
+  let total = 0;
+  let lastKey: Record<string, unknown> | undefined = undefined;
+  const batchLimit = 500;
+
+  for (;;) {
+    const page: QueryCommandOutput = await docClient.send(
+      new QueryCommand({
+        TableName: TABLE_NAME!,
+        KeyConditionExpression: 'institutionId = :i',
+        ExpressionAttributeValues: {
+          ':i': institutionId,
+          ...merged.ExpressionAttributeValues,
+        },
+        ...(merged.FilterExpression
+          ? {
+              FilterExpression: merged.FilterExpression,
+              ExpressionAttributeNames: merged.ExpressionAttributeNames,
+            }
+          : {}),
+        Limit: batchLimit,
+        ExclusiveStartKey: lastKey,
+      }),
+    );
+    const batch = (page.Items ?? []) as Record<string, unknown>[];
+    for (const it of batch) {
+      if (itemMatchesCaseInsensitivePrefix(it, prefix, nameFields)) total++;
+    }
+    lastKey = page.LastEvaluatedKey;
+    if (!lastKey) break;
+  }
+  return total;
+}
+
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
     const institutionId = event.pathParameters?.institutionId || event.queryStringParameters?.institutionId;
@@ -283,17 +383,41 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    const exactItemName =
+    const itemNameFromParams =
       typeof qs.item_name === 'string'
         ? qs.item_name.trim()
         : typeof qs.itemName === 'string'
           ? qs.itemName.trim()
           : '';
 
-    if (exactItemName) {
+    const searchTrim = list.search?.trim() ?? '';
+
+    if (list.isSearchRoute) {
+      const rawPrefix = (searchTrim || itemNameFromParams).trim();
+      if (rawPrefix.length > 0 && rawPrefix.length < ITEM_SEARCH_PREFIX_MIN_LEN) {
+        return {
+          statusCode: 200,
+          headers: HEADERS_JSON,
+          body: formatListResponse([], undefined, list, 0),
+        };
+      }
+      if (rawPrefix.length >= ITEM_SEARCH_PREFIX_MIN_LEN) {
+        const [result, total] = await Promise.all([
+          queryItemsByInstitutionNamePrefix(institutionId, rawPrefix, list),
+          countItemsByInstitutionNamePrefix(institutionId, rawPrefix, list),
+        ]);
+        return {
+          statusCode: 200,
+          headers: HEADERS_JSON,
+          body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list, total),
+        };
+      }
+    }
+
+    if (itemNameFromParams) {
       const [result, total] = await Promise.all([
-        queryItemsByItemNameGsi(institutionId, exactItemName, list),
-        countItemsByItemNameGsi(institutionId, exactItemName, list),
+        queryItemsByItemNameGsi(institutionId, itemNameFromParams, list),
+        countItemsByItemNameGsi(institutionId, itemNameFromParams, list),
       ]);
       return {
         statusCode: 200,
