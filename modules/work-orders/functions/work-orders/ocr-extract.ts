@@ -5,6 +5,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import Jimp from 'jimp';
 import { handleApiError } from '../../../shared/api-errors';
+import { expandDocumentsForBulkOcr } from './ocr-pdf-split';
 
 const region = process.env.AWS_REGION || process.env.AWS_DEFAULT_REGION || 'us-east-2';
 const textractClient = new TextractClient({ region });
@@ -365,7 +366,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     } = body;
 
     // Collect documents - support single, array, or numbered pattern (1.ext, 2.ext, 3.ext...)
-    const documents = await loadDocuments({
+    const loaded = await loadDocuments({
       localFilePaths: toArray(localFilePaths).length ? toArray(localFilePaths) : toArray(localFilePath),
       localFilePathBase: localFilePathBase as string | undefined,
       pageCount: typeof pageCount === 'number' ? pageCount : undefined,
@@ -376,6 +377,9 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         ? toArray(documentBytesArray)
         : toArray(documentBytes),
     });
+
+    // Textract sync API rejects multi-page PDFs; split into one single-page PDF per page.
+    const documents = await expandDocumentsForBulkOcr(loaded);
 
     if (documents.length === 0) {
       const projectRoot = await getProjectRoot();
