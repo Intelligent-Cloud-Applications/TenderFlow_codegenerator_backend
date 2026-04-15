@@ -6,7 +6,6 @@ import {
   processSinglePageDocument,
   toArray,
 } from './ocr-extract-shared';
-import { resolveDocumentPageForExtractPage } from './ocr-pdf-split';
 
 const HEADERS = {
   'Content-Type': 'application/json',
@@ -105,20 +104,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    const resolved = await resolveDocumentPageForExtractPage(documents[0], pageIndex);
-    if ('error' in resolved) {
-      return {
-        statusCode: 400,
-        headers: HEADERS,
-        body: JSON.stringify({
-          error: resolved.error,
-          hint:
-            'Multi-page PDFs are split server-side; use pageIndex 0, 1, … for each page. Images use pageIndex 0 only.',
-        }),
-      };
-    }
-
-    const extracted = await processSinglePageDocument(resolved.doc, {
+    const extracted = await processSinglePageDocument(documents[0], {
       pageIndex,
       knownHeaders: pageIndex === 0 ? [] : knownHeaders,
       enhanceImage: Boolean(enhanceImage),

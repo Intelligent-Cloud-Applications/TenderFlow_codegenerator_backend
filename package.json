@@ -50,7 +50,6 @@
     "@aws-sdk/client-textract": "^3.0.0",
     "@aws-sdk/lib-dynamodb": "^3.0.0",
     "@aws-sdk/s3-request-presigner": "^3.0.0",
-    "jimp": "^0.22.12",
-    "pdf-lib": "^1.17.1"
+    "jimp": "^0.22.12"
   }
 }
