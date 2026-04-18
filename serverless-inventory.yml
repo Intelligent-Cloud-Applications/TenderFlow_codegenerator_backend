@@ -114,6 +114,14 @@ functions:
           method: get
           cors: true
 
+  listItemsCatalogLite:
+    handler: modules/inventory/functions/items/list-catalog-lite.main
+    events:
+      - http:
+          path: /items/{institutionId}/catalog-lite
+          method: get
+          cors: true
+
   updateItem:
     handler: modules/inventory/functions/items/update.main
     events:

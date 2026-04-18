@@ -15,8 +15,20 @@ const HEADERS = {
   'Access-Control-Allow-Origin': '*',
 };
 
-/** Action types that move stock in/out; quantities are read from action_details (and top-level fallbacks). */
-const MOVEMENT_TYPES = ['issue_item', 'return_item', 'adjustment_in', 'adjustment_out'] as const;
+/**
+ * Action types that move stock in/out; quantities are read from action_details (and top-level fallbacks).
+ * - issue_item: outward
+ * - return_item: inward
+ * - adjust_item: use adjFlow (inward|outward) or adjustment_type (Increase|Decrease) in action_details
+ * - adjustment_in / adjustment_out: batch-style adjustments
+ */
+const MOVEMENT_TYPES = [
+  'issue_item',
+  'return_item',
+  'adjust_item',
+  'adjustment_in',
+  'adjustment_out',
+] as const;
 
 type MovementType = (typeof MOVEMENT_TYPES)[number];
 
@@ -51,6 +63,10 @@ function getQuantity(actionType: string, row: Record<string, unknown>): number {
       return Number(d.qty_issued ?? row.qty_issued ?? 0) || 0;
     case 'return_item':
       return Number(d.qty_returned ?? row.qty_returned ?? 0) || 0;
+    case 'adjust_item':
+      return (
+        Number(d.adjQty ?? row.adjQty ?? d.adjusted_qty ?? row.adjusted_qty ?? d.qty ?? 0) || 0
+      );
     case 'adjustment_in':
     case 'adjustment_out':
       return Number(d.adjusted_qty ?? d.qty ?? row.quantity ?? 0) || 0;
@@ -59,12 +75,42 @@ function getQuantity(actionType: string, row: Record<string, unknown>): number {
   }
 }
 
-function isInward(actionType: string): boolean {
-  return actionType === 'return_item' || actionType === 'adjustment_in';
-}
+type MovementDirection = 'inward' | 'outward';
 
-function isOutward(actionType: string): boolean {
-  return actionType === 'issue_item' || actionType === 'adjustment_out';
+/**
+ * Classifies how a row affects movement totals.
+ * - return_item: always inward (stock returned to store).
+ * - adjust_item: adjFlow/adj_flow on row or action_details (inward|outward), else adjustment_type Increase→inward, Decrease→outward.
+ */
+function getMovementDirection(
+  actionType: string,
+  row: Record<string, unknown>,
+): MovementDirection | null {
+  const d = parseDetails(row.action_details);
+  switch (actionType) {
+    case 'issue_item':
+      return 'outward';
+    case 'return_item':
+      return 'inward';
+    case 'adjustment_in':
+      return 'inward';
+    case 'adjustment_out':
+      return 'outward';
+    case 'adjust_item': {
+      const flowRaw = row.adjFlow ?? row.adj_flow ?? d.adjFlow ?? d.adj_flow;
+      if (typeof flowRaw === 'string') {
+        const f = flowRaw.trim().toLowerCase();
+        if (f === 'inward') return 'inward';
+        if (f === 'outward') return 'outward';
+      }
+      const adjType = String(d.adjustment_type ?? row.adjustment_type ?? '').trim().toLowerCase();
+      if (adjType === 'increase') return 'inward';
+      if (adjType === 'decrease') return 'outward';
+      return null;
+    }
+    default:
+      return null;
+  }
 }
 
 function actionIdInRange(actionId: unknown, startMs: number, endMs: number): boolean {
@@ -178,6 +224,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         action_id: string;
         action_type: string;
         quantity: number;
+        direction: MovementDirection;
         operationLocation?: string;
       }>;
     };
@@ -192,7 +239,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       if (!itemId) continue;
 
       const actionType = String(row.action_type ?? '');
-      if (!isInward(actionType) && !isOutward(actionType)) continue;
+      const direction = getMovementDirection(actionType, row);
+      if (!direction) continue;
 
       const loc = resolveOperationLocation(row);
       if (operationLocation !== undefined) {
@@ -205,12 +253,13 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         agg = { itemId, inward: 0, outward: 0, actions: [] };
         byItem.set(itemId, agg);
       }
-      if (isInward(actionType)) agg.inward += qty;
-      if (isOutward(actionType)) agg.outward += qty;
+      if (direction === 'inward') agg.inward += qty;
+      else agg.outward += qty;
       agg.actions.push({
         action_id: String(row.action_id ?? ''),
         action_type: actionType,
         quantity: qty,
+        direction,
         ...(loc !== undefined ? { operationLocation: loc } : {}),
       });
     }

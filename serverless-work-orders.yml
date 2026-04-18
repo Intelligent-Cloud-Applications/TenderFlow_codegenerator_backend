@@ -496,3 +496,15 @@ functions:
           path: /profile/upload-url
           method: post
           cors: true
+
+  publicEchoPayload:
+    handler: modules/work-orders/functions/public/echo-payload.main
+    events:
+      - http:
+          path: /public/echo
+          method: post
+          cors: true
+      - http:
+          path: /public/echo
+          method: get
+          cors: true
