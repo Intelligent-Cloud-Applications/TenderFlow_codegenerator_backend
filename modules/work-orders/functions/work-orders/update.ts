@@ -88,7 +88,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     };
 
     if (updateData.status) {
-      const allowed: WorkOrderStatus[] = ['pending', 'verified', 'completed', 'boqPending'];
+      const allowed= ['pending', 'verified', 'completed', 'boqPending', 'draft'];
       if (!allowed.includes(updateData.status)) {
         return {
           statusCode: 400,

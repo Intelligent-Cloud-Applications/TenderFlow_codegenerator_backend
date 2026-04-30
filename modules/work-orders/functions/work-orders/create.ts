@@ -15,7 +15,7 @@ const HEADERS = {
   'Access-Control-Allow-Origin': '*',
 };
 
-type WorkOrderStatus = 'pending' | 'verified' | 'completed' | 'boqPending';
+type WorkOrderStatus = 'pending' | 'verified' | 'completed' | 'boqPending' | 'draft';
 
 function stripWrappingQuotes(value: string): string {
   const trimmed = value.trim();
@@ -81,7 +81,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
 
     if (workOrder.status) {
-      const allowed: WorkOrderStatus[] = ['pending', 'verified', 'completed', 'boqPending'];
+      const allowed: WorkOrderStatus[] = ['pending', 'verified', 'completed', 'boqPending','draft'];
       if (!allowed.includes(workOrder.status)) {
         return {
           statusCode: 400,

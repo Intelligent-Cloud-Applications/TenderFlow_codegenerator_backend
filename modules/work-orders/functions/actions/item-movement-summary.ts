@@ -16,26 +16,18 @@ const HEADERS = {
 };
 
 /**
- * Action types that may move stock in/out.
- * Includes canonical backend types and legacy/frontend-emitted types.
+ * Action types that move stock in/out; quantities are read from action_details (and top-level fallbacks).
+ * - issue_item: outward
+ * - return_item: inward
+ * - adjust_item: use adjFlow (inward|outward) or adjustment_type (Increase|Decrease) in action_details
+ * - adjustment_in / adjustment_out: batch-style adjustments
  */
 const MOVEMENT_TYPES = [
   'issue_item',
   'return_item',
+  'adjust_item',
   'adjustment_in',
   'adjustment_out',
-  'create_Issue',
-  'update_Issue',
-  'cancel_Issue',
-  'create_Return',
-  'update_Return',
-  'cancel_Return',
-  'complete_Return',
-  'create_Reconciliation',
-  'update_Reconciliation',
-  'create_Adjustment',
-  'update_Adjustment',
-  'add_stock',
 ] as const;
 
 type MovementType = (typeof MOVEMENT_TYPES)[number];
@@ -96,49 +88,61 @@ function firstNonEmptyString(...values: unknown[]): string | undefined {
   return undefined;
 }
 
-function resolveOperationLocation(
+function getQuantity(actionType: string, row: Record<string, unknown>): number {
+  const d = parseDetails(row.action_details);
+  switch (actionType) {
+    case 'issue_item':
+      return Number(d.qty_issued ?? row.qty_issued ?? 0) || 0;
+    case 'return_item':
+      return Number(d.qty_returned ?? row.qty_returned ?? 0) || 0;
+    case 'adjust_item':
+      return (
+        Number(d.adjQty ?? row.adjQty ?? d.adjusted_qty ?? row.adjusted_qty ?? d.qty ?? 0) || 0
+      );
+    case 'adjustment_in':
+    case 'adjustment_out':
+      return Number(d.adjusted_qty ?? d.qty ?? row.quantity ?? 0) || 0;
+    default:
+      return 0;
+  }
+}
+
+type MovementDirection = 'inward' | 'outward';
+
+/**
+ * Classifies how a row affects movement totals.
+ * - return_item: always inward (stock returned to store).
+ * - adjust_item: adjFlow/adj_flow on row or action_details (inward|outward), else adjustment_type Increase→inward, Decrease→outward.
+ */
+function getMovementDirection(
+  actionType: string,
   row: Record<string, unknown>,
-  details: Record<string, unknown>,
-  material?: Record<string, unknown>,
-): string | undefined {
-  return firstNonEmptyString(
-    material?.operationLocation,
-    material?.operation_location,
-    material?.warehouse_location,
-    material?.warehouseLocation,
-    material?.warehouseId,
-    material?.warehouse_id,
-    material?.location,
-    material?.issuing_location,
-    material?.from_location,
-    material?.source_location,
-    material?.returned_from,
-    material?.store_name,
-    row.operationLocation,
-    row.operation_location,
-    row.warehouse_location,
-    row.warehouseLocation,
-    row.warehouseId,
-    row.warehouse_id,
-    row.location,
-    row.issuing_location,
-    row.from_location,
-    row.source_location,
-    row.returned_from,
-    row.store_name,
-    details.operationLocation,
-    details.operation_location,
-    details.warehouse_location,
-    details.warehouseLocation,
-    details.warehouseId,
-    details.warehouse_id,
-    details.location,
-    details.issuing_location,
-    details.from_location,
-    details.source_location,
-    details.returned_from,
-    details.store_name,
-  );
+): MovementDirection | null {
+  const d = parseDetails(row.action_details);
+  switch (actionType) {
+    case 'issue_item':
+      return 'outward';
+    case 'return_item':
+      return 'inward';
+    case 'adjustment_in':
+      return 'inward';
+    case 'adjustment_out':
+      return 'outward';
+    case 'adjust_item': {
+      const flowRaw = row.adjFlow ?? row.adj_flow ?? d.adjFlow ?? d.adj_flow;
+      if (typeof flowRaw === 'string') {
+        const f = flowRaw.trim().toLowerCase();
+        if (f === 'inward') return 'inward';
+        if (f === 'outward') return 'outward';
+      }
+      const adjType = String(d.adjustment_type ?? row.adjustment_type ?? '').trim().toLowerCase();
+      if (adjType === 'increase') return 'inward';
+      if (adjType === 'decrease') return 'outward';
+      return null;
+    }
+    default:
+      return null;
+  }
 }
 
 function resolveActionTimestampMs(
@@ -277,23 +281,23 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         action_id: string;
         action_type: string;
         quantity: number;
+        direction: MovementDirection;
         operationLocation?: string;
       }>;
     };
 
     const byItem = new Map<string, ItemAgg>();
 
-    const upsertMovement = (
-      itemIdRaw: unknown,
-      qtyRaw: unknown,
-      direction: 'inward' | 'outward',
-      row: Record<string, unknown>,
-      details: Record<string, unknown>,
-      material?: Record<string, unknown>,
-    ) => {
-      const itemId = String(itemIdRaw ?? '').trim();
-      const qty = toFiniteNumber(qtyRaw);
-      if (!itemId || qty <= 0) return;
+    for (const row of rows) {
+      if (!actionIdInRange(row.action_id, startMs, endMs)) continue;
+
+      const itemIdRaw = row.itemId ?? parseDetails(row.action_details).item_id;
+      const itemId = itemIdRaw != null ? String(itemIdRaw).trim() : '';
+      if (!itemId) continue;
+
+      const actionType = String(row.action_type ?? '');
+      const direction = getMovementDirection(actionType, row);
+      if (!direction) continue;
 
       const locRaw = resolveOperationLocation(row, details, material);
       const locNorm = normalizeLocation(locRaw);
@@ -304,174 +308,15 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         agg = { itemId, inward: 0, outward: 0, actions: [] };
         byItem.set(itemId, agg);
       }
-
       if (direction === 'inward') agg.inward += qty;
-      if (direction === 'outward') agg.outward += qty;
-
+      else agg.outward += qty;
       agg.actions.push({
         action_id: String(row.action_id ?? row.id ?? ''),
         action_type: String(row.action_type ?? ''),
         quantity: qty,
-        ...(locRaw ? { operationLocation: locRaw } : {}),
+        direction,
+        ...(loc !== undefined ? { operationLocation: loc } : {}),
       });
-    };
-
-    for (const row of rows) {
-      const details = parseDetails(row.action_details);
-      const timestampMs = resolveActionTimestampMs(row, details);
-      if (!Number.isFinite(timestampMs) || (timestampMs as number) < startMs || (timestampMs as number) > endMs) {
-        continue;
-      }
-
-      const actionType = String(row.action_type ?? '');
-      const materialsRaw = details.materials ?? details.items;
-      const materials = Array.isArray(materialsRaw)
-        ? materialsRaw.map((m) => (m && typeof m === 'object' ? (m as Record<string, unknown>) : {}))
-        : [];
-
-      if (actionType === 'issue_item') {
-        upsertMovement(
-          row.itemId ?? row.item_id ?? details.item_id ?? details.itemId,
-          details.qty_issued ?? row.qty_issued ?? details.quantity ?? row.quantity ?? details.qty,
-          'outward',
-          row,
-          details,
-        );
-        continue;
-      }
-
-      if (actionType === 'return_item') {
-        upsertMovement(
-          row.itemId ?? row.item_id ?? details.item_id ?? details.itemId,
-          details.qty_returned ?? row.qty_returned ?? details.quantity ?? row.quantity ?? details.qty,
-          'inward',
-          row,
-          details,
-        );
-        continue;
-      }
-
-      if (actionType === 'adjustment_in' || actionType === 'adjustment_out') {
-        upsertMovement(
-          row.itemId ?? row.item_id ?? details.item_id ?? details.itemId,
-          details.adjusted_qty ?? details.qty ?? row.quantity ?? details.quantity,
-          actionType === 'adjustment_in' ? 'inward' : 'outward',
-          row,
-          details,
-        );
-        continue;
-      }
-
-      if (actionType.includes('Issue') && actionType !== 'cancel_Issue') {
-        if (materials.length > 0) {
-          for (const material of materials) {
-            upsertMovement(
-              material.item_id ?? material.itemId ?? material.id ?? material.product_id ?? material.productId,
-              material.qty_issued ?? material.quantity ?? material.qty,
-              'outward',
-              row,
-              details,
-              material,
-            );
-          }
-        } else {
-          upsertMovement(
-            details.item_id ?? details.itemId ?? details.product_id ?? details.productId ?? row.itemId,
-            details.qty_issued ?? details.quantity ?? details.qty,
-            'outward',
-            row,
-            details,
-          );
-        }
-        continue;
-      }
-
-      if (actionType.includes('Return') || actionType === 'cancel_Issue' || actionType === 'add_stock') {
-        if (materials.length > 0) {
-          for (const material of materials) {
-            upsertMovement(
-              material.item_id ?? material.itemId ?? material.id ?? material.product_id ?? material.productId,
-              actionType === 'add_stock'
-                ? material.qty_added ?? material.quantity ?? material.qty
-                : material.qty_returned ?? material.quantity ?? material.qty,
-              'inward',
-              row,
-              details,
-              material,
-            );
-          }
-        } else {
-          upsertMovement(
-            details.item_id ?? details.itemId ?? details.product_id ?? details.productId ?? row.itemId,
-            actionType === 'add_stock'
-              ? details.qty_added ?? details.quantity ?? details.qty
-              : details.qty_returned ?? details.quantity ?? details.qty,
-            'inward',
-            row,
-            details,
-          );
-        }
-        continue;
-      }
-
-      if (actionType.includes('Reconciliation')) {
-        if (materials.length > 0) {
-          for (const material of materials) {
-            upsertMovement(
-              material.item_id ?? material.itemId ?? material.id ?? material.product_id ?? material.productId,
-              material.quantity ?? material.qty ?? material.physical_qty,
-              'inward',
-              row,
-              details,
-              material,
-            );
-          }
-        } else {
-          upsertMovement(
-            details.item_id ?? details.itemId ?? details.product_id ?? details.productId ?? row.itemId,
-            details.quantity ?? details.qty ?? details.physical_qty,
-            'inward',
-            row,
-            details,
-          );
-        }
-        continue;
-      }
-
-      if (actionType.includes('Adjustment')) {
-        const adjustmentRows = materials.length > 0 ? materials : [details];
-        for (const adjustment of adjustmentRows) {
-          const adjustmentType = String(adjustment.adjustment_type ?? details.adjustment_type ?? '').toLowerCase();
-          const adjustedQty = toFiniteNumber(adjustment.adjusted_qty ?? adjustment.quantity ?? details.adjusted_qty ?? details.quantity);
-          const oldQty = toFiniteNumber(adjustment.old_qty ?? adjustment.current_qty ?? details.old_qty ?? details.current_qty);
-          const itemId =
-            adjustment.item_id ??
-            adjustment.itemId ??
-            adjustment.id ??
-            adjustment.product_id ??
-            adjustment.productId ??
-            details.item_id ??
-            row.itemId;
-
-          if (adjustedQty === 0 && !adjustmentType.includes('write-off')) {
-            continue;
-          }
-
-          if (adjustmentType.includes('increase') || adjustmentType.includes('add')) {
-            upsertMovement(itemId, adjustedQty, 'inward', row, details, adjustment);
-            continue;
-          }
-
-          if (adjustmentType.includes('write-off') && !adjustmentType.includes('damage')) {
-            const delta = adjustedQty - oldQty;
-            if (delta === 0) continue;
-            upsertMovement(itemId, Math.abs(delta), delta > 0 ? 'inward' : 'outward', row, details, adjustment);
-            continue;
-          }
-
-          upsertMovement(itemId, adjustedQty, 'outward', row, details, adjustment);
-        }
-      }
     }
 
     const items = Array.from(byItem.values()).sort((a, b) => a.itemId.localeCompare(b.itemId));

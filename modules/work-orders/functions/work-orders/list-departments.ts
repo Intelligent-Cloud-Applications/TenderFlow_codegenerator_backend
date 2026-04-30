@@ -5,6 +5,7 @@ import {
   formatOffsetListResponse,
   HEADERS_JSON,
   parseListQuery,
+  parseRequiredSingleLoc,
 } from '../../../shared/list-params';
 import { handleApiError } from '../../../shared/api-errors';
 const client = new DynamoDBClient({});
@@ -36,6 +37,7 @@ function toNumber(value: unknown): number {
 
 type WorkOrderLike = {
   institutionId?: string;
+  operationLocation?: string;
   deptName?: string;
   division?: string;
   woValue?: unknown;
@@ -73,6 +75,16 @@ function matchesDate(wo: WorkOrderLike, fromDate?: string, toDate?: string): boo
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
+    const locParsed = parseRequiredSingleLoc(event);
+    if (!locParsed.ok) {
+      return {
+        statusCode: 400,
+        headers: HEADERS_JSON,
+        body: JSON.stringify({ error: locParsed.error }),
+      };
+    }
+    const { loc } = locParsed;
+
     const institutionIdRaw = event.queryStringParameters?.institutionId;
     const institutionId = institutionIdRaw ? stripWrappingQuotes(institutionIdRaw) : undefined;
 
@@ -90,6 +102,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const items = await queryAllByInstitution(institutionId);
 
     const filtered = items.filter((wo) => {
+      if (String(wo.operationLocation ?? '').trim() !== loc) return false;
       if (!matchesDate(wo, list.fromDate, list.toDate)) return false;
       const dept = (wo.deptName ?? '').toString();
       if (!dept) return false;
