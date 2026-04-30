@@ -45,6 +45,8 @@ provider:
     BETA_STOCK_RETURN_TABLE: ${env:BETA_STOCK_RETURN_TABLE}
     STOCK_ADJUSTMENT_TABLE: ${env:STOCK_ADJUSTMENT_TABLE}
     BETA_STOCK_ADJUSTMENT_TABLE: ${env:BETA_STOCK_ADJUSTMENT_TABLE}
+    STORE_MANAGEMENT_TABLE: ${env:STORE_MANAGEMENT_TABLE, 'tenderflow_store_management'}
+    BETA_STORE_MANAGEMENT_TABLE: ${env:BETA_STORE_MANAGEMENT_TABLE, 'beta_tenderflow_store_management'}
     COGNITO_USER_POOL_ID: ${env:COGNITO_USER_POOL_ID}
     BETA_COGNITO_USER_POOL_ID: ${env:BETA_COGNITO_USER_POOL_ID}
     DOCUMENTS_BUCKET: ${env:DOCUMENTS_BUCKET, 'tenderflow-documents-prod'}
@@ -120,6 +122,50 @@ functions:
       - http:
           path: /items/{institutionId}/catalog-lite
           method: get
+          cors: true
+
+  listItemsStoreCatalog:
+    handler: modules/inventory/functions/items/list-store-catalog.main
+    events:
+      - http:
+          path: /items/{institutionId}/store-catalog
+          method: get
+          cors: true
+
+  createStore:
+    handler: modules/inventory/functions/stores/create.main
+    events:
+      - http:
+          path: /stores
+          method: post
+          cors: true
+
+  getStores:
+    handler: modules/inventory/functions/stores/get.main
+    events:
+      - http:
+          path: /stores/{institutionId}
+          method: get
+          cors: true
+      - http:
+          path: /stores/{institutionId}/{storeId}
+          method: get
+          cors: true
+
+  updateStore:
+    handler: modules/inventory/functions/stores/update.main
+    events:
+      - http:
+          path: /stores/{institutionId}/{storeId}
+          method: put
+          cors: true
+
+  deleteStore:
+    handler: modules/inventory/functions/stores/delete.main
+    events:
+      - http:
+          path: /stores/{institutionId}/{storeId}
+          method: delete
           cors: true
 
   updateItem:

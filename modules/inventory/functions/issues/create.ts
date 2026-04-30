@@ -56,6 +56,12 @@ function resolveWarehouseIdFromPayload(data: Record<string, unknown>): string | 
   return s || undefined;
 }
 
+function resolveStoreIdFromPayload(data: Record<string, unknown>): string | undefined {
+  const raw = data.storeId ?? data.store_id ?? data.store ?? data.vendor ?? data.vendorId;
+  const s = typeof raw === 'string' ? raw.trim() : '';
+  return s || undefined;
+}
+
 function aggregateIssueQuantities(
   materials: unknown,
 ): { item_id: string; qty: number }[] | { error: string } {
@@ -93,6 +99,21 @@ function adjustLocations(
     }
     return loc;
   });
+}
+
+/** Sum of numeric values in `location` map after replacing one store's quantity. */
+function sumLocationAfter(
+  loc: Record<string, unknown>,
+  storeId: string,
+  nextForStore: number,
+): number {
+  let sum = 0;
+  for (const [k, v] of Object.entries(loc)) {
+    const q = Math.max(0, Number(v) || 0);
+    if (k === storeId) sum += Math.max(0, nextForStore);
+    else sum += q;
+  }
+  return sum;
 }
 
 async function batchGetItems(
@@ -141,19 +162,50 @@ function buildItemStockUpdate(params: {
   institutionId: string;
   itemId: string;
   warehouseId: string;
+  storeId?: string;
   qty: number;
   now: string;
 }): {
   transactItem: NonNullable<TransactWriteCommandInput['TransactItems']>[number];
   newTotalQty: number;
 } {
-  const { item, institutionId, itemId, warehouseId, qty, now } = params;
+  const { item, institutionId, itemId, warehouseId, storeId, qty, now } = params;
   const warehouseField = resolveWarehouseStockField(warehouseId);
   const otherField: 'bhubaneshwar' | 'bhwanipatna' =
     warehouseField === 'bhubaneshwar' ? 'bhwanipatna' : 'bhubaneshwar';
 
-  const currentWf = Number(item[warehouseField] ?? 0) || 0;
-  const otherQty = Number(item[otherField] ?? 0) || 0;
+  // Optional multi-store schema: item.storeStocks.{storeId}.{bhubaneshwar|bhwanipatna}
+  // If storeId is provided and storeStocks exists, update that store-specific stock.
+  const storeStocks = item.storeStocks;
+  const canUseStoreStocks = Boolean(
+    storeId
+      && storeStocks
+      && typeof storeStocks === 'object'
+      && (storeStocks as Record<string, unknown>)[storeId] != null,
+  );
+
+  const locRaw = item.location;
+  const canUseLocationMap = Boolean(
+    storeId
+      && locRaw
+      && typeof locRaw === 'object'
+      && !canUseStoreStocks,
+  );
+
+  let currentWf: number;
+  let otherQty = 0;
+  if (canUseStoreStocks) {
+    currentWf =
+      Number(((storeStocks as Record<string, unknown>)[storeId!] as Record<string, unknown>)[warehouseField] ?? 0)
+      || 0;
+    otherQty =
+      Number(((storeStocks as Record<string, unknown>)[storeId!] as Record<string, unknown>)[otherField] ?? 0) || 0;
+  } else if (canUseLocationMap) {
+    currentWf = Number((locRaw as Record<string, unknown>)[storeId!]) || 0;
+  } else {
+    currentWf = Number(item[warehouseField] ?? 0) || 0;
+    otherQty = Number(item[otherField] ?? 0) || 0;
+  }
 
   if (currentWf < qty) {
     throw new Error(
@@ -162,30 +214,69 @@ function buildItemStockUpdate(params: {
   }
 
   const nextWf = currentWf - qty;
-  const newTotal = nextWf + otherQty;
-  const newLocations = adjustLocations(item.locations, warehouseId, qty);
+  const newTotal = canUseLocationMap
+    ? sumLocationAfter(locRaw as Record<string, unknown>, storeId!, nextWf)
+    : nextWf + otherQty;
+  const newLocations = canUseLocationMap
+    ? undefined
+    : adjustLocations(item.locations, warehouseId, qty);
 
   const ean: Record<string, string> = {
-    '#wf': warehouseField,
-    '#item_qty': 'item_qty',
-    '#qty': 'qty',
     '#updated_at': 'updated_at',
   };
   const eav: Record<string, unknown> = {
-    ':oldWf': currentWf,
-    ':wf': nextWf,
-    ':iq': newTotal,
-    ':q': newTotal,
     ':now': now,
   };
 
-  let updateExpr =
-    'SET #wf = :wf, #item_qty = :iq, #qty = :q, #updated_at = :now';
+  let updateExpr = 'SET #updated_at = :now';
+
+  if (canUseStoreStocks) {
+    // Update storeStocks.<storeId>.<warehouseField> only.
+    ean['#ss'] = 'storeStocks';
+    ean['#sid'] = storeId!;
+    ean['#wf'] = warehouseField;
+    eav[':oldWf'] = currentWf;
+    eav[':wf'] = nextWf;
+    updateExpr += ', #ss.#sid.#wf = :wf';
+  } else if (canUseLocationMap) {
+    ean['#loc'] = 'location';
+    ean['#sid'] = storeId!;
+    eav[':oldLoc'] = currentWf;
+    eav[':newLoc'] = nextWf;
+    eav[':iq'] = newTotal;
+    eav[':q'] = newTotal;
+    eav[':bbs'] = newTotal;
+    eav[':bwp'] = 0;
+    ean['#item_qty'] = 'item_qty';
+    ean['#qty'] = 'qty';
+    ean['#bbs'] = 'bhubaneshwar';
+    ean['#bwp'] = 'bhwanipatna';
+    updateExpr += ', #loc.#sid = :newLoc, #item_qty = :iq, #qty = :q, #bbs = :bbs, #bwp = :bwp';
+  } else {
+    // Legacy stock fields on root item.
+    ean['#wf'] = warehouseField;
+    ean['#item_qty'] = 'item_qty';
+    ean['#qty'] = 'qty';
+    eav[':oldWf'] = currentWf;
+    eav[':wf'] = nextWf;
+    eav[':iq'] = newTotal;
+    eav[':q'] = newTotal;
+    updateExpr += ', #wf = :wf, #item_qty = :iq, #qty = :q';
+  }
 
   if (newLocations !== undefined) {
     ean['#locs'] = 'locations';
     eav[':locs'] = newLocations;
     updateExpr += ', #locs = :locs';
+  }
+
+  let conditionExpression: string;
+  if (canUseStoreStocks) {
+    conditionExpression = '#ss.#sid.#wf = :oldWf';
+  } else if (canUseLocationMap) {
+    conditionExpression = '#loc.#sid = :oldLoc';
+  } else {
+    conditionExpression = '#wf = :oldWf';
   }
 
   return {
@@ -196,7 +287,7 @@ function buildItemStockUpdate(params: {
         UpdateExpression: updateExpr,
         ExpressionAttributeNames: ean,
         ExpressionAttributeValues: eav,
-        ConditionExpression: '#wf = :oldWf',
+        ConditionExpression: conditionExpression,
       },
     },
     newTotalQty: newTotal,
@@ -374,6 +465,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
+    const storeId = resolveStoreIdFromPayload(data);
+
     if (1 + aggregated.length > MAX_TRANSACT_OPERATIONS) {
       return {
         statusCode: 400,
@@ -415,6 +508,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
           institutionId,
           itemId: iid,
           warehouseId,
+          storeId,
           qty,
           now,
         });
