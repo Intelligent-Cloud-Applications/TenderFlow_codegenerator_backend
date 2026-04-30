@@ -9,6 +9,50 @@ const docClient = inventoryDocClient;
 const tableName = () =>
   process.env.STAGE === 'prod' ? process.env.ITEMS_TABLE : process.env.BETA_ITEMS_TABLE;
 
+type StoreStocks = Record<string, Partial<Record<'bhubaneshwar' | 'bhwanipatna', number>>>;
+
+function toNumber(v: unknown): number {
+  const n = typeof v === 'number' ? v : Number(v);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function deriveTotalsFromStoreStocks(storeStocks: StoreStocks): {
+  bhubaneshwar: number;
+  bhwanipatna: number;
+  item_qty: number;
+  qty: number;
+} {
+  let bbs = 0;
+  let bwp = 0;
+  for (const storeId of Object.keys(storeStocks)) {
+    const row = storeStocks[storeId];
+    if (!row || typeof row !== 'object') continue;
+    bbs += Math.max(0, toNumber(row.bhubaneshwar));
+    bwp += Math.max(0, toNumber(row.bhwanipatna));
+  }
+  const total = bbs + bwp;
+  return { bhubaneshwar: bbs, bhwanipatna: bwp, item_qty: total, qty: total };
+}
+
+function normalizeLocationMap(raw: unknown): Record<string, number> | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    const id = String(k).trim();
+    if (!id) continue;
+    out[id] = Math.max(0, toNumber(v));
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+function deriveStoreStocksFromLocation(location: Record<string, number>): StoreStocks {
+  const out: StoreStocks = {};
+  for (const [storeId, q] of Object.entries(location)) {
+    out[storeId] = { bhubaneshwar: q, bhwanipatna: 0 };
+  }
+  return out;
+}
+
 function errorBody(
   error: string,
   detail?: string,
@@ -61,6 +105,25 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
 
     const skippedKeys = new Set(['institutionId', 'item_id', 'itemId']);
+
+    // If client sends storeStocks, derive legacy totals so existing UI continues working.
+    if (updateData.storeStocks && typeof updateData.storeStocks === 'object') {
+      const derived = deriveTotalsFromStoreStocks(updateData.storeStocks as StoreStocks);
+      updateData.bhubaneshwar = derived.bhubaneshwar;
+      updateData.bhwanipatna = derived.bhwanipatna;
+      updateData.item_qty = derived.item_qty;
+      updateData.qty = derived.qty;
+    } else {
+      const locMap = normalizeLocationMap(updateData.location);
+      if (locMap) {
+        updateData.storeStocks = deriveStoreStocksFromLocation(locMap);
+        const derived = deriveTotalsFromStoreStocks(updateData.storeStocks as StoreStocks);
+        updateData.bhubaneshwar = derived.bhubaneshwar;
+        updateData.bhwanipatna = derived.bhwanipatna;
+        updateData.item_qty = derived.item_qty;
+        updateData.qty = derived.qty;
+      }
+    }
 
     const updateExpressions: string[] = [];
     const expressionAttributeNames: Record<string, string> = {};
