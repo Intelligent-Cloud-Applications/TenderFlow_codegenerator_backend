@@ -257,6 +257,7 @@ async function putIssueItemActions(params: {
     data: Record<string, unknown>;
     institutionId: string;
     warehouseId: string;
+    storeId?: string;
     issue_id: string;
     now: string;
     newTotalQtyByItemId: Map<string, number>;
@@ -307,7 +308,9 @@ async function putIssueItemActions(params: {
             const qtyRaw = m.qty_issued ?? m.qtyIssued;
             const qtyIssued = typeof qtyRaw === 'number' ? qtyRaw : Number(qtyRaw);
             const newTotalQty = newTotalQtyByItemId.get(itemId) ?? 0;
-            const action_id = `${Date.now()}`;
+            const rowStoreId = m.storeId ?? m.store_id ?? m.store;
+            const finalStoreId = rowStoreId ?? params.storeId;
+            const action_id = `${Date.now()}-${idx}-${randomUUID().slice(0, 8)}`;
 
             const action: Record<string, unknown> = {
                 institutionId,
@@ -320,6 +323,7 @@ async function putIssueItemActions(params: {
                 adjQty: qtyIssued,
                 adjFlow: 'outward',
                 operationLocation: warehouseId,
+                ...(finalStoreId !== undefined ? { storeId: finalStoreId } : {}),
                 action_details: {
                     item_id: itemId,
                     work_order_number: workOrderNumber,
@@ -329,6 +333,7 @@ async function putIssueItemActions(params: {
                     amount: m.amount,
                     warehouseId,
                     warehouse_location: warehouseId,
+                    ...(finalStoreId !== undefined ? { storeId: finalStoreId } : {}),
                     new_total_qty: newTotalQty,
                     adjQty: qtyIssued,
                 },
@@ -502,6 +507,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
                 data,
                 institutionId,
                 warehouseId,
+                storeId,
                 issue_id,
                 now,
                 newTotalQtyByItemId,

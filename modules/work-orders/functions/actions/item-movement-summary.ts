@@ -90,20 +90,22 @@ function firstNonEmptyString(...values: unknown[]): string | undefined {
 
 function getQuantity(actionType: string, row: Record<string, unknown>): number {
   const d = parseDetails(row.action_details);
+  const fallbackQty = Number(d.adjQty ?? row.adjQty ?? 0) || 0;
+
   switch (actionType) {
     case 'issue_item':
-      return Number(d.qty_issued ?? row.qty_issued ?? 0) || 0;
+      return Number(d.qty_issued ?? row.qty_issued ?? 0) || fallbackQty;
     case 'return_item':
-      return Number(d.qty_returned ?? row.qty_returned ?? 0) || 0;
+      return Number(d.qty_returned ?? row.qty_returned ?? 0) || fallbackQty;
     case 'adjust_item':
       return (
-        Number(d.adjQty ?? row.adjQty ?? d.adjusted_qty ?? row.adjusted_qty ?? d.qty ?? 0) || 0
+        Number(d.adjQty ?? row.adjQty ?? d.adjusted_qty ?? row.adjusted_qty ?? d.qty ?? 0) || fallbackQty
       );
     case 'adjustment_in':
     case 'adjustment_out':
-      return Number(d.adjusted_qty ?? d.qty ?? row.quantity ?? 0) || 0;
+      return Number(d.adjusted_qty ?? d.qty ?? row.quantity ?? 0) || fallbackQty;
     default:
-      return 0;
+      return fallbackQty;
   }
 }
 
@@ -119,29 +121,33 @@ function getMovementDirection(
   row: Record<string, unknown>,
 ): MovementDirection | null {
   const d = parseDetails(row.action_details);
+  
+  const flowRaw = row.adjFlow ?? row.adj_flow ?? d.adjFlow ?? d.adj_flow;
+  let fallbackFlow: MovementDirection | null = null;
+  if (typeof flowRaw === 'string') {
+    const f = flowRaw.trim().toLowerCase();
+    if (f === 'inward') fallbackFlow = 'inward';
+    if (f === 'outward') fallbackFlow = 'outward';
+  }
+
   switch (actionType) {
     case 'issue_item':
-      return 'outward';
+      return fallbackFlow ?? 'outward';
     case 'return_item':
-      return 'inward';
+      return fallbackFlow ?? 'inward';
     case 'adjustment_in':
-      return 'inward';
+      return fallbackFlow ?? 'inward';
     case 'adjustment_out':
-      return 'outward';
+      return fallbackFlow ?? 'outward';
     case 'adjust_item': {
-      const flowRaw = row.adjFlow ?? row.adj_flow ?? d.adjFlow ?? d.adj_flow;
-      if (typeof flowRaw === 'string') {
-        const f = flowRaw.trim().toLowerCase();
-        if (f === 'inward') return 'inward';
-        if (f === 'outward') return 'outward';
-      }
+      if (fallbackFlow) return fallbackFlow;
       const adjType = String(d.adjustment_type ?? row.adjustment_type ?? '').trim().toLowerCase();
       if (adjType === 'increase') return 'inward';
       if (adjType === 'decrease') return 'outward';
       return null;
     }
     default:
-      return null;
+      return fallbackFlow;
   }
 }
 
@@ -258,7 +264,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const range = parseMsRange(event);
     if (!range.ok) {
-      return { statusCode: 400, headers: HEADERS, body: JSON.stringify({ error: range.message }) };
+      return { statusCode: 400, headers: HEADERS, body: JSON.stringify({ error: ('message' in range ? range.message : 'Invalid range') }) };
     }
 
     const { startMs, endMs } = range;
@@ -266,6 +272,9 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const q = event.queryStringParameters ?? {};
     const operationLocationRaw = q.operationLocation ?? q.loc ?? q.operation_location;
     const operationLocation = normalizeLocation(operationLocationRaw);
+
+    const storeIdRaw = q.storeId ?? q.store_id ?? q.store;
+    const storeId = storeIdRaw ? String(storeIdRaw).trim() : undefined;
 
     const rows: Record<string, unknown>[] = [];
     for (const t of MOVEMENT_TYPES) {
@@ -277,21 +286,24 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       itemId: string;
       inward: number;
       outward: number;
-      actions: Array<{
+      actions: Array<{  
         action_id: string;
         action_type: string;
         quantity: number;
         direction: MovementDirection;
         operationLocation?: string;
+        storeId?: string;
       }>;
     };
 
     const byItem = new Map<string, ItemAgg>();
 
     for (const row of rows) {
-      if (!actionIdInRange(row.action_id, startMs, endMs)) continue;
+      const details = parseDetails(row.action_details);
+      const ms = resolveActionTimestampMs(row, details);
+      if (ms === undefined || ms < startMs || ms > endMs) continue;
 
-      const itemIdRaw = row.itemId ?? parseDetails(row.action_details).item_id;
+      const itemIdRaw = row.itemId ?? details.item_id;
       const itemId = itemIdRaw != null ? String(itemIdRaw).trim() : '';
       if (!itemId) continue;
 
@@ -299,9 +311,26 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       const direction = getMovementDirection(actionType, row);
       if (!direction) continue;
 
-      const locRaw = resolveOperationLocation(row, details, material);
+      const qty = getQuantity(actionType, row);
+      if (qty <= 0) continue;
+
+      const locRaw = firstNonEmptyString(
+        row.operationLocation,
+        row.warehouse_location,
+        details.operationLocation,
+        details.warehouseId,
+        details.warehouse_location
+      );
       const locNorm = normalizeLocation(locRaw);
-      if (operationLocation && locNorm !== operationLocation) return;
+      if (operationLocation && locNorm !== operationLocation) continue;
+
+      const actionStoreId = firstNonEmptyString(
+        row.storeId,
+        row.store_id,
+        details.storeId,
+        details.store_id
+      );
+      if (storeId && actionStoreId !== storeId) continue;
 
       let agg = byItem.get(itemId);
       if (!agg) {
@@ -310,12 +339,14 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       }
       if (direction === 'inward') agg.inward += qty;
       else agg.outward += qty;
+
       agg.actions.push({
         action_id: String(row.action_id ?? row.id ?? ''),
-        action_type: String(row.action_type ?? ''),
+        action_type: actionType,
         quantity: qty,
         direction,
-        ...(loc !== undefined ? { operationLocation: loc } : {}),
+        ...(locNorm !== undefined ? { operationLocation: locNorm } : {}),
+        ...(actionStoreId !== undefined ? { storeId: actionStoreId } : {}),
       });
     }
 
@@ -338,6 +369,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         startMs,
         endMs,
         ...(operationLocation !== undefined ? { operationLocation } : {}),
+        ...(storeId !== undefined ? { storeId } : {}),
         totals,
         items,
       }),

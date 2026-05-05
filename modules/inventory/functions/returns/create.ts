@@ -24,6 +24,7 @@ const ACTIONS_TABLE = process.env.STAGE === 'prod'
     ? process.env.ACTIONS_TABLE
     : process.env.BETA_ACTIONS_TABLE;
 
+/** DynamoDB transact limit is 100 operations (issue put + item updates). */
 const MAX_TRANSACT_OPERATIONS = 100;
 const BATCH_GET_KEYS = 100;
 
@@ -32,6 +33,7 @@ const HEADERS = {
     'Access-Control-Allow-Origin': '*',
 };
 
+/** Aligns with frontend `resolveWarehouseField` / warehouse codes (bhu1 → Bhubaneswar stock field). */
 function resolveWarehouseStockField(warehouseId: string): 'bhubaneshwar' | 'bhwanipatna' {
     const n = String(warehouseId ?? '').trim().toLowerCase();
     if (
@@ -161,16 +163,11 @@ function buildItemStockReturnUpdate(params: {
 
     const wfValue = item[warehouseField];
     let currentWf: number;
-    let mode: 'nested' | 'flat' | 'migrate' = 'flat';
+    let mode: 'nested' | 'flat' = 'flat';
 
-    if (storeId) {
-        if (wfValue !== null && typeof wfValue === 'object') {
-            mode = 'nested';
-            currentWf = Number((wfValue as Record<string, unknown>)[storeId] ?? 0) || 0;
-        } else {
-            mode = 'migrate';
-            currentWf = 0; // The specific store didn't exist yet
-        }
+    if (storeId && wfValue !== null && typeof wfValue === 'object') {
+        mode = 'nested';
+        currentWf = Number((wfValue as Record<string, unknown>)[storeId] ?? 0) || 0;
     } else {
         mode = 'flat';
         currentWf = Number(wfValue ?? 0) || 0;
@@ -212,22 +209,6 @@ function buildItemStockReturnUpdate(params: {
         eav[':oldWf'] = currentWf;
         updateExpr += ', #wf.#sid = :wf';
         conditionExpression = '#wf.#sid = :oldWf';
-    } else if (mode === 'migrate') {
-        ean['#wf'] = warehouseField;
-        const oldNum = Number(wfValue ?? 0) || 0;
-        const newObj: Record<string, number> = { [storeId!]: nextWf };
-        if (oldNum > 0) newObj['legacy_root'] = oldNum;
-        
-        eav[':newObj'] = newObj;
-        
-        if (wfValue === undefined || wfValue === null) {
-            updateExpr += ', #wf = :newObj';
-            conditionExpression = 'attribute_not_exists(#wf)';
-        } else {
-            eav[':oldWf'] = wfValue;
-            updateExpr += ', #wf = :newObj';
-            conditionExpression = '#wf = :oldWf';
-        }
     } else {
         ean['#wf'] = warehouseField;
         eav[':wf'] = nextWf;
@@ -257,6 +238,7 @@ function buildItemStockReturnUpdate(params: {
     };
 }
 
+/** Human-readable warehouse name for action `details` (optional body overrides). */
 function defaultWarehouseLabel(warehouseId: string): string {
     const n = String(warehouseId ?? '').trim().toLowerCase();
     if (n === 'bwp1' || n.includes('bwp')) return 'Bhawanipatna';
@@ -268,6 +250,7 @@ async function putReturnItemActions(params: {
     data: Record<string, unknown>;
     institutionId: string;
     warehouseId: string;
+    storeId?: string;
     return_id: string;
     now: string;
     newTotalQtyByItemId: Map<string, number>;
@@ -318,6 +301,8 @@ async function putReturnItemActions(params: {
             const qtyRaw = m.qty_returned ?? m.qtyReturned ?? m.qty;
             const qtyReturned = typeof qtyRaw === 'number' ? qtyRaw : Number(qtyRaw);
             const newTotalQty = newTotalQtyByItemId.get(itemId) ?? 0;
+            const rowStoreId = m.storeId ?? m.store_id ?? m.store;
+            const finalStoreId = rowStoreId ?? params.storeId;
             const action_id = `${Date.now()}-${idx}-${randomUUID().slice(0, 8)}`;
 
             const action: Record<string, unknown> = {
@@ -331,6 +316,7 @@ async function putReturnItemActions(params: {
                 adjQty: qtyReturned,
                 adjFlow: 'inward',
                 operationLocation: warehouseId,
+                ...(finalStoreId !== undefined ? { storeId: finalStoreId } : {}),
                 action_details: {
                     item_id: itemId,
                     work_order_number: workOrderNumber,
@@ -340,6 +326,7 @@ async function putReturnItemActions(params: {
                     amount: m.amount,
                     warehouseId,
                     warehouse_location: warehouseId,
+                    ...(finalStoreId !== undefined ? { storeId: finalStoreId } : {}),
                     new_total_qty: newTotalQty,
                     adjQty: qtyReturned,
                 },
@@ -383,7 +370,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         const institutionId = String(data.institutionId).trim();
         const return_id = String(data.return_id ?? `RET-${randomUUID()}`);
         const now = new Date().toISOString();
-        const returnRecord = {
+        const item = {
             institutionId,
             return_id,
             status: data.status ?? 'pending',
@@ -405,13 +392,13 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
             await docClient.send(
                 new PutCommand({
                     TableName: RETURN_TABLE!,
-                    Item: returnRecord,
+                    Item: item,
                 }),
             );
             return {
                 statusCode: 201,
                 headers: HEADERS,
-                body: JSON.stringify(returnRecord),
+                body: JSON.stringify(item),
             };
         }
 
@@ -429,15 +416,9 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
         const storeId = resolveStoreIdFromPayload(data);
 
-        if (1 + aggregated.length > MAX_TRANSACT_OPERATIONS) {
-            return {
-                statusCode: 400,
-                headers: HEADERS,
-                body: JSON.stringify({
-                    error: `Too many distinct items to return in one request (max ${MAX_TRANSACT_OPERATIONS - 1})`,
-                }),
-            };
-        }
+        console.log("WarehouseId: ", warehouseId);
+        console.log("StoreId: ", storeId);
+
 
         const itemIds = aggregated.map((a) => a.item_id);
         const existing = await batchGetItems(institutionId, itemIds);
@@ -451,30 +432,61 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
             }
         }
 
+        console.log("Items: ", existing);
+        
+
+
+
         const transactItems: NonNullable<TransactWriteCommandInput['TransactItems']> = [
             {
                 Put: {
                     TableName: RETURN_TABLE!,
-                    Item: returnRecord,
+                    Item: item,
                 },
             },
         ];
 
         const newTotalQtyByItemId = new Map<string, number>();
 
-        for (const { item_id: iid, qty } of aggregated) {
-            const row = existing.get(iid)!;
-            const built = buildItemStockReturnUpdate({
-                item: row,
-                institutionId,
-                itemId: iid,
-                warehouseId,
-                storeId,
-                qty,
-                now,
-            });
-            transactItems.push(built.transactItem);
-            newTotalQtyByItemId.set(iid, built.newTotalQty);
+        try {
+            console.log("Aggregated: ", aggregated);
+
+            for (const { item_id: iid, qty } of aggregated) {
+                const row = existing.get(iid)!;
+                const built = buildItemStockReturnUpdate({
+                    item: row,
+                    institutionId,
+                    itemId: iid,
+                    warehouseId,
+                    storeId,
+                    qty,
+                    now,
+                });
+                transactItems.push(built.transactItem);
+                newTotalQtyByItemId.set(iid, built.newTotalQty);
+            }
+           
+        } catch (e) {
+            console.log("Error: ", e);
+            const msg = e instanceof Error ? e.message : String(e);
+            if (msg.startsWith('INSUFFICIENT_STOCK:')) {
+                const parts = msg.split(':');
+                const need = parts[2];
+                const have = parts[3];
+                const field = parts[4];
+                return {
+                    statusCode: 400,
+                    headers: HEADERS,
+                    body: JSON.stringify({
+                        error: 'Insufficient stock at warehouse for one or more items',
+                        item_id: parts[1],
+                        qty_required: Number(need),
+                        qty_available: Number(have),
+                        warehouse_field: field,
+                    }),
+                };
+            }
+            throw e;
         }
 
         await docClient.send(
@@ -488,6 +500,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
                 data,
                 institutionId,
                 warehouseId,
+                storeId,
                 return_id,
                 now,
                 newTotalQtyByItemId,
@@ -499,7 +512,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         return {
             statusCode: 201,
             headers: HEADERS,
-            body: JSON.stringify(returnRecord),
+            body: JSON.stringify(item),
         };
     } catch (error) {
         if (error instanceof TransactionCanceledException) {

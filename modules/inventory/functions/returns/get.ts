@@ -2,9 +2,11 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { GetCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
 import {
+  buildOperationLocationFilter,
   formatListResponse,
   HEADERS_JSON,
   parseListQuery,
+  parseOptionalSingleLoc,
   queryByInstitution,
   scanTable,
 } from '../../../shared/list-params';
@@ -19,6 +21,16 @@ const SEARCH_FIELDS = ['return_id', 'status'];
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
+    const locParsed = parseOptionalSingleLoc(event);
+    if (!locParsed.ok) {
+      return {
+        statusCode: 400,
+        headers: HEADERS_JSON,
+        body: JSON.stringify({ error: locParsed.error }),
+      };
+    }
+    const { loc } = locParsed;
+
     const institutionId = event.pathParameters?.institutionId;
     const returnId = event.pathParameters?.returnId;
 
@@ -41,6 +53,15 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         };
       }
 
+      const itemLoc = result.Item.operationLocation as string | undefined;
+      if (loc && itemLoc !== loc) {
+        return {
+          statusCode: 404,
+          headers: HEADERS_JSON,
+          body: JSON.stringify({ error: 'Stock return not found' }),
+        };
+      }
+
       return {
         statusCode: 200,
         headers: HEADERS_JSON,
@@ -49,9 +70,11 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
 
     const list = parseListQuery(event);
+    const locFilter = loc ? buildOperationLocationFilter(loc) : undefined;
     if (institutionId) {
       const result = await queryByInstitution(docClient, TABLE_NAME!, institutionId, list, {
         searchFields: SEARCH_FIELDS,
+        extra: locFilter,
       });
       return {
         statusCode: 200,
@@ -62,6 +85,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const result = await scanTable(docClient, TABLE_NAME!, list, {
       searchFields: SEARCH_FIELDS,
+      extra: locFilter,
     });
     return {
       statusCode: 200,
