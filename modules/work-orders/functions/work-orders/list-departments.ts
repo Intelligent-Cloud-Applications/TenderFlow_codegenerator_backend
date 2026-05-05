@@ -5,7 +5,7 @@ import {
   formatOffsetListResponse,
   HEADERS_JSON,
   parseListQuery,
-  parseRequiredSingleLoc,
+  parseOptionalSingleLoc,
 } from '../../../shared/list-params';
 import { handleApiError } from '../../../shared/api-errors';
 const client = new DynamoDBClient({});
@@ -75,7 +75,7 @@ function matchesDate(wo: WorkOrderLike, fromDate?: string, toDate?: string): boo
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
-    const locParsed = parseRequiredSingleLoc(event);
+    const locParsed = parseOptionalSingleLoc(event);
     if (!locParsed.ok) {
       return {
         statusCode: 400,
@@ -102,7 +102,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const items = await queryAllByInstitution(institutionId);
 
     const filtered = items.filter((wo) => {
-      if (String(wo.operationLocation ?? '').trim() !== loc) return false;
+      if (loc && String(wo.operationLocation ?? '').trim() !== loc) return false;
       if (!matchesDate(wo, list.fromDate, list.toDate)) return false;
       const dept = (wo.deptName ?? '').toString();
       if (!dept) return false;

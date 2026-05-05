@@ -38,20 +38,31 @@ export { HEADERS_JSON };
 /** DynamoDB attribute used for site / warehouse location on inventory and related records */
 export const OPERATION_LOCATION_ATTR = 'operationLocation';
 
-/**
- * Requires exactly one `loc` query param. Rejects missing/empty values, comma-separated lists,
- * or multiple `loc` keys on the same request.
- */
 export function parseRequiredSingleLoc(event: APIGatewayProxyEvent):
   | { ok: true; loc: string }
   | { ok: false; error: string } {
+  const parsed = parseOptionalSingleLoc(event);
+  if (!parsed.ok) return parsed;
+  if (!parsed.loc) {
+    return { ok: false, error: 'loc query parameter is required' };
+  }
+  return { ok: true, loc: parsed.loc };
+}
+
+/**
+ * Like {@link parseRequiredSingleLoc}, but returns `loc: undefined` if the query parameter
+ * is missing, instead of returning an error.
+ */
+export function parseOptionalSingleLoc(event: APIGatewayProxyEvent):
+  | { ok: true; loc: string | undefined }
+  | { ok: false; error: string } {
   const multi = event.multiValueQueryStringParameters?.loc;
   if (multi && multi.length > 1) {
-    return { ok: false, error: 'Exactly one loc query parameter is required; multiple loc values are not allowed' };
+    return { ok: false, error: 'Exactly one loc query parameter is allowed; multiple loc values are not supported' };
   }
   const raw = event.queryStringParameters?.loc;
   if (raw === undefined || raw === null) {
-    return { ok: false, error: 'loc query parameter is required' };
+    return { ok: true, loc: undefined };
   }
   let decoded: string;
   try {
@@ -60,7 +71,7 @@ export function parseRequiredSingleLoc(event: APIGatewayProxyEvent):
     return { ok: false, error: 'Invalid URL-encoded loc query parameter' };
   }
   if (!decoded) {
-    return { ok: false, error: 'loc query parameter is required' };
+    return { ok: true, loc: undefined };
   }
   const parts = decoded
     .split(',')

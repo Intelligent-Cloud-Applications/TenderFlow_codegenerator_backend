@@ -7,7 +7,7 @@ import {
   HEADERS_JSON,
   mergeFilterExpressions,
   parseListQuery,
-  parseRequiredSingleLoc,
+  parseOptionalSingleLoc,
   queryByInstitution,
   scanTable,
 } from '../../../shared/list-params';
@@ -25,7 +25,7 @@ const HEADERS = HEADERS_JSON;
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
-    const locParsed = parseRequiredSingleLoc(event);
+    const locParsed = parseOptionalSingleLoc(event);
     if (!locParsed.ok) {
       return {
         statusCode: 400,
@@ -80,7 +80,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       }
 
       const itemLoc = result.Item.operationLocation as string | undefined;
-      if (itemLoc !== loc) {
+      if (loc && itemLoc !== loc) {
         return {
           statusCode: 404,
           headers: HEADERS,
@@ -104,7 +104,10 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
           }
         : undefined;
 
-    const locationExtra = mergeFilterExpressions(buildOperationLocationFilter(loc), workOrderFilter);
+    const locationExtra = mergeFilterExpressions(
+      loc ? buildOperationLocationFilter(loc) : undefined,
+      workOrderFilter
+    );
 
     if (institutionId) {
       const result = await queryByInstitution(docClient, TABLE_NAME!, institutionId, list, {

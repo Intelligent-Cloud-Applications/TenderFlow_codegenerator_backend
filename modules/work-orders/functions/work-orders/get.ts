@@ -7,7 +7,7 @@ import {
   HEADERS_JSON,
   mergeFilterExpressions,
   parseListQuery,
-  parseRequiredSingleLoc,
+  parseOptionalSingleLoc,
   queryByInstitution,
   scanTable,
 } from '../../../shared/list-params';
@@ -55,7 +55,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       queryKeys: event.queryStringParameters ? Object.keys(event.queryStringParameters) : [],
     });
 
-    const locParsed = parseRequiredSingleLoc(event);
+    const locParsed = parseOptionalSingleLoc(event);
     if (!locParsed.ok) {
       console.warn(LOG, 'loc rejected', locParsed.error);
       return {
@@ -65,7 +65,11 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
     const { loc } = locParsed;
-    console.log(LOG, 'loc ok', { loc });
+    if (loc) {
+      console.log(LOG, 'loc ok', { loc });
+    } else {
+      console.log(LOG, 'loc skipped (optional)');
+    }
 
     const rawInstitutionId = event.pathParameters?.institutionId;
     const rawWorkOrderNumber = event.pathParameters?.workOrderNumber;
@@ -130,7 +134,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       }
 
       const itemLoc = result.Item.operationLocation as string | undefined;
-      if (itemLoc !== loc) {
+      if (loc && itemLoc !== loc) {
         console.warn(LOG, 'operationLocation mismatch', {
           requestLoc: loc,
           itemOperationLocation: itemLoc,
@@ -164,7 +168,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     });
 
     const routeExtra = mergeFilterExpressions(
-      buildOperationLocationFilter(loc),
+      loc ? buildOperationLocationFilter(loc) : undefined,
       deptName
         ? {
             FilterExpression: 'deptName = :deptName',

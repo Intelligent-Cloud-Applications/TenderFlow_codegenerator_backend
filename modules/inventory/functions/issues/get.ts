@@ -6,7 +6,7 @@ import {
   formatListResponse,
   HEADERS_JSON,
   parseListQuery,
-  parseRequiredSingleLoc,
+  parseOptionalSingleLoc,
   queryByInstitution,
   scanTable,
 } from '../../../shared/list-params';
@@ -21,7 +21,7 @@ const SEARCH_FIELDS = ['issue_id', 'status'];
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
-    const locParsed = parseRequiredSingleLoc(event);
+    const locParsed = parseOptionalSingleLoc(event);
     if (!locParsed.ok) {
       return {
         statusCode: 400,
@@ -54,7 +54,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       }
 
       const itemLoc = result.Item.operationLocation as string | undefined;
-      if (itemLoc !== loc) {
+      if (loc && itemLoc !== loc) {
         return {
           statusCode: 404,
           headers: HEADERS_JSON,
@@ -70,7 +70,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
 
     const list = parseListQuery(event);
-    const locFilter = buildOperationLocationFilter(loc);
+    const locFilter = loc ? buildOperationLocationFilter(loc) : undefined;
     if (institutionId) {
       const result = await queryByInstitution(docClient, TABLE_NAME!, institutionId, list, {
         searchFields: SEARCH_FIELDS,
