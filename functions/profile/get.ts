@@ -15,6 +15,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
   const resolvedTable = tableName();
   const tableFromEnv =
     stage === 'prod' ? process.env.PROFILE_TABLE : process.env.BETA_PROFILE_TABLE;
+    console.log('tableFromEnv', tableFromEnv);
+    console.log('resolvedTable', resolvedTable);
   const rc = event.requestContext as unknown as { identity?: { cognitoIdentityId?: string | null } };
   const cognitoId = rc.identity?.cognitoIdentityId ? String(rc.identity.cognitoIdentityId).trim() : undefined;
 console.log('cognitoId', cognitoId);
