@@ -19,10 +19,26 @@ const HEADERS = {
  * Action types that move stock in/out; quantities are read from action_details (and top-level fallbacks).
  * - issue_item: outward
  * - return_item: inward
+ * - create_item: inward (initial stock on hand)
  * - adjust_item: use adjFlow (inward|outward) or adjustment_type (Increase|Decrease) in action_details
  * - adjustment_in / adjustment_out: batch-style adjustments
+ *
+ * Opening balance (per item, after location/store filters):
+ * 1) `new_total_qty` snapshot: latest among (a) actions with `ms < startMs`, and (b) actions whose
+ *    calendar date in the report timezone is the **day before** the range start day and
+ *    `ms <= end of that previous day` (covers boundary quirks). The later timestamp wins.
+ * 2) Otherwise opening = net signed quantity from all movements before startMs (ledger).
+ *
+ * Plain `YYYY-MM-DD` for `fromDate` / `toDate` **overrides** `startMs` / `endMs` when both are sent,
+ * and uses that calendar day in `Asia/Kolkata` by default (`timeZone=UTC` for UTC midnight).
+ *
+ * Same-calendar-day gap: movements on the range start day are "in period", so ledger opening is 0.
+ * If opening is still 0 after snapshots, the **earliest in-range** `issue_item` with `new_total_qty`
+ * sets opening to **on-hand before that issue** (= `new_total_qty + qty_issued`), so a report that
+ * starts on e.g. 30 Apr still shows opening when the only prior activity is that day's first issue.
  */
 const MOVEMENT_TYPES = [
+  'create_item',
   'issue_item',
   'return_item',
   'adjust_item',
@@ -32,21 +48,71 @@ const MOVEMENT_TYPES = [
 
 type MovementType = (typeof MOVEMENT_TYPES)[number];
 
+/** Unwrap nested DynamoDB JSON shapes if DocumentClient did not flatten them. */
+function isDynamoAttrKeys(o: Record<string, unknown>): boolean {
+  const keys = Object.keys(o);
+  if (keys.length === 0) return false;
+  const allowed = new Set(['S', 'N', 'B', 'BOOL', 'NULL', 'M', 'L', 'SS', 'NS', 'BS']);
+  return keys.every((k) => allowed.has(k));
+}
+
+function deepUnmarshallAttrValue(value: unknown): unknown {
+  if (value === null || value === undefined) return value;
+  if (typeof value !== 'object' || Array.isArray(value)) return value;
+  const o = value as Record<string, unknown>;
+  if (!isDynamoAttrKeys(o)) {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(o)) {
+      out[k] = deepUnmarshallAttrValue(v);
+    }
+    return out;
+  }
+  if (typeof o.S === 'string') return o.S;
+  if (typeof o.N === 'string') return o.N;
+  if (typeof o.BOOL === 'boolean') return o.BOOL;
+  if (o.NULL === true) return null;
+  if (o.M !== null && typeof o.M === 'object' && !Array.isArray(o.M)) {
+    const inner = o.M as Record<string, unknown>;
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(inner)) {
+      out[k] = deepUnmarshallAttrValue(v);
+    }
+    return out;
+  }
+  if (Array.isArray(o.L)) {
+    return (o.L as unknown[]).map(deepUnmarshallAttrValue);
+  }
+  return value;
+}
+
 function parseDetails(action_details: unknown): Record<string, unknown> {
   if (action_details == null) return {};
   if (typeof action_details === 'string') {
     try {
-      return JSON.parse(action_details) as Record<string, unknown>;
+      const parsed = JSON.parse(action_details) as unknown;
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        return deepUnmarshallAttrValue(parsed) as Record<string, unknown>;
+      }
+      return {};
     } catch {
       return {};
     }
   }
-  if (typeof action_details === 'object') return action_details as Record<string, unknown>;
+  if (typeof action_details === 'object') {
+    return deepUnmarshallAttrValue(action_details) as Record<string, unknown>;
+  }
   return {};
 }
 
 function toFiniteNumber(value: unknown): number {
-  const parsed = Number(value);
+  const leaf =
+    value &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    isDynamoAttrKeys(value as Record<string, unknown>)
+      ? deepUnmarshallAttrValue(value)
+      : value;
+  const parsed = Number(leaf);
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
@@ -88,11 +154,185 @@ function firstNonEmptyString(...values: unknown[]): string | undefined {
   return undefined;
 }
 
+/** On-hand total after the action (e.g. issue_item); preferred source for opening when present. */
+function parseNewTotalQty(row: Record<string, unknown>, details: Record<string, unknown>): number | undefined {
+  const raw =
+    details.new_total_qty ??
+    details.newTotalQty ??
+    details.remaining_qty ??
+    details.stock_balance ??
+    row.new_total_qty ??
+    row.newTotalQty;
+  if (raw === undefined || raw === null) return undefined;
+  const leaf = deepUnmarshallAttrValue(raw);
+  if (typeof leaf === 'string' && !leaf.trim()) return undefined;
+  const n = toFiniteNumber(leaf);
+  if (!Number.isFinite(n) || n < 0) return undefined;
+  return n;
+}
+
+/** Keys on create_item action_details that are not warehouse → store → qty maps. */
+const CREATE_ITEM_DETAIL_SKIP_KEYS = new Set(
+  [
+    'item_id',
+    'itemid',
+    'qty',
+    'quantity',
+    'initial_qty',
+    'stock_qty',
+    'adjqty',
+    'operationlocation',
+    'warehouseid',
+    'warehouse_location',
+    'storeid',
+    'store_id',
+    'adjustment_type',
+    'adjflow',
+    'adj_flow',
+    'created_at',
+    'createdat',
+    'date',
+  ].map((k) => k.toLowerCase()),
+);
+
+function isRecordOfNumericQuantities(value: unknown): value is Record<string, unknown> {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
+  const o = value as Record<string, unknown>;
+  const vals = Object.values(o);
+  if (vals.length === 0) return false;
+  return vals.every((v) => Number.isFinite(toFiniteNumber(v)));
+}
+
+/**
+ * create_item opening stock: action_details maps warehouse label → { storeId → qty }.
+ */
+function expandCreateItemNestedStores(
+  details: Record<string, unknown>,
+): Array<{ qty: number; locNorm?: string; storeId: string }> {
+  const out: Array<{ qty: number; locNorm?: string; storeId: string }> = [];
+  for (const [rawKey, val] of Object.entries(details)) {
+    if (CREATE_ITEM_DETAIL_SKIP_KEYS.has(String(rawKey).trim().toLowerCase())) continue;
+    const section = deepUnmarshallAttrValue(val);
+    if (typeof section !== 'object' || section === null || Array.isArray(section)) continue;
+    if (!isRecordOfNumericQuantities(section)) continue;
+    const locNorm = normalizeLocation(rawKey);
+    for (const [sid, q] of Object.entries(section as Record<string, unknown>)) {
+      const qty = toFiniteNumber(q);
+      if (qty <= 0) continue;
+      const storeId = String(sid).trim();
+      if (!storeId) continue;
+      out.push({ qty, locNorm, storeId });
+    }
+  }
+  return out;
+}
+
+function getFlatCreateItemQuantity(details: Record<string, unknown>, row: Record<string, unknown>): number {
+  const fallbackQty = Number(details.adjQty ?? row.adjQty ?? 0) || 0;
+  return (
+    Number(
+      details.qty ??
+        details.quantity ??
+        row.qty ??
+        row.quantity ??
+        details.initial_qty ??
+        row.initial_qty ??
+        details.stock_qty ??
+        row.stock_qty ??
+        0,
+    ) || fallbackQty
+  );
+}
+
+type MovementContribution = {
+  qty: number;
+  direction: MovementDirection;
+  locNorm?: string;
+  storeId?: string;
+};
+
+/**
+ * One action row may expand to several movements (e.g. create_item per store/warehouse bucket).
+ */
+function getMovementContributions(
+  actionType: string,
+  row: Record<string, unknown>,
+  details: Record<string, unknown>,
+): MovementContribution[] {
+  if (actionType === 'create_item') {
+    const nested = expandCreateItemNestedStores(details);
+    if (nested.length > 0) {
+      return nested.map((n) => ({
+        qty: n.qty,
+        direction: 'inward' as const,
+        ...(n.locNorm !== undefined ? { locNorm: n.locNorm } : {}),
+        storeId: n.storeId,
+      }));
+    }
+    const qty = getFlatCreateItemQuantity(details, row);
+    if (qty <= 0) return [];
+    const direction = getMovementDirection(actionType, row);
+    if (!direction) return [];
+    const locRaw = firstNonEmptyString(
+      row.operationLocation,
+      row.warehouse_location,
+      details.operationLocation,
+      details.warehouseId,
+      details.warehouse_location,
+    );
+    const locNorm = normalizeLocation(locRaw);
+    const actionStoreId = firstNonEmptyString(
+      row.storeId,
+      row.store_id,
+      details.storeId,
+      details.store_id,
+    );
+    return [
+      {
+        qty,
+        direction,
+        ...(locNorm !== undefined ? { locNorm } : {}),
+        ...(actionStoreId !== undefined ? { storeId: actionStoreId } : {}),
+      },
+    ];
+  }
+
+  const direction = getMovementDirection(actionType, row);
+  if (!direction) return [];
+  const qty = getQuantity(actionType, row);
+  if (qty <= 0) return [];
+
+  const locRaw = firstNonEmptyString(
+    row.operationLocation,
+    row.warehouse_location,
+    details.operationLocation,
+    details.warehouseId,
+    details.warehouse_location,
+  );
+  const locNorm = normalizeLocation(locRaw);
+  const actionStoreId = firstNonEmptyString(
+    row.storeId,
+    row.store_id,
+    details.storeId,
+    details.store_id,
+  );
+  return [
+    {
+      qty,
+      direction,
+      ...(locNorm !== undefined ? { locNorm } : {}),
+      ...(actionStoreId !== undefined ? { storeId: actionStoreId } : {}),
+    },
+  ];
+}
+
 function getQuantity(actionType: string, row: Record<string, unknown>): number {
   const d = parseDetails(row.action_details);
   const fallbackQty = Number(d.adjQty ?? row.adjQty ?? 0) || 0;
 
   switch (actionType) {
+    case 'create_item':
+      return getFlatCreateItemQuantity(d, row);
     case 'issue_item':
       return Number(d.qty_issued ?? row.qty_issued ?? 0) || fallbackQty;
     case 'return_item':
@@ -114,6 +354,7 @@ type MovementDirection = 'inward' | 'outward';
 /**
  * Classifies how a row affects movement totals.
  * - return_item: always inward (stock returned to store).
+ * - create_item: always inward (new item stock on hand).
  * - adjust_item: adjFlow/adj_flow on row or action_details (inward|outward), else adjustment_type Increase→inward, Decrease→outward.
  */
 function getMovementDirection(
@@ -131,6 +372,8 @@ function getMovementDirection(
   }
 
   switch (actionType) {
+    case 'create_item':
+      return fallbackFlow ?? 'inward';
     case 'issue_item':
       return fallbackFlow ?? 'outward';
     case 'return_item':
@@ -151,18 +394,39 @@ function getMovementDirection(
   }
 }
 
+/**
+ * When action_id is a numeric epoch string (common for this API), use it as ms.
+ * Skip UUID / opaque ids so we fall through to created_at (fixes wrong or missing ordering).
+ */
+function epochMsFromActionId(action_id: unknown): number | undefined {
+  const s = String(action_id ?? '').trim();
+  if (!/^\d{10,15}$/.test(s)) return undefined;
+  const n = Number(s);
+  if (!Number.isFinite(n)) return undefined;
+  return n < 1_000_000_000_000 ? n * 1000 : n;
+}
+
 function resolveActionTimestampMs(
   row: Record<string, unknown>,
   details: Record<string, unknown>,
 ): number | undefined {
+  const fromActionId = epochMsFromActionId(row.action_id);
+  /**
+   * Prefer numeric epoch action_id first: this API sets action_id = Date.now() at write time;
+   * created_at/updated_at can be edited or wrong on backfills, which breaks opening vs period.
+   */
   const candidates: unknown[] = [
-    row.action_id,
+    ...(fromActionId !== undefined ? [fromActionId] : []),
     row.created_at,
+    row.updated_at,
     row.createdAt,
+    row.updatedAt,
     row.date,
     details.created_at,
     details.createdAt,
+    details.updated_at,
     details.date,
+    row.action_id,
   ];
 
   for (const candidate of candidates) {
@@ -214,28 +478,145 @@ async function fetchActionsForType(
   return out;
 }
 
-function parseMsRange(event: APIGatewayProxyEvent): { ok: true; startMs: number; endMs: number } | { ok: false; message: string } {
+const YMD_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+function parseYmdComponents(ymd: string): { y: number; m: number; d: number } | null {
+  const m = YMD_ONLY.exec(ymd.trim());
+  if (!m) return null;
+  return { y: Number(m[1]), m: Number(m[2]), d: Number(m[3]) };
+}
+
+function ymdInTimeZone(ms: number, timeZone: string): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date(ms));
+  const year = parts.find((p) => p.type === 'year')?.value ?? '0000';
+  const month = parts.find((p) => p.type === 'month')?.value ?? '00';
+  const day = parts.find((p) => p.type === 'day')?.value ?? '00';
+  return `${year}-${month}-${day}`;
+}
+
+/** First instant (UTC ms) when the calendar shows `ymd` in `timeZone`. */
+function zonedDayStartMs(ymd: string, timeZone: string): number {
+  if (timeZone === 'UTC') {
+    const p = parseYmdComponents(ymd);
+    if (!p) return NaN;
+    return Date.UTC(p.y, p.m - 1, p.d, 0, 0, 0, 0);
+  }
+  const p = parseYmdComponents(ymd);
+  if (!p) return NaN;
+  let lo = Date.UTC(p.y, p.m - 1, p.d, 0, 0, 0, 0) - 48 * 60 * 60 * 1000;
+  let hi = Date.UTC(p.y, p.m - 1, p.d, 0, 0, 0, 0) + 48 * 60 * 60 * 1000;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    const my = ymdInTimeZone(mid, timeZone);
+    if (my < ymd) lo = mid + 1;
+    else hi = mid;
+  }
+  if (ymdInTimeZone(lo, timeZone) !== ymd) {
+    lo = Date.UTC(p.y, p.m - 1, p.d, 0, 0, 0, 0) - 10 * 24 * 60 * 60 * 1000;
+    hi = Date.UTC(p.y, p.m - 1, p.d, 0, 0, 0, 0) + 10 * 24 * 60 * 60 * 1000;
+    while (lo < hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      const my = ymdInTimeZone(mid, timeZone);
+      if (my < ymd) lo = mid + 1;
+      else hi = mid;
+    }
+  }
+  return ymdInTimeZone(lo, timeZone) === ymd ? lo : NaN;
+}
+
+function addOneCalendarDayYmd(ymd: string): string {
+  const p = parseYmdComponents(ymd)!;
+  const dt = new Date(Date.UTC(p.y, p.m - 1, p.d + 1));
+  const yy = dt.getUTCFullYear();
+  const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(dt.getUTCDate()).padStart(2, '0');
+  return `${yy}-${mm}-${dd}`;
+}
+
+function subtractOneCalendarDayYmd(ymd: string): string {
+  const p = parseYmdComponents(ymd)!;
+  const dt = new Date(Date.UTC(p.y, p.m - 1, p.d - 1));
+  const yy = dt.getUTCFullYear();
+  const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(dt.getUTCDate()).padStart(2, '0');
+  return `${yy}-${mm}-${dd}`;
+}
+
+function pickLaterSnapshot(
+  a: { ms: number; qty: number } | undefined,
+  b: { ms: number; qty: number } | undefined,
+): { ms: number; qty: number } | undefined {
+  if (!a) return b;
+  if (!b) return a;
+  return a.ms >= b.ms ? a : b;
+}
+
+/** Last instant (UTC ms) of calendar `ymd` in `timeZone`. */
+function zonedDayEndMsInclusive(ymd: string, timeZone: string): number {
+  if (timeZone === 'UTC') {
+    const p = parseYmdComponents(ymd);
+    if (!p) return NaN;
+    return Date.UTC(p.y, p.m - 1, p.d, 23, 59, 59, 999);
+  }
+  const next = addOneCalendarDayYmd(ymd);
+  const nextStart = zonedDayStartMs(next, timeZone);
+  return Number.isFinite(nextStart) ? nextStart - 1 : NaN;
+}
+
+function parseMsRange(
+  event: APIGatewayProxyEvent,
+): { ok: true; startMs: number; endMs: number; reportTimeZone?: string } | { ok: false; message: string } {
   const q = event.queryStringParameters ?? {};
-  let startMs = q.startMs != null ? parseInt(String(q.startMs), 10) : NaN;
-  let endMs = q.endMs != null ? parseInt(String(q.endMs), 10) : NaN;
+  let startMs = NaN;
+  let endMs = NaN;
 
   const fromDate = q.fromDate ?? q.startDate ?? q.startdate;
   const toDate = q.toDate ?? q.endDate ?? q.enddate;
+  const timeZoneRaw = (q.timeZone ?? q.tz ?? 'Asia/Kolkata').trim();
+  const timeZone = timeZoneRaw || 'Asia/Kolkata';
 
+  let reportTimeZone: string | undefined;
+
+  if (fromDate) {
+    const raw = String(fromDate).trim();
+    if (YMD_ONLY.test(raw)) {
+      startMs = zonedDayStartMs(raw, timeZone);
+      reportTimeZone = timeZone;
+    }
+  }
   if (!Number.isFinite(startMs) && fromDate) {
-    const parsed = new Date(fromDate).getTime();
+    const parsed = new Date(String(fromDate).trim()).getTime();
     if (!Number.isNaN(parsed)) {
       const d = new Date(parsed);
       d.setHours(0, 0, 0, 0);
       startMs = d.getTime();
     }
   }
+  if (!Number.isFinite(startMs) && q.startMs != null) {
+    startMs = parseInt(String(q.startMs), 10);
+  }
+
+  if (toDate) {
+    const raw = String(toDate).trim();
+    if (YMD_ONLY.test(raw)) {
+      endMs = zonedDayEndMsInclusive(raw, timeZone);
+      reportTimeZone = timeZone;
+    }
+  }
   if (!Number.isFinite(endMs) && toDate) {
-    const d = new Date(toDate);
+    const d = new Date(String(toDate).trim());
     if (!Number.isNaN(d.getTime())) {
       d.setHours(23, 59, 59, 999);
       endMs = d.getTime();
     }
+  }
+  if (!Number.isFinite(endMs) && q.endMs != null) {
+    endMs = parseInt(String(q.endMs), 10);
   }
 
   if (!Number.isFinite(startMs) || !Number.isFinite(endMs)) {
@@ -248,7 +629,7 @@ function parseMsRange(event: APIGatewayProxyEvent): { ok: true; startMs: number;
   if (startMs > endMs) {
     return { ok: false, message: 'startMs/fromDate must be <= endMs/toDate' };
   }
-  return { ok: true, startMs, endMs };
+  return { ok: true, startMs, endMs, ...(reportTimeZone !== undefined ? { reportTimeZone } : {}) };
 }
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
@@ -267,9 +648,14 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       return { statusCode: 400, headers: HEADERS, body: JSON.stringify({ error: ('message' in range ? range.message : 'Invalid range') }) };
     }
 
-    const { startMs, endMs } = range;
+    const { startMs, endMs, reportTimeZone } = range;
 
     const q = event.queryStringParameters ?? {};
+    const openingTz = (reportTimeZone ?? (q.timeZone ?? q.tz ?? 'Asia/Kolkata')).trim() || 'Asia/Kolkata';
+    const rangeStartYmd = ymdInTimeZone(startMs, openingTz);
+    const prevCalendarYmd = subtractOneCalendarDayYmd(rangeStartYmd);
+    const endOfPrevCalendarDayMs = zonedDayEndMsInclusive(prevCalendarYmd, openingTz);
+
     const operationLocationRaw = q.operationLocation ?? q.loc ?? q.operation_location;
     const operationLocation = normalizeLocation(operationLocationRaw);
 
@@ -282,11 +668,24 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       rows.push(...batch);
     }
 
+    /** Latest `new_total_qty` with ms strictly before range start. */
+    const openingSnapshotBeforeStartByItem = new Map<string, { ms: number; qty: number }>();
+    /** Latest `new_total_qty` on the calendar day before range start (report TZ), through end of that day. */
+    const openingSnapshotPrevCalendarDayByItem = new Map<string, { ms: number; qty: number }>();
+
+    /** Earliest movement in [startMs, endMs] per item (for same-day opening bootstrap from issues). */
+    const firstInRangeEventByItem = new Map<
+      string,
+      { ms: number; actionType: string; row: Record<string, unknown> }
+    >();
+
     type ItemAgg = {
       itemId: string;
+      /** Ledger before start, or overridden by latest pre-range new_total_qty when present. */
+      openingBalance: number;
       inward: number;
       outward: number;
-      actions: Array<{  
+      actions: Array<{
         action_id: string;
         action_type: string;
         quantity: number;
@@ -298,67 +697,125 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const byItem = new Map<string, ItemAgg>();
 
+    function ensureItemAgg(id: string): ItemAgg {
+      let agg = byItem.get(id);
+      if (!agg) {
+        agg = { itemId: id, openingBalance: 0, inward: 0, outward: 0, actions: [] };
+        byItem.set(id, agg);
+      }
+      return agg;
+    }
+
     for (const row of rows) {
       const details = parseDetails(row.action_details);
       const ms = resolveActionTimestampMs(row, details);
-      if (ms === undefined || ms < startMs || ms > endMs) continue;
+      if (ms === undefined) continue;
 
       const itemIdRaw = row.itemId ?? details.item_id;
       const itemId = itemIdRaw != null ? String(itemIdRaw).trim() : '';
       if (!itemId) continue;
 
       const actionType = String(row.action_type ?? '');
-      const direction = getMovementDirection(actionType, row);
-      if (!direction) continue;
+      const contributions = getMovementContributions(actionType, row, details);
+      if (contributions.length === 0) continue;
 
-      const qty = getQuantity(actionType, row);
-      if (qty <= 0) continue;
-
-      const locRaw = firstNonEmptyString(
-        row.operationLocation,
-        row.warehouse_location,
-        details.operationLocation,
-        details.warehouseId,
-        details.warehouse_location
+      const filtered = contributions.filter(
+        (c) =>
+          (!operationLocation || c.locNorm === operationLocation) &&
+          (!storeId || c.storeId === storeId),
       );
-      const locNorm = normalizeLocation(locRaw);
-      if (operationLocation && locNorm !== operationLocation) continue;
+      if (filtered.length === 0) continue;
 
-      const actionStoreId = firstNonEmptyString(
-        row.storeId,
-        row.store_id,
-        details.storeId,
-        details.store_id
-      );
-      if (storeId && actionStoreId !== storeId) continue;
+      const actionId = String(row.action_id ?? row.id ?? '');
+      const snapQty = parseNewTotalQty(row, details);
 
-      let agg = byItem.get(itemId);
-      if (!agg) {
-        agg = { itemId, inward: 0, outward: 0, actions: [] };
-        byItem.set(itemId, agg);
+      if (ms < startMs && snapQty !== undefined) {
+        const prev = openingSnapshotBeforeStartByItem.get(itemId);
+        if (!prev || ms > prev.ms) {
+          openingSnapshotBeforeStartByItem.set(itemId, { ms, qty: snapQty });
+        }
       }
-      if (direction === 'inward') agg.inward += qty;
-      else agg.outward += qty;
 
-      agg.actions.push({
-        action_id: String(row.action_id ?? row.id ?? ''),
-        action_type: actionType,
-        quantity: qty,
-        direction,
-        ...(locNorm !== undefined ? { operationLocation: locNorm } : {}),
-        ...(actionStoreId !== undefined ? { storeId: actionStoreId } : {}),
-      });
+      if (
+        snapQty !== undefined &&
+        Number.isFinite(endOfPrevCalendarDayMs) &&
+        ymdInTimeZone(ms, openingTz) === prevCalendarYmd &&
+        ms <= endOfPrevCalendarDayMs
+      ) {
+        const prev = openingSnapshotPrevCalendarDayByItem.get(itemId);
+        if (!prev || ms > prev.ms) {
+          openingSnapshotPrevCalendarDayByItem.set(itemId, { ms, qty: snapQty });
+        }
+      }
+
+      if (ms >= startMs && ms <= endMs) {
+        const prevEv = firstInRangeEventByItem.get(itemId);
+        if (!prevEv || ms < prevEv.ms) {
+          firstInRangeEventByItem.set(itemId, { ms, actionType, row });
+        }
+      }
+
+      for (const c of filtered) {
+        const agg = ensureItemAgg(itemId);
+        const signed = c.direction === 'inward' ? c.qty : -c.qty;
+
+        if (ms < startMs) {
+          agg.openingBalance += signed;
+        } else if (ms <= endMs) {
+          if (c.direction === 'inward') agg.inward += c.qty;
+          else agg.outward += c.qty;
+
+          agg.actions.push({
+            action_id: actionId,
+            action_type: actionType,
+            quantity: c.qty,
+            direction: c.direction,
+            ...(c.locNorm !== undefined ? { operationLocation: c.locNorm } : {}),
+            ...(c.storeId !== undefined ? { storeId: c.storeId } : {}),
+          });
+        }
+      }
     }
 
-    const items = Array.from(byItem.values()).sort((a, b) => a.itemId.localeCompare(b.itemId));
+    for (const agg of byItem.values()) {
+      const merged = pickLaterSnapshot(
+        openingSnapshotBeforeStartByItem.get(agg.itemId),
+        openingSnapshotPrevCalendarDayByItem.get(agg.itemId),
+      );
+      if (merged !== undefined) {
+        agg.openingBalance = merged.qty;
+      }
+    }
+
+    for (const agg of byItem.values()) {
+      if (agg.openingBalance !== 0) continue;
+      const ev = firstInRangeEventByItem.get(agg.itemId);
+      if (!ev || ev.actionType !== 'issue_item') continue;
+      const d = parseDetails(ev.row.action_details);
+      const afterQty = parseNewTotalQty(ev.row, d);
+      if (afterQty === undefined) continue;
+      const issued = getQuantity('issue_item', ev.row);
+      if (issued <= 0) continue;
+      agg.openingBalance = afterQty + issued;
+    }
+
+    const items = Array.from(byItem.values())
+      .filter((it) => it.openingBalance !== 0 || it.inward !== 0 || it.outward !== 0 || it.actions.length > 0)
+      .map((it) => ({
+        ...it,
+        closingBalance: it.openingBalance + it.inward - it.outward,
+      }))
+      .sort((a, b) => a.itemId.localeCompare(b.itemId));
 
     const totals = items.reduce(
       (acc, it) => {
+        acc.openingBalance += it.openingBalance;
         acc.inward += it.inward;
         acc.outward += it.outward;
+        acc.closingBalance += it.closingBalance;
         return acc;
       },
-      { inward: 0, outward: 0 },
+      { openingBalance: 0, inward: 0, outward: 0, closingBalance: 0 },
     );
 
     return {
@@ -368,6 +825,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         institutionId,
         startMs,
         endMs,
+        ...(reportTimeZone !== undefined ? { reportTimeZone } : {}),
         ...(operationLocation !== undefined ? { operationLocation } : {}),
         ...(storeId !== undefined ? { storeId } : {}),
         totals,
