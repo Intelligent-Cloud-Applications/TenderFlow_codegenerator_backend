@@ -22,6 +22,7 @@ const HEADERS = {
  * - create_item: inward (initial stock on hand)
  * - adjust_item: use adjFlow (inward|outward) or adjustment_type (Increase|Decrease) in action_details
  * - adjustment_in / adjustment_out: batch-style adjustments
+ * - purchase_entry: inward (goods received on purchase)
  *
  * Opening balance (per item, after location/store filters):
  * 1) `new_total_qty` snapshot: latest among (a) actions with `ms < startMs`, and (b) actions whose
@@ -44,6 +45,7 @@ const MOVEMENT_TYPES = [
   'adjust_item',
   'adjustment_in',
   'adjustment_out',
+  'purchase_entry',
 ] as const;
 
 type MovementType = (typeof MOVEMENT_TYPES)[number];
@@ -344,6 +346,23 @@ function getQuantity(actionType: string, row: Record<string, unknown>): number {
     case 'adjustment_in':
     case 'adjustment_out':
       return Number(d.adjusted_qty ?? d.qty ?? row.quantity ?? 0) || fallbackQty;
+    case 'purchase_entry':
+      return (
+        Number(
+          d.qty_received ??
+            d.received_qty ??
+            d.purchase_qty ??
+            d.qtyReceived ??
+            d.receivedQty ??
+            d.qty ??
+            d.quantity ??
+            row.qty_received ??
+            row.received_qty ??
+            row.quantity ??
+            row.qty ??
+            0,
+        ) || fallbackQty
+      );
     default:
       return fallbackQty;
   }
@@ -356,6 +375,7 @@ type MovementDirection = 'inward' | 'outward';
  * - return_item: always inward (stock returned to store).
  * - create_item: always inward (new item stock on hand).
  * - adjust_item: adjFlow/adj_flow on row or action_details (inward|outward), else adjustment_type Increase→inward, Decrease→outward.
+ * - purchase_entry: inward (received quantity on purchase).
  */
 function getMovementDirection(
   actionType: string,
@@ -379,6 +399,7 @@ function getMovementDirection(
     case 'return_item':
       return fallbackFlow ?? 'inward';
     case 'adjustment_in':
+    case 'purchase_entry':
       return fallbackFlow ?? 'inward';
     case 'adjustment_out':
       return fallbackFlow ?? 'outward';
