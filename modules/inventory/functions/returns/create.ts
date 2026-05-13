@@ -323,7 +323,7 @@ async function putReturnItemActions(params: {
                     challan_no: challanNo,
                     qty_returned: qtyReturned,
                     rate: m.rate,
-                    // site_name: m.site_name,
+                    site_name: data.returned_from,
                     amount: m.amount,
                     warehouseId,
                     warehouse_location: warehouseId,
@@ -422,7 +422,10 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
 
         const itemIds = aggregated.map((a) => a.item_id);
+        console.log(`[returns/create] Querying table ${ITEMS_TABLE} for institutionId: ${institutionId}, itemIds:`, itemIds);
         const existing = await batchGetItems(institutionId, itemIds);
+        console.log("[returns/create] Items found: ", Array.from(existing.entries()));
+
         for (const id of itemIds) {
             if (!existing.has(id)) {
                 return {
@@ -432,8 +435,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
                 };
             }
         }
-
-        console.log("Items: ", existing);
         
 
 
