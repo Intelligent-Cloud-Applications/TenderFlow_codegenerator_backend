@@ -706,14 +706,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       openingBalance: number;
       inward: number;
       outward: number;
-      actions: Array<{
-        action_id: string;
-        action_type: string;
-        quantity: number;
-        direction: MovementDirection;
-        operationLocation?: string;
-        storeId?: string;
-      }>;
     };
 
     const byItem = new Map<string, ItemAgg>();
@@ -721,7 +713,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     function ensureItemAgg(id: string): ItemAgg {
       let agg = byItem.get(id);
       if (!agg) {
-        agg = { itemId: id, openingBalance: 0, inward: 0, outward: 0, actions: [] };
+        agg = { itemId: id, openingBalance: 0, inward: 0, outward: 0 };
         byItem.set(id, agg);
       }
       return agg;
@@ -747,7 +739,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       );
       if (filtered.length === 0) continue;
 
-      const actionId = String(row.action_id ?? row.id ?? '');
       const snapQty = parseNewTotalQty(row, details);
 
       if (ms < startMs && snapQty !== undefined) {
@@ -785,15 +776,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         } else if (ms <= endMs) {
           if (c.direction === 'inward') agg.inward += c.qty;
           else agg.outward += c.qty;
-
-          agg.actions.push({
-            action_id: actionId,
-            action_type: actionType,
-            quantity: c.qty,
-            direction: c.direction,
-            ...(c.locNorm !== undefined ? { operationLocation: c.locNorm } : {}),
-            ...(c.storeId !== undefined ? { storeId: c.storeId } : {}),
-          });
         }
       }
     }
@@ -821,23 +803,12 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
 
     const items = Array.from(byItem.values())
-      .filter((it) => it.openingBalance !== 0 || it.inward !== 0 || it.outward !== 0 || it.actions.length > 0)
+      .filter((it) => it.openingBalance !== 0 || it.inward !== 0 || it.outward !== 0)
       .map((it) => ({
         ...it,
         closingBalance: it.openingBalance + it.inward - it.outward,
       }))
       .sort((a, b) => a.itemId.localeCompare(b.itemId));
-
-    const totals = items.reduce(
-      (acc, it) => {
-        acc.openingBalance += it.openingBalance;
-        acc.inward += it.inward;
-        acc.outward += it.outward;
-        acc.closingBalance += it.closingBalance;
-        return acc;
-      },
-      { openingBalance: 0, inward: 0, outward: 0, closingBalance: 0 },
-    );
 
     return {
       statusCode: 200,
@@ -846,10 +817,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         institutionId,
         startMs,
         endMs,
-        ...(reportTimeZone !== undefined ? { reportTimeZone } : {}),
         ...(operationLocation !== undefined ? { operationLocation } : {}),
         ...(storeId !== undefined ? { storeId } : {}),
-        totals,
         items,
       }),
     };

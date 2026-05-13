@@ -8,6 +8,7 @@ import {
   parseListQuery,
   queryByActionType,
   queryByInstitution,
+  queryByItemId,
   queryByWorkOrderId,
   scanTable,
 } from '../../../shared/list-params';
@@ -73,7 +74,18 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const list = parseListQuery(event);
 
-    const resolvedItemId = itemIdFromPath ?? itemIdFromQuery;
+    const itemIdFromPathDecoded = itemIdFromPath
+      ? (() => {
+          try {
+            return decodeURIComponent(String(itemIdFromPath).trim());
+          } catch {
+            return String(itemIdFromPath).trim();
+          }
+        })()
+      : undefined;
+    const resolvedItemId =
+      itemIdFromPathDecoded ??
+      (itemIdFromQuery != null ? String(itemIdFromQuery).trim() : undefined);
     const itemIdFilter = resolvedItemId
       ? {
           FilterExpression:
@@ -103,6 +115,27 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const extraForWorkOrderId = mergeFilterExpressions(itemIdFilter, woFilter, actionTypeFilter);
     const extraWo =
       extraForWorkOrderId.FilterExpression ? extraForWorkOrderId : undefined;
+
+    const workOrderIdFilter = workOrderId
+      ? {
+          FilterExpression: 'work_order_id = :woidItemIdx',
+          ExpressionAttributeValues: { ':woidItemIdx': workOrderId },
+        }
+      : undefined;
+
+    if (institutionId && resolvedItemId) {
+      const extraForItemIdx = mergeFilterExpressions(woFilter, actionTypeFilter, workOrderIdFilter);
+      const result = await queryByItemId(docClient, TABLE_NAME!, resolvedItemId, list, {
+        searchFields: SEARCH_FIELDS,
+        ...(extraForItemIdx.FilterExpression ? { extra: extraForItemIdx } : {}),
+        institutionId,
+      });
+      return {
+        statusCode: 200,
+        headers: HEADERS,
+        body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list),
+      };
+    }
 
     if (workOrderId) {
       const result = await queryByWorkOrderId(docClient, TABLE_NAME!, workOrderId, list, {
