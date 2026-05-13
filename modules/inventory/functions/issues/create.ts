@@ -334,6 +334,7 @@ async function putIssueItemActions(params: {
                     qty_issued: qtyIssued,
                     rate: m.rate,
                     amount: m.amount,
+                    site_name: m.site_name,
                     warehouseId,
                     warehouse_location: warehouseId,
                     operationLocation: warehouseId,

@@ -303,7 +303,7 @@ async function putReturnItemActions(params: {
             const newTotalQty = newTotalQtyByItemId.get(itemId) ?? 0;
             const rowStoreId = m.storeId ?? m.store_id ?? m.store;
             const finalStoreId = rowStoreId ?? params.storeId;
-            const action_id = `${Date.now()}-${idx}-${randomUUID().slice(0, 8)}`;
+            const action_id = `${Date.now()}`;
 
             const action: Record<string, unknown> = {
                 institutionId,
@@ -323,6 +323,7 @@ async function putReturnItemActions(params: {
                     challan_no: challanNo,
                     qty_returned: qtyReturned,
                     rate: m.rate,
+                    // site_name: m.site_name,
                     amount: m.amount,
                     warehouseId,
                     warehouse_location: warehouseId,
