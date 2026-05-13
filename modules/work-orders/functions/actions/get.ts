@@ -32,6 +32,86 @@ const SEARCH_FIELDS = [
 
 const HEADERS = HEADERS_JSON;
 
+function parseActionDetailsRecord(raw: unknown): Record<string, unknown> {
+  if (raw == null) return {};
+  if (typeof raw === 'string') {
+    try {
+      const parsed = JSON.parse(raw) as unknown;
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+        ? (parsed as Record<string, unknown>)
+        : {};
+    } catch {
+      return {};
+    }
+  }
+  if (typeof raw === 'object' && !Array.isArray(raw)) {
+    return { ...(raw as Record<string, unknown>) };
+  }
+  return {};
+}
+
+function firstNonEmptyString(...values: unknown[]): string | undefined {
+  for (const v of values) {
+    if (typeof v === 'string' && v.trim()) return v.trim();
+  }
+  return undefined;
+}
+
+/**
+ * Clients often read only `action_details`. Copy warehouse / site from top-level attributes and
+ * set `issued_location` (site / requesting location when present, otherwise issuing warehouse).
+ */
+function enrichActionItemForResponse(item: Record<string, unknown>): Record<string, unknown> {
+  const type = String(item.action_type ?? '');
+  if (type !== 'issue_item') return item;
+
+  const details = parseActionDetailsRecord(item.action_details);
+  const warehouseLoc = firstNonEmptyString(
+    details.operationLocation,
+    details.operation_location,
+    details.warehouse_location,
+    details.warehouseLocation,
+    details.warehouseId,
+    details.warehouse_id,
+    item.operationLocation,
+    item.operation_location,
+    item.warehouse_location,
+  );
+  const siteOrTo = firstNonEmptyString(
+    details.site_name,
+    details.siteName,
+    details.requesting_location,
+    details.requestingLocation,
+    item.site_name,
+    item.siteName,
+    item.requesting_location,
+  );
+  const issuedLocation =
+    firstNonEmptyString(details.issued_location, details.issuedLocation) ?? siteOrTo ?? warehouseLoc;
+
+  const merged: Record<string, unknown> = { ...details };
+  if (warehouseLoc !== undefined) {
+    if (merged.operationLocation === undefined) merged.operationLocation = warehouseLoc;
+    if (merged.warehouse_location === undefined && merged.warehouseLocation === undefined) {
+      merged.warehouse_location = warehouseLoc;
+    }
+    if (merged.warehouseId === undefined && merged.warehouse_id === undefined) {
+      merged.warehouseId = warehouseLoc;
+    }
+  }
+  if (siteOrTo !== undefined) {
+    if (merged.site_name === undefined && merged.siteName === undefined) merged.site_name = siteOrTo;
+    if (merged.requesting_location === undefined && merged.requestingLocation === undefined) {
+      merged.requesting_location = siteOrTo;
+    }
+  }
+  if (issuedLocation !== undefined) {
+    merged.issued_location = issuedLocation;
+  }
+
+  return { ...item, action_details: merged };
+}
+
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
     const institutionId = event.pathParameters?.institutionId;
@@ -68,7 +148,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       return {
         statusCode: 200,
         headers: HEADERS,
-        body: JSON.stringify(result.Item),
+        body: JSON.stringify(enrichActionItemForResponse(result.Item as Record<string, unknown>)),
       };
     }
 
@@ -130,10 +210,13 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         ...(extraForItemIdx.FilterExpression ? { extra: extraForItemIdx } : {}),
         institutionId,
       });
+      const items = (result.Items ?? []).map((row) =>
+        enrichActionItemForResponse(row as Record<string, unknown>),
+      );
       return {
         statusCode: 200,
         headers: HEADERS,
-        body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list),
+        body: formatListResponse(items, result.LastEvaluatedKey, list),
       };
     }
 
@@ -143,10 +226,13 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         extra: extraWo,
         ...(institutionId ? { institutionId } : {}),
       });
+      const items = (result.Items ?? []).map((row) =>
+        enrichActionItemForResponse(row as Record<string, unknown>),
+      );
       return {
         statusCode: 200,
         headers: HEADERS,
-        body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list),
+        body: formatListResponse(items, result.LastEvaluatedKey, list),
       };
     }
 
@@ -156,10 +242,13 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         extra,
         ...(institutionId ? { institutionId } : {}),
       });
+      const items = (result.Items ?? []).map((row) =>
+        enrichActionItemForResponse(row as Record<string, unknown>),
+      );
       return {
         statusCode: 200,
         headers: HEADERS,
-        body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list),
+        body: formatListResponse(items, result.LastEvaluatedKey, list),
       };
     }
 
@@ -168,10 +257,13 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         searchFields: SEARCH_FIELDS,
         extra,
       });
+      const items = (result.Items ?? []).map((row) =>
+        enrichActionItemForResponse(row as Record<string, unknown>),
+      );
       return {
         statusCode: 200,
         headers: HEADERS,
-        body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list),
+        body: formatListResponse(items, result.LastEvaluatedKey, list),
       };
     }
 
@@ -179,10 +271,13 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       searchFields: SEARCH_FIELDS,
       extra,
     });
+    const items = (result.Items ?? []).map((row) =>
+      enrichActionItemForResponse(row as Record<string, unknown>),
+    );
     return {
       statusCode: 200,
       headers: HEADERS,
-      body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list),
+      body: formatListResponse(items, result.LastEvaluatedKey, list),
     };
   } catch (error) {
     return handleApiError(error, event, 'actions/get');

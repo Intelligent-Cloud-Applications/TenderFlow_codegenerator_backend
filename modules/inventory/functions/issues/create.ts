@@ -282,6 +282,9 @@ async function putIssueItemActions(params: {
     const challanNo = String(
         data.challan_id ?? data.challanId ?? issue_id,
     );
+    const siteNameRaw =
+        data.site_name ?? data.siteName ?? data.requesting_location ?? data.requestingLocation;
+    const siteName = typeof siteNameRaw === 'string' ? siteNameRaw.trim() : '';
     const workOrderNumber = String(
         data.work_order_number ?? data.workOrderNumber ?? '',
     );
@@ -310,7 +313,7 @@ async function putIssueItemActions(params: {
             const newTotalQty = newTotalQtyByItemId.get(itemId) ?? 0;
             const rowStoreId = m.storeId ?? m.store_id ?? m.store;
             const finalStoreId = rowStoreId ?? params.storeId;
-            const action_id = `${Date.now()}-${idx}-${randomUUID().slice(0, 8)}`;
+            const action_id = `${Date.now()}`;
 
             const action: Record<string, unknown> = {
                 institutionId,
@@ -333,6 +336,8 @@ async function putIssueItemActions(params: {
                     amount: m.amount,
                     warehouseId,
                     warehouse_location: warehouseId,
+                    operationLocation: warehouseId,
+                    ...(siteName ? { site_name: siteName, requesting_location: siteName, issued_location: siteName } : {}),
                     ...(finalStoreId !== undefined ? { storeId: finalStoreId } : {}),
                     new_total_qty: newTotalQty,
                     adjQty: qtyIssued,
