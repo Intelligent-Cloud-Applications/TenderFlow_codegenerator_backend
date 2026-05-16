@@ -46,6 +46,7 @@ const MOVEMENT_TYPES = [
   'adjustment_in',
   'adjustment_out',
   'purchase_entry',
+  'stock_entry',
 ] as const;
 
 type MovementType = (typeof MOVEMENT_TYPES)[number];
@@ -363,6 +364,8 @@ function getQuantity(actionType: string, row: Record<string, unknown>): number {
             0,
         ) || fallbackQty
       );
+    case 'stock_entry':
+      return Number(d.quantity_received ?? d.quantity ?? row.quantity ?? 0) || fallbackQty;
     default:
       return fallbackQty;
   }
@@ -376,6 +379,7 @@ type MovementDirection = 'inward' | 'outward';
  * - create_item: always inward (new item stock on hand).
  * - adjust_item: adjFlow/adj_flow on row or action_details (inward|outward), else adjustment_type Increase→inward, Decrease→outward.
  * - purchase_entry: inward (received quantity on purchase).
+ * - stock_entry: inward (received quantity on purchase).
  */
 function getMovementDirection(
   actionType: string,
@@ -400,6 +404,8 @@ function getMovementDirection(
       return fallbackFlow ?? 'inward';
     case 'adjustment_in':
     case 'purchase_entry':
+      return fallbackFlow ?? 'inward';
+    case 'stock_entry':
       return fallbackFlow ?? 'inward';
     case 'adjustment_out':
       return fallbackFlow ?? 'outward';
