@@ -14,6 +14,8 @@ const TABLE_NAME = process.env.STAGE === 'prod'
 const ALLOWED_ACTION_TYPES = [
   // Purchase Entry actions
   "purchase_entry",
+  //stock entry actions
+  "stock_entry",
   // Work Order actions
   'create_WO',
   'verify_WO',
