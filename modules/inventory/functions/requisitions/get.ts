@@ -19,6 +19,15 @@ const TABLE_NAME = process.env.STAGE === 'prod'
 
 const SEARCH_FIELDS = ['requisition_id', 'status'];
 
+function decodePathParam(value: string | undefined): string | undefined {
+  if (value == null) return undefined;
+  try {
+    return decodeURIComponent(String(value).trim());
+  } catch {
+    return String(value).trim();
+  }
+}
+
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
     const locParsed = parseOptionalSingleLoc(event);
@@ -31,8 +40,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
     const { loc } = locParsed;
 
-    const institutionId = event.pathParameters?.institutionId;
-    const requisitionId = event.pathParameters?.requisitionId;
+    const institutionId = decodePathParam(event.pathParameters?.institutionId);
+    const requisitionId = decodePathParam(event.pathParameters?.requisitionId);
 
     if (institutionId && requisitionId) {
       const result = await docClient.send(
