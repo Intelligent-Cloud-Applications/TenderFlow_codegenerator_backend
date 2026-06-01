@@ -121,7 +121,8 @@ export function parseListQuery(event: APIGatewayProxyEvent): ParsedListQuery {
 
   const fromDate = q.fromDate || q.startDate || q.dateFrom;
   const toDate = q.toDate || q.endDate || q.dateTo;
-  const search = (q.q || q.search || q.query || '').trim() || undefined;
+  const rawSearch = q.q ?? q.search ?? q.query;
+  const search = decodeQueryParam(rawSearch)?.trim() || undefined;
 
   return {
     limit,
@@ -166,6 +167,30 @@ export function buildCreatedAtFilter(
   return { FilterExpression: fe, ExpressionAttributeNames: names, ExpressionAttributeValues: values };
 }
 
+/**
+ * Normalize text for case-insensitive search/compare.
+ * Collapses whitespace and removes spaces around `(`, `)`, and `&` so
+ * `disc( 45` and `disc ( 45` match the same stored name.
+ */
+export function normalizeTextForSearch(s: string): string {
+  return s
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([()&])\s*/g, '$1');
+}
+
+function decodeQueryParam(raw: string | undefined): string | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  const trimmed = String(raw).trim();
+  if (!trimmed) return undefined;
+  try {
+    return decodeURIComponent(trimmed.replace(/\+/g, ' '));
+  } catch {
+    return trimmed.replace(/\+/g, ' ');
+  }
+}
+
 /** DynamoDB `contains()` on string attributes (case-sensitive). */
 export function buildSearchContainsFilter(
   search: string | undefined,
@@ -196,10 +221,10 @@ export function itemMatchesCaseInsensitiveSearch(
   search: string | undefined,
   fieldNames: string[],
 ): boolean {
-  const q = search?.trim().toLowerCase() ?? '';
+  const q = normalizeTextForSearch(search ?? '');
   if (!q) return true;
   if (fieldNames.length === 0) return true;
-  return fieldNames.some((f) => String(item[f] ?? '').toLowerCase().includes(q));
+  return fieldNames.some((f) => normalizeTextForSearch(String(item[f] ?? '')).includes(q));
 }
 
 /** Prefix match on string fields, case-insensitive (for typeahead on `item_name` / `name`). */
@@ -208,10 +233,17 @@ export function itemMatchesCaseInsensitivePrefix(
   prefix: string | undefined,
   fieldNames: string[],
 ): boolean {
-  const p = prefix?.trim().toLowerCase() ?? '';
+  const p = normalizeTextForSearch(prefix ?? '');
   if (!p) return true;
   if (fieldNames.length === 0) return true;
-  return fieldNames.some((f) => String(item[f] ?? '').toLowerCase().startsWith(p));
+  return fieldNames.some((f) => normalizeTextForSearch(String(item[f] ?? '')).startsWith(p));
+}
+
+/** Long or punctuation-heavy queries should use substring match, not typeahead prefix. */
+export function searchPrefersSubstringMatch(search: string | undefined): boolean {
+  const s = search?.trim() ?? '';
+  if (s.length >= 10) return true;
+  return /[()&]/.test(s);
 }
 
 export function mergeFilterExpressions(
@@ -348,8 +380,9 @@ export async function queryByInstitution(
     let lastKey: Record<string, unknown> | undefined = list.exclusiveStartKey;
     let iterations = 0;
     const batchLimit = 500;
+    const maxIterations = 200;
 
-    while (collected.length < list.limit && iterations < 50) {
+    while (collected.length < list.limit && iterations < maxIterations) {
       const base: ConstructorParameters<typeof QueryCommand>[0] = {
         TableName: tableName,
         KeyConditionExpression: `${pk} = :i`,

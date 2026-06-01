@@ -13,6 +13,7 @@ import {
   mergeFilterExpressions,
   parseListQuery,
   queryByInstitution,
+  searchPrefersSubstringMatch,
 } from '../../../shared/list-params';
 import { handleApiError } from '../../../shared/api-errors';
 const docClient = inventoryDocClient;
@@ -402,6 +403,29 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         };
       }
       if (rawPrefix.length >= ITEM_SEARCH_PREFIX_MIN_LEN) {
+        if (searchPrefersSubstringMatch(rawPrefix)) {
+          const gsiHit = await queryItemsByItemNameGsi(institutionId, rawPrefix, list);
+          if ((gsiHit.Items ?? []).length > 0) {
+            return {
+              statusCode: 200,
+              headers: HEADERS_JSON,
+              body: formatListResponse(gsiHit.Items ?? [], gsiHit.LastEvaluatedKey, list, gsiHit.Items?.length ?? 0),
+            };
+          }
+          const [result, total] = await Promise.all([
+            queryByInstitution(docClient, TABLE_NAME!, institutionId, list, {
+              searchFields: SEARCH_FIELDS,
+            }),
+            countByInstitution(docClient, TABLE_NAME!, institutionId, list, {
+              searchFields: SEARCH_FIELDS,
+            }),
+          ]);
+          return {
+            statusCode: 200,
+            headers: HEADERS_JSON,
+            body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list, total),
+          };
+        }
         const [result, total] = await Promise.all([
           queryItemsByInstitutionNamePrefix(institutionId, rawPrefix, list),
           countItemsByInstitutionNamePrefix(institutionId, rawPrefix, list),
@@ -426,13 +450,27 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
+    if (searchTrim) {
+      const gsiHit = await queryItemsByItemNameGsi(institutionId, searchTrim, list);
+      if ((gsiHit.Items ?? []).length > 0) {
+        return {
+          statusCode: 200,
+          headers: HEADERS_JSON,
+          body: formatListResponse(gsiHit.Items ?? [], gsiHit.LastEvaluatedKey, list, gsiHit.Items?.length ?? 0),
+        };
+      }
+    }
+
+    const hasTextSearch = Boolean(searchTrim);
     const [result, total] = await Promise.all([
       queryByInstitution(docClient, TABLE_NAME!, institutionId, list, {
         searchFields: SEARCH_FIELDS,
       }),
-      countByInstitution(docClient, TABLE_NAME!, institutionId, list, {
-        searchFields: SEARCH_FIELDS,
-      }),
+      hasTextSearch
+        ? Promise.resolve(undefined)
+        : countByInstitution(docClient, TABLE_NAME!, institutionId, list, {
+            searchFields: SEARCH_FIELDS,
+          }),
     ]);
 
     return {
