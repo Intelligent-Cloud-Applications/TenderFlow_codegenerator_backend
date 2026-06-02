@@ -17,7 +17,8 @@ const HEADERS = {
 
 /**
  * Action types that move stock in/out; quantities are read from action_details (and top-level fallbacks).
- * - issue_item: outward
+ * - issue_item: outward (single line per item)
+ * - create_Issue: outward (batch challan; quantities in action_details.materials[])
  * - return_item: inward
  * - create_item: inward (initial stock on hand)
  * - adjust_item: use adjFlow (inward|outward) or adjustment_type (Increase|Decrease) in action_details
@@ -41,6 +42,7 @@ const HEADERS = {
 const MOVEMENT_TYPES = [
   'create_item',
   'issue_item',
+  'create_Issue',
   'return_item',
   'adjust_item',
   'adjustment_in',
@@ -252,7 +254,62 @@ type MovementContribution = {
   direction: MovementDirection;
   locNorm?: string;
   storeId?: string;
+  /** Set when one action row covers multiple items (e.g. create_Issue materials). */
+  itemId?: string;
 };
+
+function issueChallanLocationAndStore(
+  row: Record<string, unknown>,
+  details: Record<string, unknown>,
+): { locNorm?: string; storeId?: string } {
+  const locRaw = firstNonEmptyString(
+    row.operationLocation,
+    row.warehouse_location,
+    details.operationLocation,
+    details.warehouseId,
+    details.warehouse_location,
+  );
+  const locNorm = normalizeLocation(locRaw);
+  const actionStoreId = firstNonEmptyString(
+    row.storeId,
+    row.store_id,
+    details.storeId,
+    details.store_id,
+  );
+  return {
+    ...(locNorm !== undefined ? { locNorm } : {}),
+    ...(actionStoreId !== undefined ? { storeId: actionStoreId } : {}),
+  };
+}
+
+/** Batch issue challan: one create_Issue action with materials[] (no top-level itemId). */
+function expandCreateIssueMaterials(
+  row: Record<string, unknown>,
+  details: Record<string, unknown>,
+): MovementContribution[] {
+  const materials = details.materials;
+  if (!Array.isArray(materials)) return [];
+
+  const { locNorm, storeId } = issueChallanLocationAndStore(row, details);
+  const out: MovementContribution[] = [];
+
+  for (const mat of materials) {
+    if (!mat || typeof mat !== 'object') continue;
+    const m = mat as Record<string, unknown>;
+    const itemId = String(m.item_id ?? m.itemId ?? '').trim();
+    if (!itemId) continue;
+    const qty = Number(m.qty_issued ?? m.qtyIssued ?? 0) || 0;
+    if (qty <= 0) continue;
+    out.push({
+      itemId,
+      qty,
+      direction: 'outward',
+      ...(locNorm !== undefined ? { locNorm } : {}),
+      ...(storeId !== undefined ? { storeId } : {}),
+    });
+  }
+  return out;
+}
 
 /**
  * One action row may expand to several movements (e.g. create_item per store/warehouse bucket).
@@ -262,6 +319,10 @@ function getMovementContributions(
   row: Record<string, unknown>,
   details: Record<string, unknown>,
 ): MovementContribution[] {
+  if (actionType === 'create_Issue') {
+    return expandCreateIssueMaterials(row, details);
+  }
+
   if (actionType === 'create_item') {
     const nested = expandCreateItemNestedStores(details);
     if (nested.length > 0) {
@@ -399,6 +460,7 @@ function getMovementDirection(
     case 'create_item':
       return fallbackFlow ?? 'inward';
     case 'issue_item':
+    case 'create_Issue':
       return fallbackFlow ?? 'outward';
     case 'return_item':
       return fallbackFlow ?? 'inward';
@@ -716,6 +778,29 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const byItem = new Map<string, ItemAgg>();
 
+    /** Avoid double outward when inventory API wrote issue_item and UI also logged create_Issue. */
+    const issueItemDedupeKeys = new Set<string>();
+
+    for (const row of rows) {
+      if (String(row.action_type ?? '') !== 'issue_item') continue;
+      const details = parseDetails(row.action_details);
+      const ms = resolveActionTimestampMs(row, details);
+      if (ms === undefined) continue;
+      const itemId = String(row.itemId ?? details.item_id ?? '').trim();
+      if (!itemId) continue;
+      const qty = getQuantity('issue_item', row);
+      if (qty <= 0) continue;
+      const challan = String(
+        details.challan_no ??
+          details.challan_id ??
+          row.challan_id ??
+          row.challanId ??
+          '',
+      ).trim();
+      const day = ymdInTimeZone(ms, openingTz);
+      issueItemDedupeKeys.add(`${itemId}|${challan}|${qty}|${day}`);
+    }
+
     function ensureItemAgg(id: string): ItemAgg {
       let agg = byItem.get(id);
       if (!agg) {
@@ -730,50 +815,64 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       const ms = resolveActionTimestampMs(row, details);
       if (ms === undefined) continue;
 
-      const itemIdRaw = row.itemId ?? details.item_id;
-      const itemId = itemIdRaw != null ? String(itemIdRaw).trim() : '';
-      if (!itemId) continue;
-
       const actionType = String(row.action_type ?? '');
       const contributions = getMovementContributions(actionType, row, details);
       if (contributions.length === 0) continue;
 
-      const filtered = contributions.filter(
-        (c) =>
-          (!operationLocation || c.locNorm === operationLocation) &&
-          (!storeId || c.storeId === storeId),
-      );
-      if (filtered.length === 0) continue;
-
       const snapQty = parseNewTotalQty(row, details);
 
-      if (ms < startMs && snapQty !== undefined) {
-        const prev = openingSnapshotBeforeStartByItem.get(itemId);
-        if (!prev || ms > prev.ms) {
-          openingSnapshotBeforeStartByItem.set(itemId, { ms, qty: snapQty });
-        }
-      }
+      for (const c of contributions) {
+        const itemId =
+          (c.itemId && String(c.itemId).trim()) ||
+          String(row.itemId ?? details.item_id ?? '').trim();
+        if (!itemId) continue;
 
-      if (
-        snapQty !== undefined &&
-        Number.isFinite(endOfPrevCalendarDayMs) &&
-        ymdInTimeZone(ms, openingTz) === prevCalendarYmd &&
-        ms <= endOfPrevCalendarDayMs
-      ) {
-        const prev = openingSnapshotPrevCalendarDayByItem.get(itemId);
-        if (!prev || ms > prev.ms) {
-          openingSnapshotPrevCalendarDayByItem.set(itemId, { ms, qty: snapQty });
+        if (
+          (operationLocation && c.locNorm !== operationLocation) ||
+          (storeId && c.storeId !== storeId)
+        ) {
+          continue;
         }
-      }
 
-      if (ms >= startMs && ms <= endMs) {
-        const prevEv = firstInRangeEventByItem.get(itemId);
-        if (!prevEv || ms < prevEv.ms) {
-          firstInRangeEventByItem.set(itemId, { ms, actionType, row });
+        if (actionType === 'create_Issue' && c.direction === 'outward') {
+          const challan = String(
+            details.challan_id ??
+              details.challanId ??
+              row.challan_id ??
+              row.challanId ??
+              '',
+          ).trim();
+          const day = ymdInTimeZone(ms, openingTz);
+          const dedupeKey = `${itemId}|${challan}|${c.qty}|${day}`;
+          if (issueItemDedupeKeys.has(dedupeKey)) continue;
         }
-      }
 
-      for (const c of filtered) {
+        if (ms < startMs && snapQty !== undefined) {
+          const prev = openingSnapshotBeforeStartByItem.get(itemId);
+          if (!prev || ms > prev.ms) {
+            openingSnapshotBeforeStartByItem.set(itemId, { ms, qty: snapQty });
+          }
+        }
+
+        if (
+          snapQty !== undefined &&
+          Number.isFinite(endOfPrevCalendarDayMs) &&
+          ymdInTimeZone(ms, openingTz) === prevCalendarYmd &&
+          ms <= endOfPrevCalendarDayMs
+        ) {
+          const prev = openingSnapshotPrevCalendarDayByItem.get(itemId);
+          if (!prev || ms > prev.ms) {
+            openingSnapshotPrevCalendarDayByItem.set(itemId, { ms, qty: snapQty });
+          }
+        }
+
+        if (ms >= startMs && ms <= endMs) {
+          const prevEv = firstInRangeEventByItem.get(itemId);
+          if (!prevEv || ms < prevEv.ms) {
+            firstInRangeEventByItem.set(itemId, { ms, actionType, row });
+          }
+        }
+
         const agg = ensureItemAgg(itemId);
         const signed = c.direction === 'inward' ? c.qty : -c.qty;
 
