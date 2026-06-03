@@ -25,6 +25,8 @@ provider:
     BETA_WORK_ORDERS_TABLE: ${env:BETA_WORK_ORDERS_TABLE}
     BOQ_ITEMS_TABLE: ${env:BOQ_ITEMS_TABLE}
     BETA_BOQ_ITEMS_TABLE: ${env:BETA_BOQ_ITEMS_TABLE}
+    ITEMS_TABLE: ${env:ITEMS_TABLE}
+    BETA_ITEMS_TABLE: ${env:BETA_ITEMS_TABLE}
     PURCHASE_ORDERS_TABLE: ${env:PURCHASE_ORDERS_TABLE}
     BETA_PURCHASE_ORDERS_TABLE: ${env:BETA_PURCHASE_ORDERS_TABLE}
     ACTIONS_TABLE: ${env:ACTIONS_TABLE}
@@ -182,6 +184,14 @@ functions:
           method: delete
           cors: true
 
+  purgeWorkOrder:
+    handler: modules/work-orders/functions/work-orders/purge.main
+    events:
+      - http:
+          path: /work-orders/{institutionId}/{workOrderNumber}/purge
+          method: delete
+          cors: true
+
   # BOQ Management
   createBOQ:
     handler: modules/work-orders/functions/boqs/create.main
@@ -229,6 +239,14 @@ functions:
       - http:
           path: /boqs/{institutionId}/{boqId}
           method: delete
+          cors: true
+
+  syncBoqGroupQuantities:
+    handler: modules/work-orders/functions/boqs/sync-group-quantities.main
+    events:
+      - http:
+          path: /boqs/{institutionId}/sync-group-quantities
+          method: post
           cors: true
 
   # Purchase Order Management

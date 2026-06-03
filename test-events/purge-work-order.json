@@ -1,0 +1,16 @@
+{
+  "httpMethod": "DELETE",
+  "path": "/work-orders/INST001/WO/01/purge",
+  "pathParameters": {
+    "institutionId": "PABITRA001",
+    "workOrderNumber": "wo/123/45"
+  },
+  "queryStringParameters": {
+    "confirm": "true"
+  },
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": null,
+  "isBase64Encoded": false
+}

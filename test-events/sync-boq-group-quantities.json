@@ -1,0 +1,16 @@
+{
+  "httpMethod": "POST",
+  "path": "/boqs/PABITRA001/sync-group-quantities",
+  "pathParameters": {
+    "institutionId": "PABITRA001"
+  },
+  "queryStringParameters": {
+    "workOrderNumber": "670",
+    "dryRun": "false"
+  },
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": null,
+  "isBase64Encoded": false
+}

@@ -57,7 +57,7 @@ const ALLOWED_ACTION_TYPES = [
   'update_Return',
   'cancel_Return',
   'complete_Return',
-
+  'update_group',
   //adjustment actions
   'adjustment_in',
   'adjustment_out'
