@@ -1,6 +1,6 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, GetCommand } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocumentClient, GetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import {
   formatListResponse,
   HEADERS_JSON,
@@ -54,18 +54,56 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const list = parseListQuery(event);
 
-    const woFilter =
-      institutionId && workOrderNumber
-        ? {
-            FilterExpression: 'work_order_number = :workOrderNumber',
-            ExpressionAttributeValues: { ':workOrderNumber': workOrderNumber },
-          }
-        : undefined;
+    // List BOQs for a specific work order — use sort-key prefix (boq_id is the table sort key;
+    // begins_with on boq_id must be in KeyConditionExpression, not FilterExpression).
+    if (institutionId && workOrderNumber) {
+      const woPrefix = `${workOrderNumber}-`;
+      const legacyPrefix = `BOQ-${workOrderNumber}-`;
+
+      const queryByPrefix = (prefix: string) => docClient.send(new QueryCommand({
+        TableName: TABLE_NAME,
+        KeyConditionExpression: 'institutionId = :i AND begins_with(boq_id, :woPrefix)',
+        ExpressionAttributeValues: {
+          ':i': institutionId,
+          ':woPrefix': prefix,
+        },
+        Limit: list.limit,
+        ExclusiveStartKey: list.exclusiveStartKey,
+      }));
+
+      let res = await queryByPrefix(woPrefix);
+      let items = (res.Items ?? []) as Record<string, unknown>[];
+
+      if (items.length === 0 && !list.exclusiveStartKey) {
+        res = await queryByPrefix(legacyPrefix);
+        items = (res.Items ?? []) as Record<string, unknown>[];
+      }
+
+      if (items.length === 0 && !list.exclusiveStartKey) {
+        res = await docClient.send(new QueryCommand({
+          TableName: TABLE_NAME,
+          KeyConditionExpression: 'institutionId = :i',
+          FilterExpression: 'work_order_number = :wo OR woNumber = :wo',
+          ExpressionAttributeValues: {
+            ':i': institutionId,
+            ':wo': workOrderNumber,
+          },
+          Limit: list.limit,
+          ExclusiveStartKey: list.exclusiveStartKey,
+        }));
+        items = (res.Items ?? []) as Record<string, unknown>[];
+      }
+
+      return {
+        statusCode: 200,
+        headers: HEADERS,
+        body: formatListResponse(items, res.LastEvaluatedKey, list),
+      };
+    }
 
     if (institutionId) {
       const result = await queryByInstitution(docClient, TABLE_NAME!, institutionId, list, {
         searchFields: SEARCH_FIELDS,
-        extra: woFilter,
       });
       return {
         statusCode: 200,

@@ -53,6 +53,22 @@ function deriveStoreStocksFromLocation(location: Record<string, number>): StoreS
   return out;
 }
 
+function sumWarehouseQuantityValue(value: unknown): number {
+  if (typeof value === 'number') return Math.max(0, toNumber(value));
+  if (!value || typeof value !== 'object') return 0;
+  return Object.values(value as Record<string, unknown>).reduce(
+    (sum, qty) => sum + Math.max(0, toNumber(qty)),
+    0,
+  );
+}
+
+function hasPerStoreWarehouseMaps(updateData: Record<string, unknown>): boolean {
+  return (
+    (updateData.bhubaneshwar != null && typeof updateData.bhubaneshwar === 'object')
+    || (updateData.bhwanipatna != null && typeof updateData.bhwanipatna === 'object')
+  );
+}
+
 function errorBody(
   error: string,
   detail?: string,
@@ -106,6 +122,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const skippedKeys = new Set(['institutionId', 'item_id', 'itemId']);
 
+    const perStoreMaps = hasPerStoreWarehouseMaps(updateData);
+
     // If client sends storeStocks, derive legacy totals so existing UI continues working.
     if (updateData.storeStocks && typeof updateData.storeStocks === 'object') {
       const derived = deriveTotalsFromStoreStocks(updateData.storeStocks as StoreStocks);
@@ -113,6 +131,12 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       updateData.bhwanipatna = derived.bhwanipatna;
       updateData.item_qty = derived.item_qty;
       updateData.qty = derived.qty;
+    } else if (perStoreMaps) {
+      const totalQty =
+        sumWarehouseQuantityValue(updateData.bhubaneshwar)
+        + sumWarehouseQuantityValue(updateData.bhwanipatna);
+      updateData.item_qty = totalQty;
+      updateData.qty = totalQty;
     } else {
       const locMap = normalizeLocationMap(updateData.location);
       if (locMap) {

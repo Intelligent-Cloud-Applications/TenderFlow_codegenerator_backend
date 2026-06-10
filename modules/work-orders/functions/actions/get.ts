@@ -1,6 +1,5 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
-import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, GetCommand } from '@aws-sdk/lib-dynamodb';
+import { GetCommand } from '@aws-sdk/lib-dynamodb';
 import {
   formatListResponse,
   HEADERS_JSON,
@@ -13,12 +12,11 @@ import {
   scanTable,
 } from '../../../shared/list-params';
 import { handleApiError } from '../../../shared/api-errors';
-const client = new DynamoDBClient({});
-const docClient = DynamoDBDocumentClient.from(client);
+import { resolveWorkOrdersTable, workOrdersDocClient } from '../../dynamo-client';
 
-const TABLE_NAME = process.env.STAGE === 'prod'
-  ? process.env.ACTIONS_TABLE
-  : process.env.BETA_ACTIONS_TABLE;
+const docClient = workOrdersDocClient;
+
+const TABLE_NAME = resolveWorkOrdersTable(process.env.ACTIONS_TABLE, process.env.BETA_ACTIONS_TABLE);
 
 const SEARCH_FIELDS = [
   'action_id',

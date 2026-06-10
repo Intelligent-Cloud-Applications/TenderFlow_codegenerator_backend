@@ -2,6 +2,7 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
 import { handleApiError } from '../../../shared/api-errors';
+import { resolveRequisitionKeys } from './params';
 
 const docClient = inventoryDocClient;
 
@@ -14,19 +15,9 @@ const HEADERS = {
   'Access-Control-Allow-Origin': '*',
 };
 
-function decodePathParam(value: string | undefined): string | undefined {
-  if (value == null) return undefined;
-  try {
-    return decodeURIComponent(String(value).trim());
-  } catch {
-    return String(value).trim();
-  }
-}
-
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
-    const institutionId = decodePathParam(event.pathParameters?.institutionId);
-    const requisitionId = decodePathParam(event.pathParameters?.requisitionId);
+    const { institutionId, requisitionId } = resolveRequisitionKeys(event);
 
     if (!institutionId || !requisitionId || !event.body) {
       return {

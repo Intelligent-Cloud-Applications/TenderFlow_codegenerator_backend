@@ -20,7 +20,7 @@ provider:
   deploymentBucket:
     name: tenderflow-inventory-${self:provider.stage}
   environment:
-    STAGE: ${env:STAGE, 'prod'}
+    STAGE: ${self:provider.stage}
     ITEMS_TABLE: ${env:ITEMS_TABLE}
     BETA_ITEMS_TABLE: ${env:BETA_ITEMS_TABLE}
     ITEMS_GROUP_TABLE: ${env:ITEMS_GROUP_TABLE}
@@ -318,6 +318,10 @@ functions:
           path: /requisitions/{institutionId}/{requisitionId}
           method: get
           cors: true
+      - http:
+          path: /requisitions/{institutionId}/by-id
+          method: get
+          cors: true
 
   updateRequisition:
     handler: modules/inventory/functions/requisitions/update.main
@@ -326,12 +330,20 @@ functions:
           path: /requisitions/{institutionId}/{requisitionId}
           method: put
           cors: true
+      - http:
+          path: /requisitions/{institutionId}/by-id
+          method: put
+          cors: true
 
   deleteRequisition:
     handler: modules/inventory/functions/requisitions/delete.main
     events:
       - http:
           path: /requisitions/{institutionId}/{requisitionId}
+          method: delete
+          cors: true
+      - http:
+          path: /requisitions/{institutionId}/by-id
           method: delete
           cors: true
 

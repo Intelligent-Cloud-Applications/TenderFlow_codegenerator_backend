@@ -20,7 +20,7 @@ provider:
   deploymentBucket:
     name: tenderflow-work-orders-${self:provider.stage}
   environment:
-    STAGE: ${env:STAGE, 'prod'}
+    STAGE: ${self:provider.stage}
     WORK_ORDERS_TABLE: ${env:WORK_ORDERS_TABLE}
     BETA_WORK_ORDERS_TABLE: ${env:BETA_WORK_ORDERS_TABLE}
     BOQ_ITEMS_TABLE: ${env:BOQ_ITEMS_TABLE}
@@ -146,6 +146,18 @@ functions:
       - http:
           path: /wo/list-work-orders/{deptName}/search
           method: get
+          cors: true
+
+  divisionSheetLink:
+    handler: modules/work-orders/functions/work-orders/division-sheet.main
+    events:
+      - http:
+          path: /wo/division-sheet/{deptName}/{divisionName}
+          method: get
+          cors: true
+      - http:
+          path: /wo/division-sheet/{deptName}/{divisionName}
+          method: put
           cors: true
 
   getWorkOrder:
@@ -447,7 +459,6 @@ functions:
           path: /profile/{institutionId}
           method: get
           cors: true
-          authorizer: aws_iam
       - http:
           path: /profile/{institutionId}/search
           method: get

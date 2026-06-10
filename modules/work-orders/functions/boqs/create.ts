@@ -107,7 +107,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
 
     const now = new Date().toISOString();
-    const results: { boqNumber: string; boqDate?: string }[] = [];
+    const results: Record<string, unknown>[] = [];
 
     for (let i = 0; i < rows.length; i++) {
       const row = rows[i];
@@ -135,7 +135,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         };
       }
 
-      const rowBoqType = row.boqType as BoqType | undefined;
+      const rowBoqType = (row.boqType ?? row.boq_type) as BoqType | undefined;
       const boqType = rowBoqType ?? sharedBoqType;
       if (!ALLOWED_TYPES.includes(boqType)) {
         return {
@@ -155,6 +155,14 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         (row.itemDescription as string | undefined) ??
         (row.description as string | undefined) ??
         (row.item_description as string | undefined);
+      const serialNumber = row.serialNumber != null
+        ? String(row.serialNumber).trim()
+        : (row.sl_no != null ? String(row.sl_no).trim() : undefined);
+      const ocrFields = row.ocr_fields ?? row.ocrFields;
+      const selectionType = row.selection_type ?? row.selectionType;
+      const itemId = row.itemId ?? row.item_id;
+      const groupId = row.groupId ?? row.group_id;
+      const groupItemDetails = row.group_item_details ?? row.groupItemDetails;
 
       const item = {
         ...row,
@@ -162,13 +170,25 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         boqNumber,
         boq_id: (row.boq_id as string | undefined) ?? boqNumber,
         work_order_number: wo,
-        woNumber: (row.woNumber as string | undefined) ?? wo,
+        woNumber: wo,
         boqDate: (row.boqDate as string | undefined) ?? sharedBoqDate,
         boqType,
+        boq_type: boqType,
         itemDescription,
-        ...(qty !== undefined ? { qty } : {}),
+        ...(itemDescription
+          ? { item_description: itemDescription, description: itemDescription }
+          : {}),
+        ...(qty !== undefined ? { qty, quantity: qty } : {}),
         ...(amount !== undefined ? { amount } : {}),
         ...(rate !== undefined ? { rate } : {}),
+        ...(serialNumber ? { serialNumber, sl_no: serialNumber } : {}),
+        ...(ocrFields && typeof ocrFields === 'object' ? { ocr_fields: ocrFields } : {}),
+        ...(selectionType !== undefined ? { selection_type: selectionType } : {}),
+        ...(itemId !== undefined ? { itemId, item_id: itemId } : {}),
+        ...(groupId !== undefined ? { groupId, group_id: groupId } : {}),
+        ...(groupItemDetails !== undefined
+          ? { group_item_details: groupItemDetails, groupItemDetails }
+          : {}),
         created_at: (row.created_at as string | undefined) ?? now,
         updated_at: now,
       };
@@ -180,10 +200,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         }),
       );
 
-      results.push({
-        boqNumber,
-        boqDate: item.boqDate as string | undefined,
-      });
+      results.push(item);
     }
 
     return {

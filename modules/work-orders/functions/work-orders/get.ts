@@ -1,6 +1,5 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
-import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, GetCommand } from '@aws-sdk/lib-dynamodb';
+import { GetCommand } from '@aws-sdk/lib-dynamodb';
 import {
   buildOperationLocationFilter,
   formatListResponse,
@@ -12,12 +11,13 @@ import {
   scanTable,
 } from '../../../shared/list-params';
 import { handleApiError } from '../../../shared/api-errors';
-const client = new DynamoDBClient({});
-const docClient = DynamoDBDocumentClient.from(client);
+import { equalsStageLabel } from '../../../shared/stage-labels';
+import { isDivisionSheetRecord } from '../../../shared/division-sheet';
+import { resolveWorkOrdersTable, workOrdersDocClient } from '../../dynamo-client';
 
-const TABLE_NAME = process.env.STAGE === 'prod'
-  ? process.env.WORK_ORDERS_TABLE
-  : process.env.BETA_WORK_ORDERS_TABLE;
+const docClient = workOrdersDocClient;
+
+const TABLE_NAME = resolveWorkOrdersTable(process.env.WORK_ORDERS_TABLE, process.env.BETA_WORK_ORDERS_TABLE);
 
 const SEARCH_FIELDS = [
   'woNumber',
@@ -134,17 +134,12 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       }
 
       const itemLoc = result.Item.operationLocation as string | undefined;
-      if (loc && itemLoc !== loc) {
-        console.warn(LOG, 'operationLocation mismatch', {
+      if (loc && itemLoc && itemLoc !== loc) {
+        console.warn(LOG, 'operationLocation mismatch on direct get (returning item anyway)', {
           requestLoc: loc,
           itemOperationLocation: itemLoc,
           work_order_number: workOrderNumber,
         });
-        return {
-          statusCode: 404,
-          headers: HEADERS_JSON,
-          body: JSON.stringify({ error: 'Work order not found' }),
-        };
       }
 
       console.log(LOG, 'single get ok', { work_order_number: workOrderNumber });
@@ -169,18 +164,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const routeExtra = mergeFilterExpressions(
       loc ? buildOperationLocationFilter(loc) : undefined,
-      deptName
-        ? {
-            FilterExpression: 'deptName = :deptName',
-            ExpressionAttributeValues: { ':deptName': deptName },
-          }
-        : undefined,
-      division
-        ? {
-            FilterExpression: 'division = :division',
-            ExpressionAttributeValues: { ':division': division },
-          }
-        : undefined,
     );
 
     const extra = routeExtra;
@@ -202,14 +185,24 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         });
 
     const rawItems = result.Items ?? [];
+    const scopedItems = deptName || division
+      ? rawItems.filter((item: Record<string, unknown>) => {
+          if (isDivisionSheetRecord(item.work_order_number ?? item.woNumber)) return false;
+          const itemDept = String(item.deptName ?? item.department_name ?? '').trim();
+          const itemDivision = String(item.division ?? '').trim();
+          if (deptName && !equalsStageLabel(itemDept, decodeURIComponent(deptName))) return false;
+          if (division && !equalsStageLabel(itemDivision, decodeURIComponent(division))) return false;
+          return true;
+        })
+      : rawItems.filter((item: Record<string, unknown>) => !isDivisionSheetRecord(item.work_order_number ?? item.woNumber));
     console.log(LOG, 'dynamo list result', {
       mode: institutionFilter ? 'queryByInstitution' : 'scanTable',
-      itemCount: rawItems.length,
+      itemCount: scopedItems.length,
       hasMore: Boolean(result.LastEvaluatedKey),
     });
     const isListRoute = Boolean(deptName || division);
     const items = isListRoute
-      ? rawItems.map((item: Record<string, unknown>) => ({
+      ? scopedItems.map((item: Record<string, unknown>) => ({
           contractorName: item.contractorName,
           projectType: item.projectType,
           location: item.location,

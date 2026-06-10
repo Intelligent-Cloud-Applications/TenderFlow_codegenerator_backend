@@ -381,18 +381,28 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         }
 
         const institutionId = String(data.institutionId).trim();
-        const issue_id = String(data.issue_id ?? `ISS-${randomUUID()}`);
+        const issue_id = String(
+            data.issue_id
+            ?? data.challan_id
+            ?? data.challanId
+            ?? data.challanNo
+            ?? `ISS-${randomUUID()}`,
+        );
         const now = new Date().toISOString();
+        const statusRaw = String(data.status ?? 'pending').trim().toLowerCase();
+        const isDraft = statusRaw === 'draft' || data.is_draft === true || data.isDraft === true;
         const item = {
+            ...data,
             institutionId,
             issue_id,
-            status: data.status ?? 'pending',
+            challan_id: String(data.challan_id ?? data.challanId ?? data.challanNo ?? issue_id),
+            status: isDraft ? 'draft' : (data.status ?? 'pending'),
+            is_draft: isDraft,
             created_at: data.created_at ?? now,
             updated_at: now,
-            ...data,
         };
 
-        const aggregated = aggregateIssueQuantities(data.materials);
+        const aggregated = isDraft ? [] : aggregateIssueQuantities(data.materials);
         if ('error' in aggregated) {
             return {
                 statusCode: 400,
@@ -401,7 +411,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
             };
         }
 
-        if (aggregated.length === 0) {
+        // Draft saves and zero-qty challans persist without deducting inventory.
+        if (isDraft || aggregated.length === 0) {
             await docClient.send(
                 new PutCommand({
                     TableName: ISSUE_TABLE!,

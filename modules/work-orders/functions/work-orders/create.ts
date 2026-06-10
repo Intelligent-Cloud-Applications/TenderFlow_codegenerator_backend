@@ -2,6 +2,11 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, PutCommand } from '@aws-sdk/lib-dynamodb';
 import { handleApiError } from '../../../shared/api-errors';
+import {
+  normalizeWorkOrderStatus,
+  workOrderStatusErrorMessage,
+  type WorkOrderStatus,
+} from '../../../shared/work-order-status';
 
 const client = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(client);
@@ -14,8 +19,6 @@ const HEADERS = {
   'Content-Type': 'application/json',
   'Access-Control-Allow-Origin': '*',
 };
-
-type WorkOrderStatus = 'pending' | 'verified' | 'completed' | 'boqPending' | 'draft';
 
 function stripWrappingQuotes(value: string): string {
   const trimmed = value.trim();
@@ -81,14 +84,15 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
 
     if (workOrder.status) {
-      const allowed: WorkOrderStatus[] = ['pending', 'verified', 'completed', 'boqPending','draft'];
-      if (!allowed.includes(workOrder.status)) {
+      const normalizedStatus = normalizeWorkOrderStatus(workOrder.status);
+      if (!normalizedStatus) {
         return {
           statusCode: 400,
           headers: HEADERS,
-          body: JSON.stringify({ error: `status must be one of: ${allowed.join(', ')}` }),
+          body: JSON.stringify({ error: workOrderStatusErrorMessage() }),
         };
       }
+      workOrder.status = normalizedStatus;
     }
     
     const item = {

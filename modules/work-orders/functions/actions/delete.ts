@@ -1,14 +1,11 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
-import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, DeleteCommand } from '@aws-sdk/lib-dynamodb';
+import { DeleteCommand } from '@aws-sdk/lib-dynamodb';
 import { handleApiError } from '../../../shared/api-errors';
+import { resolveWorkOrdersTable, workOrdersDocClient } from '../../dynamo-client';
 
-const client = new DynamoDBClient({});
-const docClient = DynamoDBDocumentClient.from(client);
+const docClient = workOrdersDocClient;
 
-const TABLE_NAME = process.env.STAGE === 'prod'
-  ? process.env.ACTIONS_TABLE
-  : process.env.BETA_ACTIONS_TABLE;
+const TABLE_NAME = resolveWorkOrdersTable(process.env.ACTIONS_TABLE, process.env.BETA_ACTIONS_TABLE);
 
 const HEADERS = {
   'Content-Type': 'application/json',

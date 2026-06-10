@@ -17,6 +17,13 @@ const HEADERS = {
 
 type BoqType = 'supply' | 'service' | 'local_purchase';
 
+function parseNum(v: unknown): number | undefined {
+  if (v == null || v === '') return undefined;
+  if (typeof v === 'number' && Number.isFinite(v)) return v;
+  const n = Number(String(v).trim());
+  return Number.isFinite(n) ? n : undefined;
+}
+
 function stripWrappingQuotes(value: string): string {
   const trimmed = value.trim();
   if (
@@ -53,12 +60,89 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       itemId?: string;
       itemDescription?: string;
       qty?: number;
+      quantity?: number;
       unit?: string;
       amount?: number;
       groupId?: string;
       groupItemDetails?: unknown;
       [key: string]: unknown;
     };
+
+    const parsedQty = parseNum(updateData.qty ?? updateData.quantity);
+    if (parsedQty !== undefined) {
+      updateData.qty = parsedQty;
+      updateData.quantity = parsedQty;
+    }
+
+    const normalizedDescription =
+      updateData.itemDescription
+      ?? updateData.item_description
+      ?? updateData.description;
+    if (normalizedDescription !== undefined) {
+      updateData.itemDescription = normalizedDescription;
+      updateData.item_description = normalizedDescription;
+      updateData.description = normalizedDescription;
+    }
+
+    const normalizedSerial = updateData.serialNumber ?? updateData.sl_no;
+    if (normalizedSerial !== undefined) {
+      const serial = String(normalizedSerial).trim();
+      updateData.serialNumber = serial;
+      updateData.sl_no = serial;
+    }
+
+    const normalizedBoqType = (updateData.boqType ?? updateData.boq_type) as BoqType | undefined;
+    if (normalizedBoqType) {
+      updateData.boqType = normalizedBoqType;
+      updateData.boq_type = normalizedBoqType;
+    }
+
+    const normalizedRate = parseNum(updateData.rate);
+    if (normalizedRate !== undefined) {
+      updateData.rate = normalizedRate;
+    }
+
+    const normalizedAmount = parseNum(updateData.amount);
+    if (normalizedAmount !== undefined) {
+      updateData.amount = normalizedAmount;
+    }
+
+    const ocrFields = updateData.ocr_fields ?? updateData.ocrFields;
+    if (ocrFields && typeof ocrFields === 'object') {
+      updateData.ocr_fields = ocrFields;
+    }
+
+    const groupItemDetails =
+      updateData.group_item_details
+      ?? updateData.groupItemDetails;
+    if (groupItemDetails !== undefined) {
+      updateData.group_item_details = groupItemDetails;
+      updateData.groupItemDetails = groupItemDetails;
+    }
+
+    const normalizedItemId = updateData.itemId ?? updateData.item_id;
+    if (normalizedItemId !== undefined) {
+      updateData.itemId = normalizedItemId;
+      updateData.item_id = normalizedItemId;
+    }
+
+    const normalizedGroupId = updateData.groupId ?? updateData.group_id;
+    if (normalizedGroupId !== undefined) {
+      updateData.groupId = normalizedGroupId;
+      updateData.group_id = normalizedGroupId;
+    }
+
+    const normalizedSelectionType = updateData.selection_type ?? updateData.selectionType;
+    if (normalizedSelectionType !== undefined) {
+      updateData.selection_type = normalizedSelectionType;
+      updateData.selectionType = normalizedSelectionType;
+    }
+
+    const normalizedWo = updateData.woNumber ?? updateData.work_order_number;
+    if (normalizedWo !== undefined) {
+      updateData.woNumber = normalizedWo;
+      updateData.work_order_number = normalizedWo;
+    }
 
     const boqNumber = updateData.boqNumber ?? boqId;
     if (!boqNumber) {
@@ -123,10 +207,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       headers: HEADERS,
       body: JSON.stringify({
         message: 'BOQ updated successfully',
-        data: {
-          boqNumber,
-          boqDate: (result.Attributes as any)?.boqDate,
-        },
+        data: result.Attributes ?? { boqNumber },
       }),
     };
   } catch (error) {

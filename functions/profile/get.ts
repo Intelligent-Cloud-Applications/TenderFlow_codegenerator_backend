@@ -3,6 +3,7 @@ import { GetCommand } from '@aws-sdk/lib-dynamodb';
 import { handleApiError } from '../../modules/shared/api-errors';
 import { HEADERS_JSON } from '../../modules/shared/list-params';
 import { profileDocClient, profileDynamoRegionLabel } from './dynamo-client';
+import { extractBearerToken, resolveIdentityIdFromIdToken } from './cognito-identity';
 
 const docClient = profileDocClient;
 
@@ -18,8 +19,16 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     console.log('tableFromEnv', tableFromEnv);
     console.log('resolvedTable', resolvedTable);
   const rc = event.requestContext as unknown as { identity?: { cognitoIdentityId?: string | null } };
-  const cognitoId = rc.identity?.cognitoIdentityId ? String(rc.identity.cognitoIdentityId).trim() : undefined;
-console.log('cognitoId', cognitoId);
+  let cognitoId = rc.identity?.cognitoIdentityId ? String(rc.identity.cognitoIdentityId).trim() : undefined;
+
+  if (!cognitoId) {
+    const idToken = extractBearerToken(event);
+    if (idToken) {
+      cognitoId = await resolveIdentityIdFromIdToken(idToken);
+    }
+  }
+
+  console.log('cognitoId', cognitoId);
   console.info('[profile/get] start', {
     requestId: reqId,
     httpMethod: event.httpMethod,

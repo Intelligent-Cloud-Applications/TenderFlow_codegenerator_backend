@@ -1,0 +1,6 @@
+{
+  "pathParameters": {
+    "institutionId": "PABITRA001"
+  },
+  "body": "{\"emailId\":\"avishek@gmail.com\",\"password\":\"Password@123\",\"name\":\"Avishek\",\"role\":\"superadmin\",\"access\":[\"*\"]}"
+}

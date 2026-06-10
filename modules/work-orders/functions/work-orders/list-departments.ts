@@ -8,6 +8,8 @@ import {
   parseOptionalSingleLoc,
 } from '../../../shared/list-params';
 import { handleApiError } from '../../../shared/api-errors';
+import { pickCanonicalStageLabel, resolveWorkOrderDepartment, resolveWorkOrderDivision, stageLabelKey } from '../../../shared/stage-labels';
+import { isDivisionSheetRecord } from '../../../shared/division-sheet';
 const client = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(client);
 
@@ -104,7 +106,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const filtered = items.filter((wo) => {
       if (loc && String(wo.operationLocation ?? '').trim() !== loc) return false;
       if (!matchesDate(wo, list.fromDate, list.toDate)) return false;
-      const dept = (wo.deptName ?? '').toString();
+      const dept = resolveWorkOrderDepartment(wo as Record<string, unknown>);
       if (!dept) return false;
       if (!search) return true;
       return dept.toLowerCase().includes(search);
@@ -112,28 +114,34 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const byDept = new Map<
       string,
-      { deptName: string; divisions: Set<string>; workOrderCount: number; totalValue: number }
+      { labels: Set<string>; divisions: Map<string, string>; workOrderCount: number; totalValue: number }
     >();
 
     for (const wo of filtered) {
-      const deptName = (wo.deptName ?? '').toString();
+      if (isDivisionSheetRecord(wo.work_order_number)) continue;
+      const deptName = resolveWorkOrderDepartment(wo as Record<string, unknown>);
       if (!deptName) continue;
-      const division = (wo.division ?? '').toString();
+      const division = resolveWorkOrderDivision(wo as Record<string, unknown>);
       const woValue = toNumber(wo.woValue);
+      const deptKey = stageLabelKey(deptName);
 
       const existing =
-        byDept.get(deptName) ??
-        { deptName, divisions: new Set<string>(), workOrderCount: 0, totalValue: 0 };
+        byDept.get(deptKey) ??
+        { labels: new Set<string>(), divisions: new Map<string, string>(), workOrderCount: 0, totalValue: 0 };
 
-      if (division) existing.divisions.add(division);
+      existing.labels.add(deptName);
+      const divisionKey = stageLabelKey(division);
+      if (!existing.divisions.has(divisionKey)) {
+        existing.divisions.set(divisionKey, division);
+      }
       existing.workOrderCount += 1;
       existing.totalValue += woValue;
-      byDept.set(deptName, existing);
+      byDept.set(deptKey, existing);
     }
 
     const rows = Array.from(byDept.values())
       .map((d) => ({
-        deptName: d.deptName,
+        deptName: pickCanonicalStageLabel(d.labels),
         divisionCount: d.divisions.size,
         workOrderCount: d.workOrderCount,
         totalValue: d.totalValue,

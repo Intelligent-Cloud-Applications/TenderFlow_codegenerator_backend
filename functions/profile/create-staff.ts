@@ -10,28 +10,35 @@ import {
 import { CognitoIdentityClient, GetIdCommand } from '@aws-sdk/client-cognito-identity';
 import { handleApiError } from '../../modules/shared/api-errors';
 import { PutCommand } from '@aws-sdk/lib-dynamodb';
-import { profileDocClient } from './dynamo-client';
+import { profileDocClient, profileDynamoRegionLabel } from './dynamo-client';
 
-const region = process.env.AWS_REGION || process.env.AWS_DEFAULT_REGION || 'us-east-2';
+function isProdStage(): boolean {
+  return process.env.STAGE?.toLowerCase() === 'prod';
+}
+
+/** Cognito user pool + identity pool region (prod → us-east-1, dev/beta → us-east-2). */
+function cognitoRegion(): string {
+  return isProdStage() ? 'us-east-1' : 'us-east-2';
+}
+
+const region = cognitoRegion();
 const cognito = new CognitoIdentityProviderClient({ region });
 const cognitoIdentity = new CognitoIdentityClient({ region });
 const ddb = profileDocClient;
 
 const poolId = () =>
-  process.env.STAGE === 'prod' ? process.env.COGNITO_USER_POOL_ID! : process.env.BETA_COGNITO_USER_POOL_ID!;
+  isProdStage() ? process.env.COGNITO_USER_POOL_ID! : process.env.BETA_COGNITO_USER_POOL_ID!;
 
 const clientId = () =>
-  process.env.STAGE === 'prod'
-    ? process.env.COGNITO_CLIENT_ID!
-    : process.env.BETA_COGNITO_CLIENT_ID!;
+  isProdStage() ? process.env.COGNITO_CLIENT_ID! : process.env.BETA_COGNITO_CLIENT_ID!;
 
 const identityPoolId = () =>
-  process.env.STAGE === 'prod'
+  isProdStage()
     ? process.env.COGNITO_IDENTITY_POOL_ID!
     : process.env.BETA_COGNITO_IDENTITY_POOL_ID!;
 
 const tableName = () =>
-  process.env.STAGE === 'prod' ? process.env.PROFILE_TABLE! : process.env.BETA_PROFILE_TABLE!;
+  isProdStage() ? process.env.PROFILE_TABLE! : process.env.BETA_PROFILE_TABLE!;
 
 const HEADERS = {
   'Content-Type': 'application/json',
@@ -70,6 +77,14 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         body: JSON.stringify({ error: 'emailId is required' }),
       };
     }
+
+    console.info('create-staff: env', {
+      stage: process.env.STAGE,
+      cognitoRegion: region,
+      profileRegion: profileDynamoRegionLabel,
+      poolId: poolId(),
+      profileTable: tableName(),
+    });
 
     // === Cognito flow (match reference) ===
     // signUp (skip if already exists)

@@ -3,7 +3,7 @@
   "path": "/work-orders/INST001/WO/01/purge",
   "pathParameters": {
     "institutionId": "PABITRA001",
-    "workOrderNumber": "wo/123/45"
+    "workOrderNumber": "43567"
   },
   "queryStringParameters": {
     "confirm": "true"

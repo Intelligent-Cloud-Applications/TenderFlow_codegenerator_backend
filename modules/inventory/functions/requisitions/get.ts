@@ -11,6 +11,7 @@ import {
   scanTable,
 } from '../../../shared/list-params';
 import { handleApiError } from '../../../shared/api-errors';
+import { resolveRequisitionKeys } from './params';
 const docClient = inventoryDocClient;
 
 const TABLE_NAME = process.env.STAGE === 'prod'
@@ -18,15 +19,6 @@ const TABLE_NAME = process.env.STAGE === 'prod'
   : process.env.BETA_STOCK_REQUISITION_TABLE;
 
 const SEARCH_FIELDS = ['requisition_id', 'status'];
-
-function decodePathParam(value: string | undefined): string | undefined {
-  if (value == null) return undefined;
-  try {
-    return decodeURIComponent(String(value).trim());
-  } catch {
-    return String(value).trim();
-  }
-}
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
@@ -40,8 +32,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
     const { loc } = locParsed;
 
-    const institutionId = decodePathParam(event.pathParameters?.institutionId);
-    const requisitionId = decodePathParam(event.pathParameters?.requisitionId);
+    const { institutionId, requisitionId } = resolveRequisitionKeys(event);
 
     if (institutionId && requisitionId) {
       const result = await docClient.send(

@@ -455,6 +455,27 @@ export const WORK_ORDER_ID_INDEX_NAME = 'work_order_id';
 /** GSI on the actions table: partition key `itemId` (must match DynamoDB index name). */
 export const ITEM_ID_INDEX_NAME = 'itemId_Index';
 
+/** Dev beta table may use `ItemId_Index` (different casing). */
+export const ITEM_ID_INDEX_FALLBACK_NAMES = ['itemId_Index', 'ItemId_Index'] as const;
+
+function isMissingDynamoIndexError(error: unknown): boolean {
+  const name = (error as { name?: string })?.name ?? '';
+  const message = String((error as Error)?.message ?? error ?? '');
+  return name === 'ValidationException' && message.toLowerCase().includes('index');
+}
+
+function uniqueIndexNames(names: Array<string | undefined>): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of names) {
+    const name = String(raw || '').trim();
+    if (!name || seen.has(name)) continue;
+    seen.add(name);
+    out.push(name);
+  }
+  return out;
+}
+
 /** GSI on the items table: partition key `item_name` (must match DynamoDB index name). */
 export const ITEM_NAME_INDEX_NAME = 'item_name';
 
@@ -667,20 +688,19 @@ export async function queryByWorkOrderId(
  * Query actions by `itemId` via the global secondary index (`itemId_Index`). When `institutionId`
  * is set, it is applied as a FilterExpression (same pattern as {@link queryByActionType}).
  */
-export async function queryByItemId(
+async function queryByItemIdViaIndex(
   docClient: DynamoDBDocumentClient,
   tableName: string,
   itemId: string,
   list: ParsedListQuery,
+  indexName: string,
   options?: {
     dateAttribute?: string;
     searchFields?: string[];
     extra?: ExtraFilter;
     institutionId?: string;
-    indexName?: string;
   },
 ): Promise<ListQueryResult> {
-  const indexName = options?.indexName ?? ITEM_ID_INDEX_NAME;
   const dateF = buildCreatedAtFilter(list.fromDate, list.toDate, options?.dateAttribute ?? 'created_at');
   const instF: ExtraFilter | undefined = options?.institutionId
     ? {
@@ -763,6 +783,82 @@ export async function queryByItemId(
     Items: (res.Items ?? []) as Record<string, unknown>[],
     LastEvaluatedKey: res.LastEvaluatedKey,
   };
+}
+
+async function queryByItemIdViaInstitution(
+  docClient: DynamoDBDocumentClient,
+  tableName: string,
+  itemId: string,
+  list: ParsedListQuery,
+  options?: {
+    dateAttribute?: string;
+    searchFields?: string[];
+    extra?: ExtraFilter;
+    institutionId?: string;
+  },
+): Promise<ListQueryResult> {
+  const institutionId = String(options?.institutionId || '').trim();
+  if (!institutionId) {
+    return { Items: [], LastEvaluatedKey: undefined };
+  }
+
+  const itemF: ExtraFilter = {
+    FilterExpression: '(itemId = :itemIdValue OR action_details.item_id = :itemIdValue)',
+    ExpressionAttributeValues: { ':itemIdValue': itemId },
+  };
+
+  return queryByInstitution(docClient, tableName, institutionId, list, {
+    dateAttribute: options?.dateAttribute,
+    searchFields: options?.searchFields,
+    extra: mergeFilterExpressions(itemF, options?.extra),
+  });
+}
+
+export async function queryByItemId(
+  docClient: DynamoDBDocumentClient,
+  tableName: string,
+  itemId: string,
+  list: ParsedListQuery,
+  options?: {
+    dateAttribute?: string;
+    searchFields?: string[];
+    extra?: ExtraFilter;
+    institutionId?: string;
+    indexName?: string;
+  },
+): Promise<ListQueryResult> {
+  const indexCandidates = uniqueIndexNames([
+    options?.indexName,
+    process.env.ITEM_ID_INDEX_NAME,
+    ...ITEM_ID_INDEX_FALLBACK_NAMES,
+  ]);
+
+  let lastError: unknown;
+  for (const indexName of indexCandidates) {
+    try {
+      return await queryByItemIdViaIndex(docClient, tableName, itemId, list, indexName, options);
+    } catch (error) {
+      if (!isMissingDynamoIndexError(error)) {
+        throw error;
+      }
+      lastError = error;
+    }
+  }
+
+  try {
+    return await queryByItemIdViaInstitution(docClient, tableName, itemId, list, options);
+  } catch (error) {
+    if (lastError) {
+      console.warn('[queryByItemId] index query failed; institution fallback also failed', {
+        itemId,
+        institutionId: options?.institutionId,
+        indexCandidates,
+        indexError: String((lastError as Error)?.message ?? lastError),
+        fallbackError: String((error as Error)?.message ?? error),
+      });
+    }
+    throw error;
+  }
 }
 
 /**

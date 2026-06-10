@@ -8,6 +8,8 @@ import {
   parseOptionalSingleLoc,
 } from '../../../shared/list-params';
 import { handleApiError } from '../../../shared/api-errors';
+import { equalsStageLabel, pickCanonicalStageLabel, resolveWorkOrderDepartment, resolveWorkOrderDivision, stageLabelKey } from '../../../shared/stage-labels';
+import { isDivisionSheetRecord } from '../../../shared/division-sheet';
 const client = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(client);
 
@@ -113,43 +115,56 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const items = await queryAllByInstitution(institutionId);
 
+    const sheetLinksByDivisionKey = new Map<string, string>();
+    for (const item of items) {
+      if (!isDivisionSheetRecord(item.work_order_number)) continue;
+      if (!equalsStageLabel(resolveWorkOrderDepartment(item as Record<string, unknown>), deptName)) continue;
+      const division = resolveWorkOrderDivision(item as Record<string, unknown>);
+      const link = String(item.sheet_link ?? item.sheetLink ?? '').trim();
+      if (link) {
+        sheetLinksByDivisionKey.set(stageLabelKey(division), link);
+      }
+    }
+
     const filtered = items.filter((wo) => {
+      if (isDivisionSheetRecord(wo.work_order_number)) return false;
       if (loc && String(wo.operationLocation ?? '').trim() !== loc) return false;
       if (!matchesDate(wo, list.fromDate, list.toDate)) return false;
-      if ((wo.deptName ?? '').toString() !== deptName) return false;
-      const division = (wo.division ?? '').toString();
-      if (!division) return false;
+      if (!equalsStageLabel(resolveWorkOrderDepartment(wo as Record<string, unknown>), deptName)) return false;
+      const division = resolveWorkOrderDivision(wo as Record<string, unknown>);
       if (!search) return true;
       return division.toLowerCase().includes(search);
     });
 
     const byDivision = new Map<
       string,
-      { division: string; workOrderCount: number; contractors: Set<string>; totalValue: number }
+      { labels: Set<string>; workOrderCount: number; contractors: Set<string>; totalValue: number }
     >();
 
     for (const wo of filtered) {
-      const division = (wo.division ?? '').toString();
-      if (!division) continue;
+      const division = resolveWorkOrderDivision(wo as Record<string, unknown>);
       const contractor = (wo.contractorName ?? '').toString();
       const woValue = toNumber(wo.woValue);
+      const divisionKey = stageLabelKey(division);
 
       const existing =
-        byDivision.get(division) ??
-        { division, workOrderCount: 0, contractors: new Set<string>(), totalValue: 0 };
+        byDivision.get(divisionKey) ??
+        { labels: new Set<string>(), workOrderCount: 0, contractors: new Set<string>(), totalValue: 0 };
 
+      existing.labels.add(division);
       existing.workOrderCount += 1;
       if (contractor) existing.contractors.add(contractor);
       existing.totalValue += woValue;
-      byDivision.set(division, existing);
+      byDivision.set(divisionKey, existing);
     }
 
     const rows = Array.from(byDivision.values())
       .map((d) => ({
-        division: d.division,
+        division: pickCanonicalStageLabel(d.labels),
         workOrderCount: d.workOrderCount,
         contractorCount: d.contractors.size,
         totalValue: d.totalValue,
+        sheet_link: sheetLinksByDivisionKey.get(stageLabelKey(pickCanonicalStageLabel(d.labels))) || '',
       }))
       .sort((a, b) => a.division.localeCompare(b.division));
 
