@@ -1,6 +1,10 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { handleApiError } from '../../../shared/api-errors';
+import {
+  buildUpdateExpressionParts,
+  prepareUpdatePayload,
+} from '../../../shared/field-schema';
 import { resolveWorkOrdersTable, workOrdersDocClient } from '../../dynamo-client';
 
 const docClient = workOrdersDocClient;
@@ -25,18 +29,11 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    const updateData = JSON.parse(event.body);
-    const updateExpressions: string[] = [];
-    const expressionAttributeNames: Record<string, string> = {};
-    const expressionAttributeValues: Record<string, unknown> = {};
+    const parsed = JSON.parse(event.body) as Record<string, unknown>;
+    const updateData = prepareUpdatePayload(parsed);
 
-    Object.keys(updateData).forEach((key) => {
-      if (key !== 'institutionId' && key !== 'action_id' && key !== 'created_at') {
-        updateExpressions.push(`#${key} = :${key}`);
-        expressionAttributeNames[`#${key}`] = key;
-        expressionAttributeValues[`:${key}`] = updateData[key];
-      }
-    });
+    const { updateExpressions, expressionAttributeNames, expressionAttributeValues } =
+      buildUpdateExpressionParts(updateData);
 
     if (updateExpressions.length === 0) {
       return {

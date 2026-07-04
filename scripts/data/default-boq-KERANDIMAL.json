@@ -1,0 +1,574 @@
+{
+  "work_order_type": "KERANDIMAL",
+  "file_slug": "KERANDIMAL",
+  "institutionId": "PABITRA001",
+  "items": [
+    {
+      "sl_no": 1,
+      "description_of_items": "Earth work excavation in foundation in hard soil with 50 mtr initial lead 1.5 m initial lift including rough dressing and breaking clods to 2 cm to 7 cm and laying in layers not exceeding 0.3 m in depth as per direction of Engineer-in-charge",
+      "unit": "cum",
+      "qty": 90.985,
+      "rate": 276.89,
+      "amount": 25192.84,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 2,
+      "description_of_items": "Filling foundation and plinth with sand watered and rammed as per direction of engineer-in-charge.",
+      "unit": "Cum",
+      "qty": 36.041,
+      "rate": 401.17,
+      "amount": 14458.57,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 3,
+      "description_of_items": "Cement concrete (1:4:8) with 4 cm size h.g metal as per direction of engineer-in-charge.",
+      "unit": "Cum",
+      "qty": 18.221,
+      "rate": 4994.81,
+      "amount": 91010.43,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 4,
+      "description_of_items": "Cement concrete (1:2:4) with 12 mm size h.g Chips as per direction of engineer-in-charge.",
+      "unit": "Cum",
+      "qty": 32.226,
+      "rate": 7074.6,
+      "amount": 227986.06,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 5,
+      "description_of_items": "Rigid and smooth centering and shuttering for RCC work including false work and dismentalling them after casting, cost of materials complete in Column beams, Roof slab, Plinth Bend",
+      "unit": "Sqm",
+      "qty": 294.147,
+      "rate": 541.47,
+      "amount": 159271.78,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 6,
+      "description_of_items": "Supplying, fitting and placing uncoated HYSD(TISCON) bar reinforcement complete as per drawing and technical specification including cutting, binding, bending and cost of binding wire.",
+      "unit": "Qtl.",
+      "qty": 24.005,
+      "rate": 7261.36,
+      "amount": 174308.95,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 7,
+      "description_of_items": "Brick work with C.B. Brick 25cm x 12cm x 8cm size having crushing strength not less than 75kg/cm2 with dimensional tolerance +/- 8% in cement mortar (1:6) in foundation & plinth etc. complete as per the Engineer-in-charge.",
+      "unit": "Cum",
+      "qty": 63.534,
+      "rate": 4849.2,
+      "amount": 308089.07,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 8,
+      "description_of_items": "12mm thick cement plaster (1:6) over brick masonary",
+      "unit": "Sqm",
+      "qty": 394.947,
+      "rate": 173.34,
+      "amount": 68460.11,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 9,
+      "description_of_items": "20mm thick cement plaster (1:6) over stone masonary",
+      "unit": "Sqm",
+      "qty": 39.06,
+      "rate": 287.62,
+      "amount": 11234.44,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 10,
+      "description_of_items": "Random Rubble stone masonary in cement mortar (1:6) in foundation and plinth etc complete as per the direction of the Engineer-incharge.",
+      "unit": "Cum",
+      "qty": 34.137,
+      "rate": 4288.74,
+      "amount": 146404.72,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 11,
+      "description_of_items": "Filling F & P with excavated materials, moorum including watering and ramming as directed by the engineer-in-charge",
+      "unit": "cum",
+      "qty": 90.985,
+      "rate": 153.83,
+      "amount": 13996.22,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 12,
+      "description_of_items": "White washing three coats with shell lime",
+      "unit": "Sqm",
+      "qty": 248.337,
+      "rate": 23.34,
+      "amount": 5796.19,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 13,
+      "description_of_items": "Distemepring two coat to pillar and walls",
+      "unit": "Sqm",
+      "qty": 58.26,
+      "rate": 25.96,
+      "amount": 1512.43,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 14,
+      "description_of_items": "Earth work in hard soil or gravelly soil with 50m initial lead and 1.5m initial lift including rought dressing and breaking clods to maximum 5cm 5cm to 7cm and laying in layers not exceeding 0.3m in depth and as per direction of the Engineer-In-Charge.",
+      "unit": "cum",
+      "qty": 30.0,
+      "rate": 230.74,
+      "amount": 6922.2,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 15,
+      "description_of_items": "Dry brick rammed to 10 cm thickness",
+      "unit": "Sqm",
+      "qty": 33.3,
+      "rate": 198.32,
+      "amount": 6604.06,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 16,
+      "description_of_items": "2.5 cm A.S flooring with C.C(1:2:4) includijg punning",
+      "unit": "Sqm",
+      "qty": 33.3,
+      "rate": 345.4,
+      "amount": 11501.82,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 17,
+      "description_of_items": "Priming Iron door & window",
+      "unit": "Sqm",
+      "qty": 14.256,
+      "rate": 72.6,
+      "amount": 1034.99,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 18,
+      "description_of_items": "Painting 2 coats on Iron door with paint",
+      "unit": "Sqm",
+      "qty": 14.256,
+      "rate": 178.2,
+      "amount": 2540.42,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 19,
+      "description_of_items": "Earth work in slushy soil (in water upto 0.6m depth requiring the aid of pans and vessels) with in 50m initial lead and 1.5m initial lift as per approved by the Department.",
+      "unit": "cum",
+      "qty": 30.0,
+      "rate": 236.11,
+      "amount": 7083.3,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 20,
+      "description_of_items": "De-watering of foundation trench in slushy soil using 5 HP diesel pump on hire",
+      "unit": "Hr",
+      "qty": 24.0,
+      "rate": 80.0,
+      "amount": 1920.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 21,
+      "description_of_items": "Rough Stone dry packing in aprons and revetments with hard granite stone (15 cm to 30cm)",
+      "unit": "cum",
+      "qty": 4.05,
+      "rate": 1790.91,
+      "amount": 7253.19,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 22,
+      "description_of_items": "Supplying of 200 mm dia High Density Polytethylene Pipe (HDPE) PN-4(PE 80) of straight length of 6(six) meter for portable water suppliers conforming to IS-4985/2016 bearing ISI marks for required working pressure and the specification and manufacturer name should be prominenty marked on body of each pipe as per the latest Amendment of IS 4985. Pre & Post delivery Inspection are to be conducted and should be marked on body of each pipe and report is to be obtained from CIPET ,Bhubaneswar / EPM ,Orissa , Bhubaneswar necessary approval of authority including transporotation and laying at site all complete .",
+      "unit": "Mtr.",
+      "qty": 1956.0,
+      "rate": 620.8,
+      "amount": 1214284.8,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 23,
+      "description_of_items": "Supplying of 160 mm dia High Density Polytethylene Pipe (HDPE) (PE 80) pipe,of straight length of 6(six) meter for portable water suppliers conforming to IS-4985/2016 bearing ISI marks for required working pressure and the specification and manufacturer name should be prominenty marked on body of each pipe as per the latest Amendment of IS 4985. Pre & Post delivery Inspection are to be conducted and should be marked on body of each pipe and report is to be obtained from CIPET ,Bhubaneswar / EPM ,Orissa , Bhubaneswar necessary approval of authority including transporotation and laying at site all complete .",
+      "unit": "Mtr.",
+      "qty": 3564.0,
+      "rate": 399.09,
+      "amount": 1422356.76,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 24,
+      "description_of_items": "Earthwork in excavation of foundation in hard soil such as Hard stiff clay,stiff black cotton,hard red earth, shales, moorum ordinary gravels etc within 50m. Initial lead and 1.5m. Initial lift including rough dressing and levelling the bed and depositing the excavated materials within initial lead at nearby the worksite for reuse including breaking clods and stacking rubble for spreading and leveling as the case may be etc complete as per direction of the Engineer-in-charge. (Excavation by mechanical means 60% & manually 40%) for HDPE Pipe line",
+      "unit": "Cum",
+      "qty": 3370.68,
+      "rate": 126.56,
+      "amount": 426593.26,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 25,
+      "description_of_items": "Filling in F&P with excavated materials in layers not exceeding 0.30m including breaking clods within 50m. initial lead including leveling the trenches as the case may be etc complete as per direction of the Engineer-in-charge.(Quantity by means of Mechanical 60% & mannually 40%) for HDPE Pipe line",
+      "unit": "Cum",
+      "qty": 3370.68,
+      "rate": 70.31,
+      "amount": 236992.51,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 26,
+      "description_of_items": "Cost of laying & fitting charges of under ground pipe line with 200 mm dia HDPE pipe PN-4 (PE 80) including all",
+      "unit": "Mtr.",
+      "qty": 1956.0,
+      "rate": 446.26,
+      "amount": 872884.56,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 27,
+      "description_of_items": "Cost of laying & fitting charges of under ground pipe line with 160 mm dia HDPE pipe PN-4(PE 80) including all",
+      "unit": "Mtr.",
+      "qty": 3564.0,
+      "rate": 325.83,
+      "amount": 1161258.12,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 28,
+      "description_of_items": "Cost of supplying and fixing in proper place and position including required size full threaded TVS nut bolt with CC(1:2:4) as per site condition.",
+      "unit": "No",
+      "qty": 12.0,
+      "rate": 50.0,
+      "amount": 600.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 29,
+      "description_of_items": "10 HP/7.50 KW Energy efficiency Monoblock pump set of total head 18 mtrs having discharge 1700 LPM with squirrel cage induction motor fitted with bronze impeller TB-2 of IS 318/1981, companion flanges & Class \"F\"insulation suitable for operation 415 volt +6%-15% 3 phase, 50Hz AC power supply suction/deliveery= 100mmx100mm with BEE 3 Star rated energy efficiency Pump & as per IS-9079/2002 with overall efficiency 62 to 65% of reputed brand having wide dealership net work for easy availability of spares confirming to IS specification as given below: a) Casing:FC 200 as per IS 210/1978 b) Impeller: Bronze grade LTB - 2 of IS 318/1981 c) Shaft: High carbon steel grade 40 c 8 of IS 1570(part 2) d) Gasket: As per IS 5120/1977. NB: Pump set to be tested at PTL, OLIC, Bhubaneswar at random at contractor's cost.",
+      "unit": "No",
+      "qty": 3.0,
+      "rate": 38059.0,
+      "amount": 114177.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 30,
+      "description_of_items": "Cost of 10 HP control panel with Auto Star Delta Starter, 63 Amp MCB, 5 KVAR Capacitor fitted inside the Irrigation Panel box with locking arrangement made out of 18 gauge CR sheet. NB: Starter will be sent to PTL, OLIC, Bhubaneswar at random for necessary testing at the contractor's cost.",
+      "unit": "No",
+      "qty": 3.0,
+      "rate": 14878.0,
+      "amount": 44634.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 31,
+      "description_of_items": "Motor hood cover of 18 gauge C.R. sheet(18\"x18\"x24\") with double coat painting over one coat primer so as to cover the motor",
+      "unit": "No",
+      "qty": 3.0,
+      "rate": 721.0,
+      "amount": 2163.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 32,
+      "description_of_items": "MS Base plate for fitting of pump as per sample",
+      "unit": "No",
+      "qty": 3.0,
+      "rate": 1004.0,
+      "amount": 3012.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 33,
+      "description_of_items": "MS Base plate for fitting of pannel as per sample",
+      "unit": "No",
+      "qty": 3.0,
+      "rate": 993.0,
+      "amount": 2979.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 34,
+      "description_of_items": "3 x 10 sqm Tarpodar Cable XLPE (Cross like polythylin) confirming to IS - 7098 (Part - II) including laying below 1 mtr of the ground & fitting the excavated materials including watering & ramming.",
+      "unit": "Mtr",
+      "qty": 90.0,
+      "rate": 113.0,
+      "amount": 10170.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 35,
+      "description_of_items": "Supply ,fittintg and placing of 100mmdia Nominal Bore GI pipes having wall thickness 4.5mm electrical resistance welded of medimum class confirming to IS-1239(part-I /2004) with latest amendments ,screwed at both ends as per IS-554 socketed at 1 end and other end protected with plastic threaded protector .The socket confirming to IS -1239 (Part-II/1992) with latest amendments in rendom length of 4 to 7 mtrs.Each pipe should bear ISI certification and manufacturers name /trade mark.",
+      "unit": "Mtr",
+      "qty": 54.0,
+      "rate": 1236.53,
+      "amount": 66772.62,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 36,
+      "description_of_items": "Letter writings over display Board including with enamelled paint .Including cost of materials as per the direction of the Engineer-in-charge.",
+      "unit": "No",
+      "qty": 3.0,
+      "rate": 2000.0,
+      "amount": 6000.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 37,
+      "description_of_items": "Labour charges for fitting ,fixing of suction, delivery fitting including M.S Tee set ,NR valve, Switch valve and Air release valve etc minor welding transportation of materials to site etc. including nut, bolt rubber insallation etc.",
+      "unit": "Set",
+      "qty": 3.0,
+      "rate": 5000.0,
+      "amount": 15000.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 38,
+      "description_of_items": "100mm dia C.I.screw base foot valve (Kirloskar make preferbely ) with ISI mark.",
+      "unit": "No",
+      "qty": 3.0,
+      "rate": 1159.34,
+      "amount": 3478.02,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 39,
+      "description_of_items": "100mm dia G.I. bend Is No 1239(Part-II/1992)",
+      "unit": "No",
+      "qty": 6.0,
+      "rate": 826.53,
+      "amount": 4959.18,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 40,
+      "description_of_items": "100mm dia G.I.flange IS No 6392/1971",
+      "unit": "No",
+      "qty": 30.0,
+      "rate": 436.41,
+      "amount": 13092.3,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 41,
+      "description_of_items": "100 mm C.I.N.R valve IS No 5312(Part-I) with ISI mark",
+      "unit": "No",
+      "qty": 3.0,
+      "rate": 6081.68,
+      "amount": 18245.04,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 42,
+      "description_of_items": "100mm dia C.I.sluice valve IS No 14846-2000(Part-I)",
+      "unit": "No",
+      "qty": 3.0,
+      "rate": 6897.12,
+      "amount": 20691.36,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 43,
+      "description_of_items": "50mm dia C.I.A..R Valve IS Mark 14845(SI)with 1 mtr long G.I.Short piece with saddle",
+      "unit": "No",
+      "qty": 3.0,
+      "rate": 2479.58,
+      "amount": 7438.74,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 44,
+      "description_of_items": "2000mm dia HDPE L-Bow (spigot design 6 kg) confirming to PL-R HDPE-IS 2016 F",
+      "unit": "No",
+      "qty": 3.0,
+      "rate": 1336.0,
+      "amount": 4008.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 45,
+      "description_of_items": "200x200x160 mm HDPE Tee (spigot design 6 kg) confirming to PL-R HDPE-IS 2016F",
+      "unit": "No",
+      "qty": 15.0,
+      "rate": 2658.69,
+      "amount": 39880.35,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 46,
+      "description_of_items": "200x200x2000 mm HDPE Equal Tee (spigot design 6 kg) confirming to PL-R HDPE-IS 2016F",
+      "unit": "No",
+      "qty": 3.0,
+      "rate": 2051.72,
+      "amount": 6155.16,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 47,
+      "description_of_items": "200mm dia HDPE end cap confirming to PL-R HDPE-IS 2016 F",
+      "unit": "No",
+      "qty": 3.0,
+      "rate": 295.16,
+      "amount": 885.48,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 48,
+      "description_of_items": "100x100x25 mm dia GI Tee for Priming with locking arrangement.",
+      "unit": "No",
+      "qty": 3.0,
+      "rate": 657.92,
+      "amount": 1973.76,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 49,
+      "description_of_items": "200x100mm HDPE (spigot design 6 kg) reducing socket",
+      "unit": "No",
+      "qty": 3.0,
+      "rate": 629.16,
+      "amount": 1887.48,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 50,
+      "description_of_items": "160mm dia HDPE end cap (spigot design 6 kg) confirming to PL-R HDPE-IS 2016 F",
+      "unit": "No",
+      "qty": 15.0,
+      "rate": 117.62,
+      "amount": 1764.3,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 51,
+      "description_of_items": "160 mm dia HDPE L-Bow confirming (spigot design 6 kg) to PL-R HDPE-IS 2016 F",
+      "unit": "No",
+      "qty": 3.0,
+      "rate": 761.21,
+      "amount": 2283.63,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 52,
+      "description_of_items": "160x160x160 mm HDPE Equal Tee (6 Kgf/sqm) confirming to PL-R HDPE-IS 2016F",
+      "unit": "No",
+      "qty": 6.0,
+      "rate": 973.15,
+      "amount": 5838.9,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 53,
+      "description_of_items": "200x160mm HDPE (spigot design 6 kg) reducing socket",
+      "unit": "No",
+      "qty": 3.0,
+      "rate": 629.16,
+      "amount": 1887.48,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 54,
+      "description_of_items": "150 mm butterfly valve",
+      "unit": "No",
+      "qty": 15.0,
+      "rate": 10252.63,
+      "amount": 153789.45,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 55,
+      "description_of_items": "160 mm slipon flange",
+      "unit": "No",
+      "qty": 30.0,
+      "rate": 324.01,
+      "amount": 9720.3,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 56,
+      "description_of_items": "160x160x 110 mm dia weldless G.I.Tee (3.6mm thickness) with bend, closing and opening arrangement of reputed brand including all cost, conveyance, cess etc complete.",
+      "unit": "No",
+      "qty": 71.0,
+      "rate": 4959.16,
+      "amount": 352100.36,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 57,
+      "description_of_items": "Cost of welding, for fitting of G.I.pipe ,G.I.bend, G.I.flange etc.",
+      "unit": "LS",
+      "qty": 3.0,
+      "rate": 4000.0,
+      "amount": 12000.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 58,
+      "description_of_items": "Cost of 1 Nos Iron gate with locking arrangement & 2 Nos ventilator fully painted",
+      "unit": "kg",
+      "qty": 360.0,
+      "rate": 150.0,
+      "amount": 54000.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 59,
+      "description_of_items": "Documentation for Water sharing agreement, Electrical agreement of Pani panchayat, list of Photographs (Pre Installation & Post Installation) power supply work such i.e sub station, H.T Line , L.T Line and water trialed from distribution box etc.",
+      "unit": "No.",
+      "qty": 3.0,
+      "rate": 1000.0,
+      "amount": 3000.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 60,
+      "description_of_items": "Construction of 3 phase 11 KV line as per REC standard confirming to RE Rules 1956 with 300 Kg 9 M long PSC Pole support in 60 M span, 55 Sqmm Conductor, 11 KV \"V\" Cross arm , with required No.of 11 KV T & C Disc.Insulators & 11 KV Pin Insulators, Carping & Padding of Poles, Danger Board at each Pole, Anti Climbing Devices, Stay Set at Bending point & Double Stay at end point with 18 mm G.I. H.T Stay, concreting of Stay with Anchor plate, guarding at Road crossings etc.complete as per direction ,transpotation,inspection & commissioning etc.complete as per TPSODL estimate",
+      "unit": "KM",
+      "qty": 0.91,
+      "rate": 470531.0,
+      "amount": 428183.21,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 61,
+      "description_of_items": "Construction & erection of 11 / 0.416 KV, 25 KVA, (3 star rated transformer) D.P.Substation confirming to RE Rules 1956, mounted on 2.44 Mtr long structure , supported in 300 Kg 9 Mtr long PSC Pole, transformer hard channel & top channel made of 2.8 M long 100 x 50 x 6 mm G.I.Channel, Transformer belting on 2.80 M long 50 x 50 x 5 mm G.I.Angle, (all REC SPN.Std.F-3) with all accessories like 3 pole 11 KV HG Fuse(F-5) & A.B.Switches(F-9) both mounted on 2.8 M long 75 x 40 x 6 mm G.I Channel and supported by 1.0 M long 50 x 50 x 5 mm G.I.Angle , with 3 No. 11 KV Lightening Arrestors & Distribution box for 25 KVA S/S, Pipe earthing (F-2) , including cost of 50 Sqmm 3.5 Core HDPE Cable carpping & padding of Poles, Anti Climbing Devices & all other necessary fittings i.e required size Nuts & Bolts, Brackets, Cable, Cable Sockets, M.S grill gate etc.including metal & sand spreading with cost of all materials, labour , transportation complete as per the estimate of TPSODL. with liasioning for testing inspection & commissioning.",
+      "unit": "No",
+      "qty": 3.0,
+      "rate": 296895.0,
+      "amount": 890685.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 62,
+      "description_of_items": "Electrical Earthing with 40 mm dia medium duty Gl earthing pipe each 3 m long with installation including cost of all materials like Gl flange chorcoat, salt etc. as required as per I.E Rule",
+      "unit": "No",
+      "qty": 6.0,
+      "rate": 4372.0,
+      "amount": 26232.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 63,
+      "description_of_items": "Labour charges for electrical installation with supply of electrical petty materials like 4 sq mm flexible wire, Black tape, Fuse wire,Condute pipe etc.",
+      "unit": "Set",
+      "qty": 3.0,
+      "rate": 3000.0,
+      "amount": 9000.0,
+      "boq_type": "service"
+    }
+  ]
+}

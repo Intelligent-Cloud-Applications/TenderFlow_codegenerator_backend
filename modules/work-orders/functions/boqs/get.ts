@@ -20,6 +20,20 @@ const SEARCH_FIELDS = ['boq_id', 'boqNumber', 'woNumber', 'work_order_number', '
 
 const HEADERS = HEADERS_JSON;
 
+/** boq_id sort keys may use slashes (UI) or hyphens (seed); try both prefix forms. */
+function boqIdPrefixesForWorkOrder(workOrderNumber: string): string[] {
+  const wo = workOrderNumber.trim();
+  if (!wo) return [];
+  const hyphenated = wo.replace(/\//g, '-');
+  const keys = wo === hyphenated ? [wo] : [wo, hyphenated];
+  const prefixes = new Set<string>();
+  for (const key of keys) {
+    prefixes.add(`${key}-`);
+    prefixes.add(`BOQ-${key}-`);
+  }
+  return [...prefixes];
+}
+
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
     const institutionId = event.pathParameters?.institutionId;
@@ -57,9 +71,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     // List BOQs for a specific work order — use sort-key prefix (boq_id is the table sort key;
     // begins_with on boq_id must be in KeyConditionExpression, not FilterExpression).
     if (institutionId && workOrderNumber) {
-      const woPrefix = `${workOrderNumber}-`;
-      const legacyPrefix = `BOQ-${workOrderNumber}-`;
-
       const queryByPrefix = (prefix: string) => docClient.send(new QueryCommand({
         TableName: TABLE_NAME,
         KeyConditionExpression: 'institutionId = :i AND begins_with(boq_id, :woPrefix)',
@@ -71,11 +82,12 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         ExclusiveStartKey: list.exclusiveStartKey,
       }));
 
-      let res = await queryByPrefix(woPrefix);
-      let items = (res.Items ?? []) as Record<string, unknown>[];
+      let res: Awaited<ReturnType<typeof queryByPrefix>> | undefined;
+      let items: Record<string, unknown>[] = [];
 
-      if (items.length === 0 && !list.exclusiveStartKey) {
-        res = await queryByPrefix(legacyPrefix);
+      for (const prefix of boqIdPrefixesForWorkOrder(workOrderNumber)) {
+        if (items.length > 0) break;
+        res = await queryByPrefix(prefix);
         items = (res.Items ?? []) as Record<string, unknown>[];
       }
 
@@ -97,7 +109,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       return {
         statusCode: 200,
         headers: HEADERS,
-        body: formatListResponse(items, res.LastEvaluatedKey, list),
+        body: formatListResponse(items, res?.LastEvaluatedKey, list),
       };
     }
 

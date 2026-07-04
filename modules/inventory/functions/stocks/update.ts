@@ -2,12 +2,21 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
 import { handleApiError } from '../../../shared/api-errors';
+import {
+  buildUpdateExpressionParts,
+  prepareUpdatePayload,
+} from '../../../shared/field-schema';
 
 const docClient = inventoryDocClient;
 
 const TABLE_NAME = process.env.STAGE === 'prod' 
   ? process.env.STOCKS_TABLE 
   : process.env.BETA_STOCKS_TABLE;
+
+const HEADERS = {
+  'Content-Type': 'application/json',
+  'Access-Control-Allow-Origin': '*',
+};
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
@@ -17,27 +26,15 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     if (!institutionId || !stockId || !event.body) {
       return {
         statusCode: 400,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-        },
+        headers: HEADERS,
         body: JSON.stringify({ error: 'institutionId, stock_id and request body are required' }),
       };
     }
 
-    const updateData = JSON.parse(event.body);
-    
-    const updateExpressions: string[] = [];
-    const expressionAttributeNames: Record<string, string> = {};
-    const expressionAttributeValues: Record<string, any> = {};
+    const updateData = prepareUpdatePayload(JSON.parse(event.body) as Record<string, unknown>);
 
-    Object.keys(updateData).forEach((key) => {
-      if (key !== 'institutionId' && key !== 'stock_id') {
-        updateExpressions.push(`#${key} = :${key}`);
-        expressionAttributeNames[`#${key}`] = key;
-        expressionAttributeValues[`:${key}`] = updateData[key];
-      }
-    });
+    const { updateExpressions, expressionAttributeNames, expressionAttributeValues } =
+      buildUpdateExpressionParts(updateData);
 
     const result = await docClient.send(new UpdateCommand({
       TableName: TABLE_NAME,
@@ -53,10 +50,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     return {
       statusCode: 200,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-      },
+      headers: HEADERS,
       body: JSON.stringify(result.Attributes),
     };
   } catch (error) {

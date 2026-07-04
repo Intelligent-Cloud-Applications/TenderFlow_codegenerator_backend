@@ -2,6 +2,8 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, PutCommand } from '@aws-sdk/lib-dynamodb';
 import { handleApiError } from '../../../shared/api-errors';
+import { coalesceToSnakeCase, pickCoalesced } from '../../../shared/field-schema';
+import { validateWrite } from '../../../shared/schemas';
 
 const client = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(client);
@@ -49,12 +51,12 @@ function resolveInstitutionId(
   return raw ? stripWrappingQuotes(raw) : undefined;
 }
 
-/** `boqNumber` / `boq_id` = explicit, or `${work_order_number}-${serialNumber}`. */
 function buildBoqNumber(row: Record<string, unknown>, wo: string): string | undefined {
-  const explicit = String(row.boqNumber ?? row.boq_id ?? '').trim();
+  const explicit = String(pickCoalesced(row, 'boq_id') ?? '').trim();
   if (explicit) return explicit;
-  const serial = row.serialNumber != null ? String(row.serialNumber).trim() : '';
-  if (wo && serial) return `${wo}-${serial}`;
+  const serial = pickCoalesced(row, 'sl_no');
+  const serialStr = serial != null ? String(serial).trim() : '';
+  if (wo && serialStr) return `${wo}-${serialStr}`;
   return undefined;
 }
 
@@ -93,114 +95,116 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
 
     const sharedBoqDate =
-      typeof parsed.boqDate === 'string' ? parsed.boqDate : undefined;
+      typeof pickCoalesced(parsed, 'boq_date') === 'string'
+        ? (pickCoalesced(parsed, 'boq_date') as string)
+        : undefined;
     let sharedBoqType: BoqType = 'supply';
-    if (parsed.boqType != null && String(parsed.boqType).length > 0) {
-      if (!ALLOWED_TYPES.includes(parsed.boqType as BoqType)) {
+    const parsedSharedType = pickCoalesced(parsed, 'boq_type');
+    if (parsedSharedType != null && String(parsedSharedType).length > 0) {
+      if (!ALLOWED_TYPES.includes(parsedSharedType as BoqType)) {
         return {
           statusCode: 400,
           headers: HEADERS,
-          body: JSON.stringify({ error: `boqType must be one of: ${ALLOWED_TYPES.join(', ')}` }),
+          body: JSON.stringify({ error: `boq_type must be one of: ${ALLOWED_TYPES.join(', ')}` }),
         };
       }
-      sharedBoqType = parsed.boqType as BoqType;
+      sharedBoqType = parsedSharedType as BoqType;
     }
 
     const now = new Date().toISOString();
     const results: Record<string, unknown>[] = [];
 
     for (let i = 0; i < rows.length; i++) {
-      const row = rows[i];
-      const wo = String(row.work_order_number ?? row.woNumber ?? '').trim();
+      const row = coalesceToSnakeCase(rows[i], { deep: true });
+      const wo = String(row.work_order_number ?? '').trim();
       if (!wo) {
         return {
           statusCode: 400,
           headers: HEADERS,
           body: JSON.stringify({
-            error: 'work_order_number or woNumber is required',
+            error: 'work_order_number is required',
             index: i,
           }),
         };
       }
 
-      const boqNumber = buildBoqNumber(row, wo);
+      const boqNumber = buildBoqNumber(rows[i], wo);
       if (!boqNumber) {
         return {
           statusCode: 400,
           headers: HEADERS,
           body: JSON.stringify({
-            error: 'boqNumber is required, or provide serialNumber with work_order_number to form {wo}-{serial}',
+            error: 'boq_id is required, or provide sl_no with work_order_number to form {wo}-{serial}',
             index: i,
           }),
         };
       }
 
-      const rowBoqType = (row.boqType ?? row.boq_type) as BoqType | undefined;
-      const boqType = rowBoqType ?? sharedBoqType;
-      if (!ALLOWED_TYPES.includes(boqType)) {
+      const rowBoqType = (row.boq_type as BoqType | undefined) ?? sharedBoqType;
+      if (!ALLOWED_TYPES.includes(rowBoqType)) {
         return {
           statusCode: 400,
           headers: HEADERS,
           body: JSON.stringify({
-            error: `boqType must be one of: ${ALLOWED_TYPES.join(', ')}`,
+            error: `boq_type must be one of: ${ALLOWED_TYPES.join(', ')}`,
             index: i,
           }),
         };
       }
 
-      const qty = parseNum(row.qty ?? row.quantity);
+      const qty = parseNum(row.quantity);
       const amount = parseNum(row.amount);
       const rate = parseNum(row.rate);
-      const itemDescription =
-        (row.itemDescription as string | undefined) ??
-        (row.description as string | undefined) ??
-        (row.item_description as string | undefined);
-      const serialNumber = row.serialNumber != null
-        ? String(row.serialNumber).trim()
-        : (row.sl_no != null ? String(row.sl_no).trim() : undefined);
-      const ocrFields = row.ocr_fields ?? row.ocrFields;
-      const selectionType = row.selection_type ?? row.selectionType;
-      const itemId = row.itemId ?? row.item_id;
-      const groupId = row.groupId ?? row.group_id;
-      const groupItemDetails = row.group_item_details ?? row.groupItemDetails;
+      const itemDescription = row.item_description as string | undefined;
+      const serialNumber = row.sl_no != null ? String(row.sl_no).trim() : undefined;
 
-      const item = {
-        ...row,
+      const item: Record<string, unknown> = {
         institutionId,
-        boqNumber,
-        boq_id: (row.boq_id as string | undefined) ?? boqNumber,
+        boq_id: boqNumber,
         work_order_number: wo,
-        woNumber: wo,
-        boqDate: (row.boqDate as string | undefined) ?? sharedBoqDate,
-        boqType,
-        boq_type: boqType,
-        itemDescription,
-        ...(itemDescription
-          ? { item_description: itemDescription, description: itemDescription }
-          : {}),
-        ...(qty !== undefined ? { qty, quantity: qty } : {}),
-        ...(amount !== undefined ? { amount } : {}),
-        ...(rate !== undefined ? { rate } : {}),
-        ...(serialNumber ? { serialNumber, sl_no: serialNumber } : {}),
-        ...(ocrFields && typeof ocrFields === 'object' ? { ocr_fields: ocrFields } : {}),
-        ...(selectionType !== undefined ? { selection_type: selectionType } : {}),
-        ...(itemId !== undefined ? { itemId, item_id: itemId } : {}),
-        ...(groupId !== undefined ? { groupId, group_id: groupId } : {}),
-        ...(groupItemDetails !== undefined
-          ? { group_item_details: groupItemDetails, groupItemDetails }
-          : {}),
+        boq_type: rowBoqType,
         created_at: (row.created_at as string | undefined) ?? now,
         updated_at: now,
       };
 
+      const boqDate = (row.boq_date as string | undefined) ?? sharedBoqDate;
+      if (boqDate) item.boq_date = boqDate;
+      if (itemDescription) item.item_description = itemDescription;
+      if (qty !== undefined) item.quantity = qty;
+      if (amount !== undefined) item.amount = amount;
+      if (rate !== undefined) item.rate = rate;
+      if (serialNumber) item.sl_no = serialNumber;
+      if (row.ocr_fields && typeof row.ocr_fields === 'object') item.ocr_fields = row.ocr_fields;
+      if (row.selection_type !== undefined) item.selection_type = row.selection_type;
+      if (row.item_id !== undefined) item.item_id = row.item_id;
+      if (row.group_id !== undefined) item.group_id = row.group_id;
+      if (row.group_item_details !== undefined) item.group_item_details = row.group_item_details;
+      if (row.unit !== undefined) item.unit = row.unit;
+      if (row.status !== undefined) item.status = row.status;
+
+      const validated = validateWrite('boq_items', item);
+      if (!validated.success) {
+        return {
+          statusCode: 400,
+          headers: HEADERS,
+          body: JSON.stringify({
+            error: 'Schema validation failed',
+            entity: 'boq_items',
+            index: i,
+            message: validated.message,
+            details: validated.details,
+          }),
+        };
+      }
+
       await docClient.send(
         new PutCommand({
           TableName: TABLE_NAME,
-          Item: item,
+          Item: validated.data,
         }),
       );
 
-      results.push(item);
+      results.push(validated.data);
     }
 
     return {

@@ -13,7 +13,7 @@ const docClient = profileDocClient;
 const tableName = () =>
   process.env.STAGE === 'prod' ? process.env.PROFILE_TABLE! : process.env.BETA_PROFILE_TABLE!;
 
-const SEARCH_FIELDS = ['cognitoId', 'name', 'email', 'role', 'phone', 'department'];
+const SEARCH_FIELDS = ['cognitoId', 'name', 'item_name', 'email', 'email_id', 'role', 'phone', 'phone_number', 'department'];
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {

@@ -1,0 +1,43 @@
+{
+  "tableName": "beta_tenderflow_vendors",
+  "totalCount": 1,
+  "institutionCount": 1,
+  "fieldNames": [
+    "address",
+    "contact_number",
+    "created_at",
+    "email",
+    "gst_number",
+    "institutionId",
+    "updated_at",
+    "vendor_id",
+    "vendor_name"
+  ],
+  "duplicateFields": [],
+  "sampleItems": [
+    {
+      "updated_at": "2026-06-24T01:19:21.424Z",
+      "gst_number": "21AAAAA0000A1Z5",
+      "created_at": "2026-06-24T01:19:21.424Z",
+      "institutionId": "PABITRA001",
+      "address": "Plot 12, Industrial Area, Bhawanipatna",
+      "contact_number": "9876543210",
+      "vendor_name": "Seed Electricals Pvt Ltd",
+      "email": "vendor@seed-test.local",
+      "vendor_id": "SEED-VENDOR-001"
+    }
+  ],
+  "items": [
+    {
+      "updated_at": "2026-06-24T01:19:21.424Z",
+      "gst_number": "21AAAAA0000A1Z5",
+      "created_at": "2026-06-24T01:19:21.424Z",
+      "institutionId": "PABITRA001",
+      "address": "Plot 12, Industrial Area, Bhawanipatna",
+      "contact_number": "9876543210",
+      "vendor_name": "Seed Electricals Pvt Ltd",
+      "email": "vendor@seed-test.local",
+      "vendor_id": "SEED-VENDOR-001"
+    }
+  ]
+}

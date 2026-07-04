@@ -2,6 +2,11 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { handleApiError } from '../../../shared/api-errors';
+import {
+  buildUpdateExpressionParts,
+  pickCoalesced,
+  prepareUpdatePayload,
+} from '../../../shared/field-schema';
 
 const client = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(client);
@@ -52,143 +57,95 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    const updateData = JSON.parse(event.body) as {
-      boqNumber?: string;
-      boqDate?: string;
-      woNumber?: string;
-      boqType?: BoqType;
-      itemId?: string;
-      itemDescription?: string;
-      qty?: number;
-      quantity?: number;
-      unit?: string;
-      amount?: number;
-      groupId?: string;
-      groupItemDetails?: unknown;
-      [key: string]: unknown;
-    };
+    const parsed = JSON.parse(event.body) as Record<string, unknown>;
+    const updateData = prepareUpdatePayload(parsed, ['boq_id']);
 
-    const parsedQty = parseNum(updateData.qty ?? updateData.quantity);
+    const parsedQty = parseNum(pickCoalesced(parsed, 'quantity'));
     if (parsedQty !== undefined) {
-      updateData.qty = parsedQty;
       updateData.quantity = parsedQty;
     }
 
-    const normalizedDescription =
-      updateData.itemDescription
-      ?? updateData.item_description
-      ?? updateData.description;
+    const normalizedDescription = pickCoalesced(parsed, 'item_description');
     if (normalizedDescription !== undefined) {
-      updateData.itemDescription = normalizedDescription;
       updateData.item_description = normalizedDescription;
-      updateData.description = normalizedDescription;
     }
 
-    const normalizedSerial = updateData.serialNumber ?? updateData.sl_no;
+    const normalizedSerial = pickCoalesced(parsed, 'sl_no');
     if (normalizedSerial !== undefined) {
-      const serial = String(normalizedSerial).trim();
-      updateData.serialNumber = serial;
-      updateData.sl_no = serial;
+      updateData.sl_no = String(normalizedSerial).trim();
     }
 
-    const normalizedBoqType = (updateData.boqType ?? updateData.boq_type) as BoqType | undefined;
+    const normalizedBoqType = pickCoalesced(parsed, 'boq_type') as BoqType | undefined;
     if (normalizedBoqType) {
-      updateData.boqType = normalizedBoqType;
       updateData.boq_type = normalizedBoqType;
     }
 
-    const normalizedRate = parseNum(updateData.rate);
+    const normalizedRate = parseNum(parsed.rate);
     if (normalizedRate !== undefined) {
       updateData.rate = normalizedRate;
     }
 
-    const normalizedAmount = parseNum(updateData.amount);
+    const normalizedAmount = parseNum(parsed.amount);
     if (normalizedAmount !== undefined) {
       updateData.amount = normalizedAmount;
     }
 
-    const ocrFields = updateData.ocr_fields ?? updateData.ocrFields;
+    const ocrFields = pickCoalesced(parsed, 'ocr_fields');
     if (ocrFields && typeof ocrFields === 'object') {
       updateData.ocr_fields = ocrFields;
     }
 
-    const groupItemDetails =
-      updateData.group_item_details
-      ?? updateData.groupItemDetails;
+    const groupItemDetails = pickCoalesced(parsed, 'group_item_details');
     if (groupItemDetails !== undefined) {
       updateData.group_item_details = groupItemDetails;
-      updateData.groupItemDetails = groupItemDetails;
     }
 
-    const normalizedItemId = updateData.itemId ?? updateData.item_id;
+    const normalizedItemId = pickCoalesced(parsed, 'item_id');
     if (normalizedItemId !== undefined) {
-      updateData.itemId = normalizedItemId;
       updateData.item_id = normalizedItemId;
     }
 
-    const normalizedGroupId = updateData.groupId ?? updateData.group_id;
+    const normalizedGroupId = pickCoalesced(parsed, 'group_id');
     if (normalizedGroupId !== undefined) {
-      updateData.groupId = normalizedGroupId;
       updateData.group_id = normalizedGroupId;
     }
 
-    const normalizedSelectionType = updateData.selection_type ?? updateData.selectionType;
+    const normalizedSelectionType = pickCoalesced(parsed, 'selection_type');
     if (normalizedSelectionType !== undefined) {
       updateData.selection_type = normalizedSelectionType;
-      updateData.selectionType = normalizedSelectionType;
     }
 
-    const normalizedWo = updateData.woNumber ?? updateData.work_order_number;
+    const normalizedWo = pickCoalesced(parsed, 'work_order_number');
     if (normalizedWo !== undefined) {
-      updateData.woNumber = normalizedWo;
       updateData.work_order_number = normalizedWo;
     }
 
-    const boqNumber = updateData.boqNumber ?? boqId;
+    const boqNumber = String(pickCoalesced(parsed, 'boq_id') ?? boqId ?? '').trim();
     if (!boqNumber) {
       return {
         statusCode: 400,
         headers: HEADERS,
-        body: JSON.stringify({ error: 'boqNumber is required (body.boqNumber or path {boqId})' }),
+        body: JSON.stringify({ error: 'boq_id is required (body.boq_id or path {boqId})' }),
       };
     }
 
-    if (updateData.boqType) {
+    if (updateData.boq_type) {
       const allowedTypes: BoqType[] = ['supply', 'service', 'local_purchase'];
-      if (!allowedTypes.includes(updateData.boqType)) {
+      if (!allowedTypes.includes(updateData.boq_type as BoqType)) {
         return {
           statusCode: 400,
           headers: HEADERS,
-          body: JSON.stringify({ error: `boqType must be one of: ${allowedTypes.join(', ')}` }),
+          body: JSON.stringify({ error: `boq_type must be one of: ${allowedTypes.join(', ')}` }),
         };
       }
     }
-    
-    const updateExpressions: string[] = [];
-    const expressionAttributeNames: Record<string, string> = {};
-    const expressionAttributeValues: Record<string, any> = {};
 
-    Object.keys(updateData).forEach((key) => {
-      if (
-        key !== 'institutionId' &&
-        key !== 'boq_id' &&
-        key !== 'boqNumber' && // don't allow changing PK/SK mapping
-        key !== 'created_at' &&
-        key !== 'updated_at'
-      ) {
-        updateExpressions.push(`#${key} = :${key}`);
-        expressionAttributeNames[`#${key}`] = key;
-        expressionAttributeValues[`:${key}`] = updateData[key];
-      }
-    });
+    const { updateExpressions, expressionAttributeNames, expressionAttributeValues } =
+      buildUpdateExpressionParts(updateData);
 
     updateExpressions.push('#updated_at = :updated_at');
     expressionAttributeNames['#updated_at'] = 'updated_at';
     expressionAttributeValues[':updated_at'] = new Date().toISOString();
-    // keep canonical id fields in sync
-    updateExpressions.push('#boqNumber = :boqNumber');
-    expressionAttributeNames['#boqNumber'] = 'boqNumber';
-    expressionAttributeValues[':boqNumber'] = boqNumber;
 
     const result = await docClient.send(new UpdateCommand({
       TableName: TABLE_NAME,
@@ -207,7 +164,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       headers: HEADERS,
       body: JSON.stringify({
         message: 'BOQ updated successfully',
-        data: result.Attributes ?? { boqNumber },
+        data: result.Attributes ?? { boq_id: boqNumber },
       }),
     };
   } catch (error) {

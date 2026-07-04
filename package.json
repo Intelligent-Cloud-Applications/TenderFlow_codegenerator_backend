@@ -17,7 +17,24 @@
     "remove:inventory": "serverless remove --config serverless-inventory.yml",
     "remove:all": "npm run remove:work-orders && npm run remove:inventory",
     "logs": "serverless logs -f",
-    "invoke": "serverless invoke -f"
+    "invoke": "serverless invoke -f",
+    "schema:collect": "ts-node scripts/collect-beta-schema.ts",
+    "schema:embed-html": "node scripts/embed-beta-schema-html.js",
+    "beta:collect": "ts-node scripts/collect-beta-data.ts",
+    "beta:purge": "ts-node scripts/purge-beta-data.ts",
+    "beta:purge:confirm": "ts-node scripts/purge-beta-data.ts --confirm",
+    "beta:seed": "ts-node scripts/seed-beta-data.ts",
+    "beta:seed:confirm": "ts-node scripts/seed-beta-data.ts --confirm",
+    "beta:reset": "ts-node scripts/beta-data-reset.ts",
+    "beta:reset:confirm": "ts-node scripts/beta-data-reset.ts --confirm",
+    "beta:default-boq:parse": "python scripts/parse-default-boq-xlsx.py",
+    "default-boq:parse:all": "python scripts/parse-default-boq-xlsx.py --all",
+    "beta:default-boq:seed": "ts-node scripts/seed-default-boq-table.ts",
+    "beta:default-boq:seed:all": "ts-node scripts/seed-default-boq-table.ts --all",
+    "prod:default-boq:seed": "ts-node scripts/seed-default-boq-table.ts --prod",
+    "prod:default-boq:seed:all": "ts-node scripts/seed-default-boq-table.ts --prod --all",
+    "test": "jest",
+    "test:schema": "jest __tests__/schema-validation.test.ts"
   },
   "keywords": [
     "tenderflow",
@@ -34,13 +51,19 @@
     "@aws-sdk/client-dynamodb": "^3.0.0",
     "@aws-sdk/lib-dynamodb": "^3.0.0",
     "@types/aws-lambda": "^8.10.0",
+    "@types/jest": "^30.0.0",
     "@types/node": "^20.0.0",
+    "dotenv": "^17.4.2",
+    "jest": "^30.4.2",
     "serverless": "^3.38.0",
     "serverless-dotenv-plugin": "^6.0.0",
     "serverless-esbuild": "^1.50.0",
     "serverless-plugin-common-excludes": "^4.0.0",
     "serverless-plugin-include-dependencies": "^5.0.0",
-    "typescript": "^5.0.0"
+    "ts-jest": "^29.4.11",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.0.0",
+    "zod": "^4.4.3"
   },
   "dependencies": {
     "@aws-sdk/client-cognito-identity": "^3.0.0",
@@ -50,6 +73,7 @@
     "@aws-sdk/client-textract": "^3.0.0",
     "@aws-sdk/lib-dynamodb": "^3.0.0",
     "@aws-sdk/s3-request-presigner": "^3.0.0",
-    "jimp": "^0.22.12"
+    "jimp": "^0.22.12",
+    "zod": "^3.25.76"
   }
 }

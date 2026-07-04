@@ -2,6 +2,7 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DeleteCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
 import { handleApiError } from '../../../shared/api-errors';
+import { resolveIssueKeys } from './params';
 
 const docClient = inventoryDocClient;
 
@@ -16,8 +17,7 @@ const HEADERS = {
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
-    const institutionId = event.pathParameters?.institutionId;
-    const issueId = event.pathParameters?.issueId;
+    const { institutionId, issueId } = resolveIssueKeys(event);
 
     if (!institutionId || !issueId) {
       return {

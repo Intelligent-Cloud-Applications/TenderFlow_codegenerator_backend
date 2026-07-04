@@ -1,0 +1,277 @@
+{
+  "work_order_type": "RWES",
+  "file_slug": "RWES",
+  "institutionId": "PABITRA001",
+  "items": [
+    {
+      "sl_no": 1,
+      "description_of_items": "Re-wiring to light with 2x1.5+1.0 sqmm cu wire - Group A (1.17.1)",
+      "unit": "Point",
+      "qty": 15.0,
+      "rate": 273.39,
+      "amount": 4100.85,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 2,
+      "description_of_items": "Re-wiring to light with 2x1.5+1.0 sqmm cu wire - Group B (1.17.2)",
+      "unit": "Point",
+      "qty": 10.0,
+      "rate": 303.82,
+      "amount": 3038.2,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 3,
+      "description_of_items": "Re-wiring to light with 2x1.5+1.0 sqmm cu wire - Group C (1.17.3)",
+      "unit": "Point",
+      "qty": 6.0,
+      "rate": 334.26,
+      "amount": 2005.56,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 4,
+      "description_of_items": "Re-wiring to Fan with 2x1.5+1.0 sqmm cu wire - Group B (1.17.2)",
+      "unit": "Point",
+      "qty": 6.0,
+      "rate": 303.82,
+      "amount": 1822.92,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 5,
+      "description_of_items": "Re-wiring to Call Bell with 2x1.5+1.0 sqmm cu wire - Group B (1.17.2)",
+      "unit": "Point",
+      "qty": 2.0,
+      "rate": 303.82,
+      "amount": 607.64,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 6,
+      "description_of_items": "Re-wiring to Exhaust fan with 2x1.5+1.0 sqmm cu wire - Group B (1.17.2)",
+      "unit": "Point",
+      "qty": 3.0,
+      "rate": 303.82,
+      "amount": 911.46,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 7,
+      "description_of_items": "S/F of Angle holder replacing Ceiling Rose (1.29-1.28)",
+      "unit": "Each",
+      "qty": 9.0,
+      "rate": 22.57,
+      "amount": 203.13,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 8,
+      "description_of_items": "S/F of 5A Switch & 5A Socket outlet of ISI marked on existing board (1.25.1+1.25.4)",
+      "unit": "Each",
+      "qty": 4.0,
+      "rate": 106.83,
+      "amount": 427.32,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 9,
+      "description_of_items": "S/F of metal box of 180mm x 100mm x 60mm deep (Normal size) in recess with suitable size of phenolic laminated sheet cover in front including providing & fixing 3 pin 15/16 amp. piano type switch & Socket, connection, painting etc as required (1.27)",
+      "unit": "Each",
+      "qty": 3.0,
+      "rate": 495.49,
+      "amount": 1486.47,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 10,
+      "description_of_items": "S/F of computer board consisting of 3nos of 5amp plug and switch and 6amp mini MCB, complete with wiring on (200mmx250mmx75mm) deep M.S. box with B.K. cover. (1.25.1+1.25.4)x3+1.24.9+2.6.1",
+      "unit": "Each",
+      "qty": 1.0,
+      "rate": 716.89,
+      "amount": 716.89,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 11,
+      "description_of_items": "S/F of 1 no of 3 pin 15A/6 amp. Socket, 1 no of switch & 1 no of 15/16A top with Modular Mini MCB, in (180mm x 100mm x 60mm) deep M.S. box with B.K. cover with connection, painting etc as required for Inverter connection",
+      "unit": "Each",
+      "qty": 1.0,
+      "rate": 610.59,
+      "amount": 610.59,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 12,
+      "description_of_items": "Re-Wiring for circuit/sub-main wiring along with earth wire with following sizes of PVC insulated single core multistrand copper conductor with ISI marked conforming to IS-694/1990 in 20mm dia non metallic heavy duty flexible conduit 1.6mm in recessed PVC conduit as required (Make of wire - Finolex/L&T/Anchor/Havells/V-guard/Kei/Gloster) Inverter wiring (1x1.5sqmm)",
+      "unit": "Mtrs",
+      "qty": 90.0,
+      "rate": 58.89,
+      "amount": 5300.1,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 13,
+      "description_of_items": "Re-Wiring for circuit/sub-main wiring along with earth wire with following sizes of PVC insulated single core multistrand copper conductor with ISI marked conforming to IS-694/1990 in 20mm dia non metallic heavy duty flexible conduit 1.6mm in recessed PVC conduit as required (Make of wire - Finolex/L&T/Anchor/Havells/V-guard/Kei/Gloster) 2x1.5+1.5 (1.8.1)",
+      "unit": "Mtrs",
+      "qty": 80.0,
+      "rate": 128.03,
+      "amount": 10242.4,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 14,
+      "description_of_items": "-do- 2x2.5+1x1.5 (1.8.2)",
+      "unit": "Mtrs",
+      "qty": 90.0,
+      "rate": 141.85,
+      "amount": 12766.5,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 15,
+      "description_of_items": "-do- 2x4+1x1.5 (1.8.3)",
+      "unit": "Mtrs",
+      "qty": 30.0,
+      "rate": 159.06,
+      "amount": 4771.8,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 16,
+      "description_of_items": "S/F of 'B/C/D' series SP MCB of 5-32A amp rating (As per direction of engineer in charge) 240Volt for lighting and other loads in the existing MCB Distribution board ISI marked complete with connection, testing and commissioning etc as required single pole (SP) (2.6.1)",
+      "unit": "Each",
+      "qty": 4.0,
+      "rate": 143.36,
+      "amount": 573.44,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 17,
+      "description_of_items": "S/F of 'B/C/D' series DP MCB of 5-32A amp rating (As per direction of engineer in charge) 240Volt for lighting and other loads in the existing Distribution board ISI marked complete with connection, testing and commissioning etc. as required (2.6.2a)",
+      "unit": "Each",
+      "qty": 3.0,
+      "rate": 358.85,
+      "amount": 1076.55,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 18,
+      "description_of_items": "Supply, Installation testing & commissioning of Main Switches (IS13947 part 3/1993) of following coopacity on existing surface/wall mounting & complete with H.R.C fuse links, inter connections earthing etc as required as per direction of Engineer Incharge (Make-Seimens/HPL/Anchor/L&T/Havells/C&S/R.K.) S/F of 63A ICDP main switch with MS box of 250mmx300mmx60mm deep (2.15A)+(1.24.16)",
+      "unit": "Each",
+      "qty": 1.0,
+      "rate": 2416.58,
+      "amount": 2416.58,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 19,
+      "description_of_items": "Earthing with G.I. Earth pipe 3 mtr Long 40mm dia ISI marked including accessories & providing masonary enclosure with cover plate having locking arrangement & watering pipe with charcoal & salt as required (3.2)",
+      "unit": "Set",
+      "qty": 1.0,
+      "rate": 2781.67,
+      "amount": 2781.67,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 20,
+      "description_of_items": "Supply & laying 6 SWG G.I. wire in recess for loop earthing as required (3.17)",
+      "unit": "Mtrs",
+      "qty": 7.0,
+      "rate": 66.82,
+      "amount": 467.74,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 21,
+      "description_of_items": "S/F of 300 Exhaust fan with all accessories and connections (Make Usha-Aero Clean Plus DBB/Polycab-Fresh on DBB/Crompton-Trans Air9\" reversible/Havells-Ventil Air DS(HS)/Anchor-Anmol Delus R/Orient-Power Flow DBB)",
+      "unit": "Each",
+      "qty": 2.0,
+      "rate": 3409.5,
+      "amount": 6819.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 22,
+      "description_of_items": "S/F of Call bell/Buzzer (Ding dong type) ISI marked suitable for DC/AC single phase 230 volts complete as required (1.30)",
+      "unit": "Each",
+      "qty": 2.0,
+      "rate": 136.47,
+      "amount": 272.94,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 23,
+      "description_of_items": "S/F of 18-25 wt. LED single strip tube. Light fitting with all accessories & connection (make Havells/HPL/Crompton/Polycab/PAC/Orient/Panasonic)",
+      "unit": "Each",
+      "qty": 7.0,
+      "rate": 723.89,
+      "amount": 5067.23,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 24,
+      "description_of_items": "S/F of 1200mm A.C. Ceiling fan (1 Star) with all accessories and connections without fan regulator (Make: Usha-Striker One/Neo/Crompton-HS/Havells-Samrat ES/Anchor-Turbo Speed Star/Orient-Summer Breeze Pro/Great White-ALDOUS/Pollycab-Vital HS)",
+      "unit": "Each",
+      "qty": 4.0,
+      "rate": 3240.94,
+      "amount": 12963.76,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 25,
+      "description_of_items": "S/F of 60 wt. LED St. Light fitting with LED Electronic driver with all accessories & connection (Make-Crompton/Phillips/HPL/Polycab/Havells Orient/Panasonic)",
+      "unit": "Each",
+      "qty": 1.0,
+      "rate": 7868.74,
+      "amount": 7868.74,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 26,
+      "description_of_items": "S/F of 12w Watt LED Bulb",
+      "unit": "Each",
+      "qty": 6.0,
+      "rate": 284.54,
+      "amount": 1707.24,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 27,
+      "description_of_items": "Provision of Armoured cable size 2x6sqmm (15)",
+      "unit": "Mtrs",
+      "qty": 30.0,
+      "rate": 93.0,
+      "amount": 2790.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 28,
+      "description_of_items": "Laying of MV cable upto 25sqmm in ground (5.1.1)",
+      "unit": "Mtrs",
+      "qty": 25.0,
+      "rate": 154.18,
+      "amount": 3854.5,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 29,
+      "description_of_items": "Supply & Installation of 30 W Semi Integrated type Solar street lights having 80 Wp or more highly efficient Monocrystalline PV module & 12.8V 30Ah or more Lithium Ferrophosphate (LiFePo4) Battery having BIS, die cast aluminium housing luminaire housing (Theft retardant type), MPPT charge controller >92% efficiency & PIR Sensor. Initial lumen output >4800 lumen, CCT 6000K (+/-500K), lumen efficacy >160 lm/w as per LM 79 report of NABL lab. LED chip OSRAM/NISCHIA/CREE/SEOUL Semiconductor with lenses. System with 2 days (24Hrs) backup in dimming mode via PIR sensor; battery kept inside luminaire; Mono Crystalline Panel (Made in India), Multi purpose SA bracket mounted on ARM in south direction. IP 66 protection, IK 08. 5-year warranty on complete lighting system. Toll-free service within 100-150 KM of project site. (Make-Panasonic/Havells/Crompton/Philips/Wipro)",
+      "unit": "LS",
+      "qty": 2.0,
+      "rate": 35537.0,
+      "amount": 71074.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 30,
+      "description_of_items": "Supply & Installation of 6 mtr long hot dip galvanized Octagonal pole having base dia of 155 mm and top dia of 70 mm and plate thickness of 4 mm or more complete with base plate 250x250x16mm & 4 nos. J-type En 8 grade foundation bolts M24X750mm to withstand 180 KM/HR wind speed. Pole must withstand 180 KM/Hr wind speed considering weight and wind expose area of one no. Semi Integrated Solar light at height of 6 mtr above ground. Octagonal Pole and EN8 grade fdn bolts must be manufactured by Octagonal pole manufacturing company; brackets & EN8 fdn bolts manufactured by third party not acceptable. (Make: Utkarsh/RR Ispat/Vakrangee)",
+      "unit": "LS",
+      "qty": 3.0,
+      "rate": 28258.88,
+      "amount": 84776.64,
+      "boq_type": "service"
+    }
+  ]
+}

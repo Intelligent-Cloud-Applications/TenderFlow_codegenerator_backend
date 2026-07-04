@@ -1,24 +1,115 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
-import { GetCommand } from '@aws-sdk/lib-dynamodb';
+import { GetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
 import {
+  buildCreatedAtFilter,
   buildOperationLocationFilter,
-  formatListResponse,
+  formatOffsetListResponse,
   HEADERS_JSON,
+  itemMatchesCaseInsensitiveSearch,
+  matchesOperationLocation,
+  mergeFilterExpressions,
   parseListQuery,
   parseOptionalSingleLoc,
-  queryByInstitution,
+  readOperationLocation,
   scanTable,
+  type ExtraFilter,
 } from '../../../shared/list-params';
 import { handleApiError } from '../../../shared/api-errors';
+import { enrichRequisitionDetail, wantsRequisitionDetail } from '../../../shared/requisition-detail';
 import { resolveRequisitionKeys } from './params';
+
 const docClient = inventoryDocClient;
 
 const TABLE_NAME = process.env.STAGE === 'prod'
   ? process.env.STOCK_REQUISITION_TABLE
   : process.env.BETA_STOCK_REQUISITION_TABLE;
 
-const SEARCH_FIELDS = ['requisition_id', 'status'];
+const SEARCH_FIELDS = [
+  'requisition_id',
+  'requisition_number',
+  'requisition_no',
+  'status',
+  'linked_work_order',
+  'group_name',
+  'requesting_location',
+  'site_name',
+];
+
+function readQueryFilter(
+  q: Record<string, string | undefined>,
+  ...keys: string[]
+): string | undefined {
+  for (const key of keys) {
+    const value = q[key]?.trim();
+    if (value) return value;
+  }
+  return undefined;
+}
+
+function isDraftRequisition(item: Record<string, unknown>): boolean {
+  return String(item.status ?? '').toLowerCase().includes('draft');
+}
+
+function requisitionSortTs(item: Record<string, unknown>): number {
+  const created = Date.parse(String(item.created_at ?? ''));
+  if (Number.isFinite(created)) return created;
+  const reqDate = Date.parse(String(item.requisition_date ?? ''));
+  if (Number.isFinite(reqDate)) return reqDate;
+  return 0;
+}
+
+function normalizeStatusFilter(status?: string): string | undefined {
+  const raw = String(status ?? '').toLowerCase().replace(/_/g, ' ').trim();
+  if (!raw || raw === 'all') return undefined;
+  if (raw.includes('verified')) return 'verified';
+  if (raw.includes('issued')) return 'issued';
+  if (raw.includes('pending')) return 'pending';
+  return raw;
+}
+
+function matchesStatusFilter(item: Record<string, unknown>, statusFilter?: string): boolean {
+  if (!statusFilter) return true;
+  const raw = String(item.status ?? 'pending').toLowerCase().replace(/_/g, ' ');
+  if (statusFilter === 'verified') return raw.includes('verified');
+  if (statusFilter === 'issued') return raw.includes('issued');
+  if (statusFilter === 'pending') {
+    return !raw.includes('verified') && !raw.includes('issued');
+  }
+  return raw.includes(statusFilter);
+}
+
+async function queryAllByInstitution(
+  institutionId: string,
+  extra?: ExtraFilter,
+): Promise<Record<string, unknown>[]> {
+  const items: Record<string, unknown>[] = [];
+  let key: Record<string, unknown> | undefined;
+
+  do {
+    const base: ConstructorParameters<typeof QueryCommand>[0] = {
+      TableName: TABLE_NAME!,
+      KeyConditionExpression: 'institutionId = :i',
+      ExpressionAttributeValues: {
+        ':i': institutionId,
+        ...extra?.ExpressionAttributeValues,
+      },
+      ExclusiveStartKey: key,
+    };
+    if (extra?.FilterExpression) {
+      base.FilterExpression = extra.FilterExpression;
+      if (extra.ExpressionAttributeNames && Object.keys(extra.ExpressionAttributeNames).length > 0) {
+        base.ExpressionAttributeNames = extra.ExpressionAttributeNames;
+      }
+    }
+
+    const page = await docClient.send(new QueryCommand(base));
+    items.push(...((page.Items ?? []) as Record<string, unknown>[]));
+    key = page.LastEvaluatedKey as Record<string, unknown> | undefined;
+  } while (key);
+
+  return items;
+}
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
@@ -53,7 +144,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         };
       }
 
-      const itemLoc = result.Item.operationLocation as string | undefined;
+      const itemLoc = readOperationLocation(result.Item as Record<string, unknown>);
       if (loc && itemLoc !== loc) {
         return {
           statusCode: 404,
@@ -62,35 +153,82 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         };
       }
 
+      const item = result.Item as Record<string, unknown>;
+
+      const body = wantsRequisitionDetail(event)
+        ? await enrichRequisitionDetail(docClient, institutionId, item)
+        : item;
+
       return {
         statusCode: 200,
         headers: HEADERS_JSON,
-        body: JSON.stringify(result.Item),
+        body: JSON.stringify(body),
       };
     }
 
     const list = parseListQuery(event);
+    const q = event.queryStringParameters ?? {};
     const locFilter = loc ? buildOperationLocationFilter(loc) : undefined;
+    const workOrderFilter = readQueryFilter(q, 'workOrder', 'linkedWorkOrder', 'linked_work_order');
+    const groupFilter = readQueryFilter(q, 'groupName', 'group', 'group_name');
+    const divisionFilter = readQueryFilter(q, 'division');
+    const statusFilter = normalizeStatusFilter(readQueryFilter(q, 'status'));
+
     if (institutionId) {
-      const result = await queryByInstitution(docClient, TABLE_NAME!, institutionId, list, {
-        searchFields: SEARCH_FIELDS,
-        extra: locFilter,
-      });
+      const dateFilter = buildCreatedAtFilter(list.fromDate, list.toDate, 'requisition_date');
+      const allItems = await queryAllByInstitution(
+        institutionId,
+        mergeFilterExpressions(locFilter, dateFilter),
+      );
+
+      const scoped = allItems
+        .filter((item) => {
+          if (!matchesOperationLocation(item, loc)) return false;
+          if (isDraftRequisition(item)) return false;
+          if (workOrderFilter && String(item.linked_work_order ?? '').trim() !== workOrderFilter) {
+            return false;
+          }
+          if (groupFilter && String(item.group_name ?? '').trim() !== groupFilter) {
+            return false;
+          }
+          if (
+            divisionFilter
+            && String(item.division ?? '').trim().toLowerCase() !== divisionFilter.toLowerCase()
+          ) {
+            return false;
+          }
+          if (!matchesStatusFilter(item, statusFilter)) return false;
+          if (
+            list.search
+            && !itemMatchesCaseInsensitiveSearch(item, list.search, SEARCH_FIELDS)
+          ) {
+            return false;
+          }
+          return true;
+        })
+        .sort((a, b) => requisitionSortTs(b) - requisitionSortTs(a));
+
       return {
         statusCode: 200,
         headers: HEADERS_JSON,
-        body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list),
+        body: formatOffsetListResponse(scoped, list),
       };
     }
 
     const result = await scanTable(docClient, TABLE_NAME!, list, {
+      dateAttribute: 'requisition_date',
       searchFields: SEARCH_FIELDS,
       extra: locFilter,
     });
+
+    const items = (result.Items ?? [])
+      .filter((item) => !isDraftRequisition(item))
+      .sort((a, b) => requisitionSortTs(b) - requisitionSortTs(a));
+
     return {
       statusCode: 200,
       headers: HEADERS_JSON,
-      body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list),
+      body: formatOffsetListResponse(items, list),
     };
   } catch (error) {
     return handleApiError(error, event, 'requisitions/get');

@@ -1,0 +1,142 @@
+{
+  "work_order_type": "TPWODL(11KVLINEAAACTAPPINGONRSJ/PSCPOLE)",
+  "file_slug": "TPWODL(11KVLINEAAACTAPPINGONRSJ-PSCPOLE)",
+  "institutionId": "PABITRA001",
+  "items": [
+    {
+      "sl_no": 1,
+      "description_of_items": "75x40x6mm. GI Channel for Straight Cross",
+      "unit": "KG",
+      "qty": 32.64,
+      "rate": 78.0,
+      "amount": 2545.92,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 2,
+      "description_of_items": "11 KV V- Cross Arm GI (10.2 Kg each)",
+      "unit": "EA",
+      "qty": 1.0,
+      "rate": 851.0,
+      "amount": 851.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 3,
+      "description_of_items": "GI Back Clamp for 'V' Cross Arm (1.7kg)",
+      "unit": "EA",
+      "qty": 1.0,
+      "rate": 140.0,
+      "amount": 140.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 4,
+      "description_of_items": "11 KV F Clamp 2.9 Kg. each GI",
+      "unit": "EA",
+      "qty": 1.0,
+      "rate": 130.0,
+      "amount": 130.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 5,
+      "description_of_items": "11KV B&S Disc Insulator polymer 70 KN",
+      "unit": "EA",
+      "qty": 3.0,
+      "rate": 150.0,
+      "amount": 450.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 6,
+      "description_of_items": "11KV B&S Hardware Fitting",
+      "unit": "EA",
+      "qty": 3.0,
+      "rate": 412.0,
+      "amount": 1236.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 7,
+      "description_of_items": "PG Clamp for 100Sqmm AAAC",
+      "unit": "EA",
+      "qty": 3.0,
+      "rate": 70.0,
+      "amount": 210.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 8,
+      "description_of_items": "11KV Pin Insulator polymer",
+      "unit": "EA",
+      "qty": 5.0,
+      "rate": 140.0,
+      "amount": 700.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 9,
+      "description_of_items": "H.T. Stay Set Complete",
+      "unit": "SET",
+      "qty": 2.0,
+      "rate": 1434.0,
+      "amount": 2868.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 10,
+      "description_of_items": "HT Stay Insulator",
+      "unit": "EA",
+      "qty": 2.0,
+      "rate": 87.0,
+      "amount": 174.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 11,
+      "description_of_items": "Stay clamp",
+      "unit": "SET",
+      "qty": 2.0,
+      "rate": 260.0,
+      "amount": 520.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 12,
+      "description_of_items": "7/10 SWG Stay Wire",
+      "unit": "KG",
+      "qty": 20.0,
+      "rate": 77.0,
+      "amount": 1540.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 13,
+      "description_of_items": "8 SWG GI wire (for earthing)",
+      "unit": "KG",
+      "qty": 2.0,
+      "rate": 74.0,
+      "amount": 148.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 14,
+      "description_of_items": "G.I. Nuts, bolt & Washer",
+      "unit": "KG",
+      "qty": 5.0,
+      "rate": 74.0,
+      "amount": 370.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 15,
+      "description_of_items": "Earthing of support (Coil Type)",
+      "unit": "EA",
+      "qty": 1.0,
+      "rate": 164.0,
+      "amount": 164.0,
+      "boq_type": "service"
+    }
+  ]
+}

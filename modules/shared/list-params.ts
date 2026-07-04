@@ -37,6 +37,21 @@ export { HEADERS_JSON };
 
 /** DynamoDB attribute used for site / warehouse location on inventory and related records */
 export const OPERATION_LOCATION_ATTR = 'operationLocation';
+export const OPERATION_LOCATION_SNAKE_ATTR = 'operation_location';
+
+/** Read warehouse/site id from a persisted row (snake_case or legacy camelCase). */
+export function readOperationLocation(item: Record<string, unknown>): string | undefined {
+  const value = item[OPERATION_LOCATION_SNAKE_ATTR] ?? item[OPERATION_LOCATION_ATTR];
+  if (value === undefined || value === null) return undefined;
+  const normalized = String(value).trim();
+  return normalized || undefined;
+}
+
+/** True when `loc` is unset or matches the row's operation location (snake or camelCase). */
+export function matchesOperationLocation(item: Record<string, unknown>, loc?: string): boolean {
+  if (!loc) return true;
+  return readOperationLocation(item) === loc;
+}
 
 export function parseRequiredSingleLoc(event: APIGatewayProxyEvent):
   | { ok: true; loc: string }
@@ -83,11 +98,14 @@ export function parseOptionalSingleLoc(event: APIGatewayProxyEvent):
   return { ok: true, loc: parts[0] ?? decoded };
 }
 
-/** FilterExpression: single operation location (attribute {@link OPERATION_LOCATION_ATTR}). */
+/** FilterExpression: single operation location (snake_case or legacy camelCase attribute). */
 export function buildOperationLocationFilter(loc: string): ExtraFilter {
   return {
-    FilterExpression: '#opLoc = :opLoc',
-    ExpressionAttributeNames: { '#opLoc': OPERATION_LOCATION_ATTR },
+    FilterExpression: '(#opLocSnake = :opLoc OR #opLocCamel = :opLoc)',
+    ExpressionAttributeNames: {
+      '#opLocSnake': OPERATION_LOCATION_SNAKE_ATTR,
+      '#opLocCamel': OPERATION_LOCATION_ATTR,
+    },
     ExpressionAttributeValues: { ':opLoc': loc },
   };
 }
@@ -803,7 +821,7 @@ async function queryByItemIdViaInstitution(
   }
 
   const itemF: ExtraFilter = {
-    FilterExpression: '(itemId = :itemIdValue OR action_details.item_id = :itemIdValue)',
+    FilterExpression: '(itemId = :itemIdValue OR item_id = :itemIdValue)',
     ExpressionAttributeValues: { ':itemIdValue': itemId },
   };
 
@@ -812,6 +830,16 @@ async function queryByItemIdViaInstitution(
     searchFields: options?.searchFields,
     extra: mergeFilterExpressions(itemF, options?.extra),
   });
+}
+
+function isItemIdIndexCursor(key?: Record<string, unknown>): boolean {
+  if (!key) return false;
+  return 'itemId' in key || 'ItemId' in key;
+}
+
+function isInstitutionTableCursor(key?: Record<string, unknown>): boolean {
+  if (!key) return false;
+  return 'institutionId' in key && !isItemIdIndexCursor(key);
 }
 
 export async function queryByItemId(
@@ -827,16 +855,28 @@ export async function queryByItemId(
     indexName?: string;
   },
 ): Promise<ListQueryResult> {
+  const cursor = list.exclusiveStartKey;
+  const hasCursor = Boolean(cursor && Object.keys(cursor).length > 0);
+
+  if (hasCursor && isInstitutionTableCursor(cursor)) {
+    if (!options?.institutionId) {
+      return { Items: [], LastEvaluatedKey: undefined };
+    }
+    return queryByItemIdViaInstitution(docClient, tableName, itemId, list, options);
+  }
+
   const indexCandidates = uniqueIndexNames([
     options?.indexName,
     process.env.ITEM_ID_INDEX_NAME,
     ...ITEM_ID_INDEX_FALLBACK_NAMES,
   ]);
 
+  let indexResult: ListQueryResult = { Items: [], LastEvaluatedKey: undefined };
   let lastError: unknown;
   for (const indexName of indexCandidates) {
     try {
-      return await queryByItemIdViaIndex(docClient, tableName, itemId, list, indexName, options);
+      indexResult = await queryByItemIdViaIndex(docClient, tableName, itemId, list, indexName, options);
+      break;
     } catch (error) {
       if (!isMissingDynamoIndexError(error)) {
         throw error;
@@ -845,17 +885,54 @@ export async function queryByItemId(
     }
   }
 
+  if (!options?.institutionId) {
+    if (indexResult.Items.length === 0 && lastError) {
+      try {
+        return await queryByItemIdViaInstitution(docClient, tableName, itemId, list, options);
+      } catch (error) {
+        console.warn('[queryByItemId] index query failed; institution fallback also failed', {
+          itemId,
+          indexCandidates,
+          indexError: String((lastError as Error)?.message ?? lastError),
+          fallbackError: String((error as Error)?.message ?? error),
+        });
+        throw error;
+      }
+    }
+    return indexResult;
+  }
+
+  if (hasCursor || indexResult.LastEvaluatedKey) {
+    return indexResult;
+  }
+
   try {
-    return await queryByItemIdViaInstitution(docClient, tableName, itemId, list, options);
+    const instResult = await queryByItemIdViaInstitution(docClient, tableName, itemId, list, options);
+    const seen = new Set<string>();
+    const merged: Record<string, unknown>[] = [];
+    for (const row of [...indexResult.Items, ...instResult.Items]) {
+      const key = String(row.action_id ?? row.actionId ?? JSON.stringify(row));
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push(row);
+      if (merged.length >= list.limit) break;
+    }
+    return {
+      Items: merged,
+      LastEvaluatedKey: indexResult.LastEvaluatedKey ?? instResult.LastEvaluatedKey,
+    };
   } catch (error) {
+    if (indexResult.Items.length > 0) {
+      return indexResult;
+    }
     if (lastError) {
-      console.warn('[queryByItemId] index query failed; institution fallback also failed', {
+      console.warn('[queryByItemId] institution merge failed', {
         itemId,
-        institutionId: options?.institutionId,
-        indexCandidates,
+        institutionId: options.institutionId,
         indexError: String((lastError as Error)?.message ?? lastError),
         fallbackError: String((error as Error)?.message ?? error),
       });
+      throw error;
     }
     throw error;
   }

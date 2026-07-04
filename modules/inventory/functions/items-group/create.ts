@@ -3,6 +3,7 @@ import { PutCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
 import { randomUUID } from 'crypto';
 import { handleApiError } from '../../../shared/api-errors';
+import { coalesceToSnakeCase, pickCoalesced } from '../../../shared/field-schema';
 
 const docClient = inventoryDocClient;
 
@@ -25,7 +26,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    const data = JSON.parse(event.body) as Record<string, unknown>;
+    const parsed = JSON.parse(event.body) as Record<string, unknown>;
+    const data = coalesceToSnakeCase(parsed, { deep: true });
     if (!data.institutionId) {
       return {
         statusCode: 400,
@@ -35,12 +37,12 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
 
     const now = new Date().toISOString();
-    const group_id = (data.group_id as string) ?? `GRP-${randomUUID()}`;
+    const group_id = String(pickCoalesced(parsed, 'group_id') ?? `GRP-${randomUUID()}`);
     const item = {
       ...data,
       institutionId: data.institutionId as string,
       group_id,
-      name: (data.name as string) ?? '',
+      name: (data.name as string) ?? (data.group_name as string) ?? '',
       description: (data.description as string) ?? '',
       sort_order: typeof data.sort_order === 'number' ? data.sort_order : 0,
       created_at: (data.created_at as string) ?? now,

@@ -2,6 +2,7 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, PutCommand } from '@aws-sdk/lib-dynamodb';
 import { handleApiError } from '../../../shared/api-errors';
+import { prepareCreateRecord, validationErrorResponse } from '../../../shared/schemas';
 import {
   normalizeWorkOrderStatus,
   workOrderStatusErrorMessage,
@@ -52,39 +53,30 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    const workOrder = JSON.parse(event.body) as {
-      deptName?: string;
-      division?: string;
-      contractorName?: string;
-      projectType?: string;
-      location?: string;
-      blockName?: string;
-      scheme?: string;
-      /** Client-facing id; persisted as DynamoDB sort key `work_order_number`. */
-      woNumber?: string;
-      work_order_number?: string;
-      woDate?: string; // Date
-      tenderNoticeNumber?: string;
-      completionDate?: string; // Date
-      tenderValue?: number;
-      tenderQuote?: number; // +/- percent
-      woValue?: string;
-      supportingDocument?: string;
-      status?: WorkOrderStatus;
-      [key: string]: unknown;
-    };
-    
-    const woNum = workOrder.woNumber ?? workOrder.work_order_number;
+    const parsed = JSON.parse(event.body) as Record<string, unknown>;
+
+    const woNumRaw = parsed.work_order_number ?? parsed.woNumber;
+    const woNum = String(woNumRaw ?? '').trim();
     if (!woNum) {
       return {
         statusCode: 400,
         headers: HEADERS,
-        body: JSON.stringify({ error: 'woNumber or work_order_number is required' }),
+        body: JSON.stringify({ error: 'work_order_number (or woNumber) is required' }),
       };
     }
 
+    const prep = prepareCreateRecord('work_orders', {
+      ...parsed,
+      institutionId,
+      work_order_number: woNum,
+    });
+    if (!prep.ok) {
+      return { ...validationErrorResponse(prep), headers: HEADERS };
+    }
+    const workOrder = prep.data;
+
     if (workOrder.status) {
-      const normalizedStatus = normalizeWorkOrderStatus(workOrder.status);
+      const normalizedStatus = normalizeWorkOrderStatus(workOrder.status as WorkOrderStatus);
       if (!normalizedStatus) {
         return {
           statusCode: 400,
@@ -94,14 +86,14 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       }
       workOrder.status = normalizedStatus;
     }
-    
-    const item = {
+
+    const now = new Date().toISOString();
+    const item: Record<string, unknown> = {
       ...workOrder,
       institutionId,
       work_order_number: woNum,
-      woNumber: woNum,
-      created_at: (workOrder as { created_at?: string }).created_at || new Date().toISOString(),
-      updated_at: new Date().toISOString(),
+      created_at: (workOrder.created_at as string | undefined) || now,
+      updated_at: now,
     };
 
     await docClient.send(new PutCommand({
@@ -115,8 +107,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       body: JSON.stringify({
         message: 'Work Order created successfully',
         data: {
-          woNum: item.work_order_number,
-          woDate: item.woDate,
+          work_order_number: item.work_order_number,
+          wo_date: item.wo_date,
         },
       }),
     };

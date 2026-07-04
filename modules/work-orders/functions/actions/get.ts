@@ -166,8 +166,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       (itemIdFromQuery != null ? String(itemIdFromQuery).trim() : undefined);
     const itemIdFilter = resolvedItemId
       ? {
-          FilterExpression:
-            '(itemId = :itemIdValue OR action_details.item_id = :itemIdValue)',
+          FilterExpression: '(itemId = :itemIdValue OR item_id = :itemIdValue)',
           ExpressionAttributeValues: { ':itemIdValue': resolvedItemId },
         }
       : undefined;

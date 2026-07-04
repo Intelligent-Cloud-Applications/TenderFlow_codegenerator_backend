@@ -2,6 +2,7 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { PutCommand } from '@aws-sdk/lib-dynamodb';
 import { profileDocClient } from './dynamo-client';
 import { handleApiError } from '../../modules/shared/api-errors';
+import { coalesceToSnakeCase, pickCoalesced } from '../../modules/shared/field-schema';
 
 const docClient = profileDocClient;
 
@@ -24,27 +25,28 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    const data = JSON.parse(event.body) as Record<string, unknown>;
-    const cognitoId = data.cognitoId;
+    const parsed = JSON.parse(event.body) as Record<string, unknown>;
+    const data = coalesceToSnakeCase(parsed);
+    const cognitoId = String(pickCoalesced(parsed, 'cognito_id') ?? parsed.cognitoId ?? '');
     if (!cognitoId) {
       return {
         statusCode: 400,
         headers: HEADERS,
-        body: JSON.stringify({ error: 'cognitoId is required in body' }),
+        body: JSON.stringify({ error: 'cognito_id (or cognitoId) is required in body' }),
       };
     }
 
     const now = new Date().toISOString();
-    const rest = { ...data } as Record<string, unknown>;
-    delete rest.institutionId;
-    delete rest.institution;
-    const item = {
-      ...rest,
+    const item: Record<string, unknown> = {
+      ...data,
       institution: institutionId,
       cognitoId,
       created_at: (data.created_at as string) ?? now,
       updated_at: now,
     };
+
+    delete item.institutionId;
+    delete item.cognito_id;
 
     await docClient.send(new PutCommand({ TableName: tableName(), Item: item }));
 

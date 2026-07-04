@@ -1,8 +1,13 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
-import { PutCommand } from '@aws-sdk/lib-dynamodb';
+import { PutCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
-import { randomUUID } from 'crypto';
 import { handleApiError } from '../../../shared/api-errors';
+import { prepareCreateRecord, validationErrorResponse } from '../../../shared/schemas';
+import {
+  isStructuredRequisitionNumber,
+  nextSequentialRequisitionNumberFromLatest,
+  parseYearFromDate,
+} from '../../../shared/requisition-number';
 
 const docClient = inventoryDocClient;
 
@@ -15,6 +20,50 @@ const HEADERS = {
   'Access-Control-Allow-Origin': '*',
 };
 
+async function queryAllRequisitionsForInstitution(institutionId: string): Promise<Record<string, unknown>[]> {
+  const items: Record<string, unknown>[] = [];
+  let key: Record<string, unknown> | undefined;
+
+  do {
+    const page = await docClient.send(
+      new QueryCommand({
+        TableName: TABLE_NAME!,
+        KeyConditionExpression: 'institutionId = :i',
+        ExpressionAttributeValues: { ':i': institutionId },
+        ExclusiveStartKey: key,
+      }),
+    );
+    items.push(...((page.Items ?? []) as Record<string, unknown>[]));
+    key = page.LastEvaluatedKey as Record<string, unknown> | undefined;
+  } while (key);
+
+  return items;
+}
+
+async function resolveRequisitionId(
+  institutionId: string,
+  parsed: Record<string, unknown>,
+): Promise<string> {
+  const year = parseYearFromDate(String(parsed.requisition_date ?? parsed.requisitionDate ?? ''));
+  const requested = String(
+    parsed.requisition_id ?? parsed.requisitionId ?? parsed.requisition_number ?? '',
+  ).trim();
+
+  if (requested && requested.toUpperCase() !== 'AUTO') {
+    const existing = await queryAllRequisitionsForInstitution(institutionId);
+    const taken = new Set(
+      existing.map((row) => String(row.requisition_id ?? '').trim()).filter(Boolean),
+    );
+    if (!taken.has(requested)) return requested;
+    if (isStructuredRequisitionNumber(requested)) {
+      return nextSequentialRequisitionNumberFromLatest(existing, year);
+    }
+  }
+
+  const existing = await queryAllRequisitionsForInstitution(institutionId);
+  return nextSequentialRequisitionNumberFromLatest(existing, year);
+}
+
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
     if (!event.body) {
@@ -25,8 +74,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    const data = JSON.parse(event.body);
-    if (!data.institutionId) {
+    const parsed = JSON.parse(event.body) as Record<string, unknown>;
+    if (!parsed.institutionId) {
       return {
         statusCode: 400,
         headers: HEADERS,
@@ -34,28 +83,35 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    const requisition_id = data.requisition_id ?? `REQ-${randomUUID()}`;
+    const institutionId = String(parsed.institutionId);
+    const requisition_id = await resolveRequisitionId(institutionId, parsed);
     const now = new Date().toISOString();
-    const item = {
-      institutionId: data.institutionId,
+    const prep = prepareCreateRecord('stock_requisition', {
+      ...parsed,
+      institutionId,
       requisition_id,
-      status: data.status ?? 'pending',
-      created_at: data.created_at ?? now,
+      status: parsed.status ?? 'pending',
+      created_at: parsed.created_at ?? now,
       updated_at: now,
-      ...data,
-    };
+    });
+    if (!prep.ok) {
+      return { ...validationErrorResponse(prep), headers: HEADERS };
+    }
 
     await docClient.send(
       new PutCommand({
         TableName: TABLE_NAME!,
-        Item: item,
+        Item: prep.data,
       }),
     );
 
     return {
       statusCode: 201,
       headers: HEADERS,
-      body: JSON.stringify(item),
+      body: JSON.stringify({
+        ...prep.data,
+        requisition_number: requisition_id,
+      }),
     };
   } catch (error) {
     return handleApiError(error, event, 'requisitions/create');

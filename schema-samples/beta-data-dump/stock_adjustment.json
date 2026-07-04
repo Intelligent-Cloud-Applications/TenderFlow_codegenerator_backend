@@ -1,0 +1,125 @@
+{
+  "tableName": "beta_tenderflow_stock_adjustment",
+  "totalCount": 2,
+  "institutionCount": 2,
+  "fieldNames": [
+    "address",
+    "adjustment_date",
+    "adjustment_id",
+    "created_at",
+    "entry_type",
+    "institutionId",
+    "invoice_date",
+    "invoice_number",
+    "items",
+    "operation_location",
+    "receive_date",
+    "status",
+    "store_id",
+    "updated_at",
+    "vendor_name"
+  ],
+  "duplicateFields": [],
+  "sampleItems": [
+    {
+      "created_at": "2026-06-24T01:19:21.424Z",
+      "store_id": "BWP20LU",
+      "institutionId": "PABITRA001",
+      "status": "completed",
+      "entry_type": "purchase",
+      "address": "Plot 12, Industrial Area",
+      "items": [
+        {
+          "item_name": "Solvent Cement",
+          "unit": "LTR",
+          "amount": 1250,
+          "item_id": "c502de2d-49df-48de-aa1e-3cd04fc49c6f",
+          "rate": 250,
+          "qty": 5
+        }
+      ],
+      "updated_at": "2026-06-24T01:19:21.424Z",
+      "invoice_date": "2026-06-19",
+      "receive_date": "2026-06-19",
+      "adjustment_id": "SEED-ADJ-001",
+      "vendor_name": "Seed Electricals Pvt Ltd",
+      "invoice_number": "INV-SEED-001",
+      "operation_location": "bwp1"
+    },
+    {
+      "updated_at": "2026-06-24T01:19:21.424Z",
+      "adjustment_date": "2026-06-18",
+      "created_at": "2026-06-24T01:19:21.424Z",
+      "store_id": "BWP20LU",
+      "institutionId": "PABITRA001",
+      "status": "draft",
+      "entry_type": "adjustment",
+      "adjustment_id": "SEED-ADJ-DRAFT-001",
+      "items": [
+        {
+          "reason": "Seed draft adjustment",
+          "unit": "NOS.",
+          "adjusted_qty": 5,
+          "item_id": "0c29a2d9-f3ae-4ddd-8280-b76b2363351e",
+          "new_qty": 25,
+          "item_name": "Coil Earthing",
+          "current_qty": 20,
+          "category": "ELECTRICAL",
+          "direction": "Inward"
+        }
+      ],
+      "operation_location": "bwp1"
+    }
+  ],
+  "items": [
+    {
+      "created_at": "2026-06-24T01:19:21.424Z",
+      "store_id": "BWP20LU",
+      "institutionId": "PABITRA001",
+      "status": "completed",
+      "entry_type": "purchase",
+      "address": "Plot 12, Industrial Area",
+      "items": [
+        {
+          "item_name": "Solvent Cement",
+          "unit": "LTR",
+          "amount": 1250,
+          "item_id": "c502de2d-49df-48de-aa1e-3cd04fc49c6f",
+          "rate": 250,
+          "qty": 5
+        }
+      ],
+      "updated_at": "2026-06-24T01:19:21.424Z",
+      "invoice_date": "2026-06-19",
+      "receive_date": "2026-06-19",
+      "adjustment_id": "SEED-ADJ-001",
+      "vendor_name": "Seed Electricals Pvt Ltd",
+      "invoice_number": "INV-SEED-001",
+      "operation_location": "bwp1"
+    },
+    {
+      "updated_at": "2026-06-24T01:19:21.424Z",
+      "adjustment_date": "2026-06-18",
+      "created_at": "2026-06-24T01:19:21.424Z",
+      "store_id": "BWP20LU",
+      "institutionId": "PABITRA001",
+      "status": "draft",
+      "entry_type": "adjustment",
+      "adjustment_id": "SEED-ADJ-DRAFT-001",
+      "items": [
+        {
+          "reason": "Seed draft adjustment",
+          "unit": "NOS.",
+          "adjusted_qty": 5,
+          "item_id": "0c29a2d9-f3ae-4ddd-8280-b76b2363351e",
+          "new_qty": 25,
+          "item_name": "Coil Earthing",
+          "current_qty": 20,
+          "category": "ELECTRICAL",
+          "direction": "Inward"
+        }
+      ],
+      "operation_location": "bwp1"
+    }
+  ]
+}

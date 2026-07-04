@@ -2,6 +2,7 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { QueryCommand } from '@aws-sdk/lib-dynamodb';
 import { ACTION_TYPE_INDEX_NAME } from '../../../shared/list-params';
 import { handleApiError } from '../../../shared/api-errors';
+import { pickCoalesced } from '../../../shared/field-schema';
 import { resolveWorkOrdersTable, workOrdersDocClient } from '../../dynamo-client';
 
 const docClient = workOrdersDocClient;
@@ -158,7 +159,24 @@ function firstNonEmptyString(...values: unknown[]): string | undefined {
 }
 
 /** On-hand total after the action (e.g. issue_item); preferred source for opening when present. */
-function parseNewTotalQty(row: Record<string, unknown>, details: Record<string, unknown>): number | undefined {
+function parseNewTotalQty(
+  row: Record<string, unknown>,
+  details: Record<string, unknown>,
+  filterStoreId?: string,
+  filterStoreName?: string,
+): number | undefined {
+  if (filterStoreId || filterStoreName) {
+    const storeSpecific =
+      details.store_new_total_qty ??
+      details.storeNewTotalQty ??
+      details.new_store_qty ??
+      details.newStoreQty;
+    if (storeSpecific !== undefined && storeSpecific !== null) {
+      const storeQty = toFiniteNumber(storeSpecific);
+      if (Number.isFinite(storeQty) && storeQty >= 0) return storeQty;
+    }
+  }
+
   const raw =
     details.new_total_qty ??
     details.newTotalQty ??
@@ -247,6 +265,8 @@ function getFlatCreateItemQuantity(details: Record<string, unknown>, row: Record
   );
 }
 
+type MovementDirection = 'inward' | 'outward';
+
 type MovementContribution = {
   qty: number;
   direction: MovementDirection;
@@ -256,28 +276,80 @@ type MovementContribution = {
   itemId?: string;
 };
 
-function issueChallanLocationAndStore(
+function resolveItemId(row: Record<string, unknown>, details: Record<string, unknown>): string {
+  const id = pickCoalesced(row, 'item_id') ?? pickCoalesced(details, 'item_id');
+  return String(id ?? '').trim();
+}
+
+function resolveActionLocationAndStore(
   row: Record<string, unknown>,
   details: Record<string, unknown>,
 ): { locNorm?: string; storeId?: string } {
   const locRaw = firstNonEmptyString(
-    row.operationLocation,
-    row.warehouse_location,
-    details.operationLocation,
-    details.warehouseId,
-    details.warehouse_location,
+    pickCoalesced(row, 'operation_location') as string | undefined,
+    pickCoalesced(details, 'operation_location') as string | undefined,
+    pickCoalesced(details, 'warehouse_id') as string | undefined,
+    pickCoalesced(details, 'warehouse_location') as string | undefined,
   );
-  const locNorm = normalizeLocation(locRaw);
+  const locNorm = locRaw ? normalizeLocation(locRaw) : undefined;
   const actionStoreId = firstNonEmptyString(
-    row.storeId,
-    row.store_id,
-    details.storeId,
-    details.store_id,
+    pickCoalesced(row, 'store_id') as string | undefined,
+    pickCoalesced(details, 'store_id') as string | undefined,
+    pickCoalesced(row, 'store_name') as string | undefined,
+    pickCoalesced(details, 'store_name') as string | undefined,
   );
   return {
     ...(locNorm !== undefined ? { locNorm } : {}),
     ...(actionStoreId !== undefined ? { storeId: actionStoreId } : {}),
   };
+}
+
+function resolveAdjFlow(
+  row: Record<string, unknown>,
+  details: Record<string, unknown>,
+): MovementDirection | null {
+  const flowRaw = pickCoalesced(row, 'adj_flow') ?? pickCoalesced(details, 'adj_flow');
+  if (typeof flowRaw === 'string') {
+    const f = flowRaw.trim().toLowerCase();
+    if (f === 'inward') return 'inward';
+    if (f === 'outward') return 'outward';
+  }
+  return null;
+}
+
+function normalizeStoreKey(value: unknown): string {
+  return String(value ?? '').trim().toLowerCase();
+}
+
+function storeKeysMatch(a?: string, b?: string): boolean {
+  if (!a || !b) return false;
+  return normalizeStoreKey(a) === normalizeStoreKey(b);
+}
+
+function storeFilterMatches(
+  contributionStoreId: string,
+  filterStoreId?: string,
+  filterStoreName?: string,
+): boolean {
+  if (filterStoreId && storeKeysMatch(contributionStoreId, filterStoreId)) return true;
+  if (filterStoreName && storeKeysMatch(contributionStoreId, filterStoreName)) return true;
+  return false;
+}
+
+function movementMatchesFilters(
+  contribution: MovementContribution,
+  operationLocation?: string,
+  storeId?: string,
+  storeName?: string,
+): boolean {
+  if (storeId || storeName) {
+    if (!contribution.storeId) return false;
+    return storeFilterMatches(contribution.storeId, storeId, storeName);
+  }
+  if (operationLocation) {
+    return contribution.locNorm === operationLocation;
+  }
+  return true;
 }
 
 /** Batch issue challan: one create_Issue action with materials[] (no top-level itemId). */
@@ -288,7 +360,7 @@ function expandCreateIssueMaterials(
   const materials = details.materials;
   if (!Array.isArray(materials)) return [];
 
-  const { locNorm, storeId } = issueChallanLocationAndStore(row, details);
+  const { locNorm, storeId } = resolveActionLocationAndStore(row, details);
   const out: MovementContribution[] = [];
 
   for (const mat of materials) {
@@ -335,26 +407,13 @@ function getMovementContributions(
     if (qty <= 0) return [];
     const direction = getMovementDirection(actionType, row);
     if (!direction) return [];
-    const locRaw = firstNonEmptyString(
-      row.operationLocation,
-      row.warehouse_location,
-      details.operationLocation,
-      details.warehouseId,
-      details.warehouse_location,
-    );
-    const locNorm = normalizeLocation(locRaw);
-    const actionStoreId = firstNonEmptyString(
-      row.storeId,
-      row.store_id,
-      details.storeId,
-      details.store_id,
-    );
+    const { locNorm, storeId } = resolveActionLocationAndStore(row, details);
     return [
       {
         qty,
         direction,
         ...(locNorm !== undefined ? { locNorm } : {}),
-        ...(actionStoreId !== undefined ? { storeId: actionStoreId } : {}),
+        ...(storeId !== undefined ? { storeId } : {}),
       },
     ];
   }
@@ -364,52 +423,50 @@ function getMovementContributions(
   const qty = getQuantity(actionType, row);
   if (qty <= 0) return [];
 
-  const locRaw = firstNonEmptyString(
-    row.operationLocation,
-    row.warehouse_location,
-    details.operationLocation,
-    details.warehouseId,
-    details.warehouse_location,
-  );
-  const locNorm = normalizeLocation(locRaw);
-  const actionStoreId = firstNonEmptyString(
-    row.storeId,
-    row.store_id,
-    details.storeId,
-    details.store_id,
-  );
+  const { locNorm, storeId } = resolveActionLocationAndStore(row, details);
   return [
     {
       qty,
       direction,
       ...(locNorm !== undefined ? { locNorm } : {}),
-      ...(actionStoreId !== undefined ? { storeId: actionStoreId } : {}),
+      ...(storeId !== undefined ? { storeId } : {}),
     },
   ];
 }
 
 function getQuantity(actionType: string, row: Record<string, unknown>): number {
   const d = parseDetails(row.action_details);
-  const fallbackQty = Number(d.adjQty ?? row.adjQty ?? 0) || 0;
+  const fallbackQty =
+    Number(pickCoalesced(d, 'adjusted_qty') ?? pickCoalesced(row, 'adjusted_qty') ?? 0) || 0;
 
   switch (actionType) {
     case 'create_item':
       return getFlatCreateItemQuantity(d, row);
     case 'issue_item':
-      return Number(d.qty_issued ?? row.qty_issued ?? 0) || fallbackQty;
+      return Number(pickCoalesced(d, 'qty_issued') ?? pickCoalesced(row, 'qty_issued') ?? 0) || fallbackQty;
     case 'return_item':
-      return Number(d.qty_returned ?? row.qty_returned ?? 0) || fallbackQty;
+      return Number(pickCoalesced(d, 'qty_returned') ?? pickCoalesced(row, 'qty_returned') ?? 0) || fallbackQty;
     case 'adjust_item':
       return (
-        Number(d.adjQty ?? row.adjQty ?? d.adjusted_qty ?? row.adjusted_qty ?? d.qty ?? 0) || fallbackQty
+        Number(
+          pickCoalesced(d, 'adjusted_qty') ??
+            pickCoalesced(row, 'adjusted_qty') ??
+            pickCoalesced(d, 'quantity') ??
+            pickCoalesced(row, 'quantity') ??
+            0,
+        ) || fallbackQty
       );
     case 'adjustment_in':
     case 'adjustment_out':
-      return Number(d.adjusted_qty ?? d.qty ?? row.quantity ?? 0) || fallbackQty;
+      return Number(pickCoalesced(d, 'adjusted_qty') ?? pickCoalesced(d, 'quantity') ?? pickCoalesced(row, 'quantity') ?? 0) || fallbackQty;
     case 'purchase_entry':
       return (
         Number(
-          d.qty_received ??
+          pickCoalesced(d, 'adjusted_qty') ??
+            pickCoalesced(row, 'adjusted_qty') ??
+            pickCoalesced(d, 'adj_qty') ??
+            pickCoalesced(row, 'adj_qty') ??
+            d.qty_received ??
             d.received_qty ??
             d.purchase_qty ??
             d.qtyReceived ??
@@ -430,13 +487,11 @@ function getQuantity(actionType: string, row: Record<string, unknown>): number {
   }
 }
 
-type MovementDirection = 'inward' | 'outward';
-
 /**
  * Classifies how a row affects movement totals.
  * - return_item: always inward (stock returned to store).
  * - create_item: always inward (new item stock on hand).
- * - adjust_item: adjFlow/adj_flow on row or action_details (inward|outward), else adjustment_type Increase→inward, Decrease→outward.
+ * - adjust_item: adj_flow on row or action_details (inward|outward), else adjustment_type Increase→inward, Decrease→outward.
  * - purchase_entry: inward (received quantity on purchase).
  * - stock_entry: inward (received quantity on purchase).
  */
@@ -445,14 +500,7 @@ function getMovementDirection(
   row: Record<string, unknown>,
 ): MovementDirection | null {
   const d = parseDetails(row.action_details);
-  
-  const flowRaw = row.adjFlow ?? row.adj_flow ?? d.adjFlow ?? d.adj_flow;
-  let fallbackFlow: MovementDirection | null = null;
-  if (typeof flowRaw === 'string') {
-    const f = flowRaw.trim().toLowerCase();
-    if (f === 'inward') fallbackFlow = 'inward';
-    if (f === 'outward') fallbackFlow = 'outward';
-  }
+  const fallbackFlow = resolveAdjFlow(row, d);
 
   switch (actionType) {
     case 'create_item':
@@ -471,9 +519,11 @@ function getMovementDirection(
       return fallbackFlow ?? 'outward';
     case 'adjust_item': {
       if (fallbackFlow) return fallbackFlow;
-      const adjType = String(d.adjustment_type ?? row.adjustment_type ?? '').trim().toLowerCase();
-      if (adjType === 'increase') return 'inward';
-      if (adjType === 'decrease') return 'outward';
+      const adjType = String(
+        pickCoalesced(d, 'adjustment_type') ?? pickCoalesced(row, 'adjustment_type') ?? '',
+      ).trim().toLowerCase();
+      if (adjType === 'increase' || adjType === 'inward') return 'inward';
+      if (adjType === 'decrease' || adjType === 'outward') return 'outward';
       return null;
     }
     default:
@@ -513,6 +563,8 @@ function resolveActionTimestampMs(
     details.createdAt,
     details.updated_at,
     details.date,
+    pickCoalesced(details, 'adjustment_date'),
+    pickCoalesced(row, 'adjustment_date'),
     row.action_id,
   ];
 
@@ -748,6 +800,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const storeIdRaw = q.storeId ?? q.store_id ?? q.store;
     const storeId = storeIdRaw ? String(storeIdRaw).trim() : undefined;
+    const storeNameRaw = q.storeName ?? q.store_name;
+    const storeName = storeNameRaw ? String(storeNameRaw).trim() : undefined;
 
     const rows: Record<string, unknown>[] = [];
     for (const t of MOVEMENT_TYPES) {
@@ -784,7 +838,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       const details = parseDetails(row.action_details);
       const ms = resolveActionTimestampMs(row, details);
       if (ms === undefined) continue;
-      const itemId = String(row.itemId ?? details.item_id ?? '').trim();
+      const itemId = resolveItemId(row, details);
       if (!itemId) continue;
       const qty = getQuantity('issue_item', row);
       if (qty <= 0) continue;
@@ -817,18 +871,15 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       const contributions = getMovementContributions(actionType, row, details);
       if (contributions.length === 0) continue;
 
-      const snapQty = parseNewTotalQty(row, details);
+      const snapQty = parseNewTotalQty(row, details, storeId, storeName);
 
       for (const c of contributions) {
         const itemId =
           (c.itemId && String(c.itemId).trim()) ||
-          String(row.itemId ?? details.item_id ?? '').trim();
+          resolveItemId(row, details);
         if (!itemId) continue;
 
-        if (
-          (operationLocation && c.locNorm !== operationLocation) ||
-          (storeId && c.storeId !== storeId)
-        ) {
+        if (!movementMatchesFilters(c, operationLocation, storeId, storeName)) {
           continue;
         }
 
@@ -898,7 +949,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       const ev = firstInRangeEventByItem.get(agg.itemId);
       if (!ev || ev.actionType !== 'issue_item') continue;
       const d = parseDetails(ev.row.action_details);
-      const afterQty = parseNewTotalQty(ev.row, d);
+      const afterQty = parseNewTotalQty(ev.row, d, storeId, storeName);
       if (afterQty === undefined) continue;
       const issued = getQuantity('issue_item', ev.row);
       if (issued <= 0) continue;

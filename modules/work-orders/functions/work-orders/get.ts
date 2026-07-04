@@ -1,13 +1,16 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
-import { GetCommand } from '@aws-sdk/lib-dynamodb';
+import { GetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import {
   buildOperationLocationFilter,
   formatListResponse,
+  formatOffsetListResponse,
   HEADERS_JSON,
+  matchesOperationLocation,
   mergeFilterExpressions,
   parseListQuery,
   parseOptionalSingleLoc,
   queryByInstitution,
+  readOperationLocation,
   scanTable,
 } from '../../../shared/list-params';
 import { handleApiError } from '../../../shared/api-errors';
@@ -23,10 +26,13 @@ const SEARCH_FIELDS = [
   'woNumber',
   'work_order_number',
   'contractorName',
+  'contractor_name',
   'projectType',
+  'project_type',
   'location',
   'status',
   'deptName',
+  'department_name',
   'division',
 ];
 
@@ -41,6 +47,33 @@ function stripWrappingQuotes(value: string): string {
     return trimmed.slice(1, -1);
   }
   return trimmed;
+}
+
+async function queryAllByInstitution(institutionId: string): Promise<Record<string, unknown>[]> {
+  const items: Record<string, unknown>[] = [];
+  let key: Record<string, unknown> | undefined;
+  do {
+    const page = await docClient.send(
+      new QueryCommand({
+        TableName: TABLE_NAME!,
+        KeyConditionExpression: 'institutionId = :i',
+        ExpressionAttributeValues: { ':i': institutionId },
+        ExclusiveStartKey: key,
+      }),
+    );
+    items.push(...((page.Items ?? []) as Record<string, unknown>[]));
+    key = page.LastEvaluatedKey as Record<string, unknown> | undefined;
+  } while (key);
+  return items;
+}
+
+function decodePathParam(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
 }
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
@@ -133,7 +166,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         };
       }
 
-      const itemLoc = result.Item.operationLocation as string | undefined;
+      const itemLoc = readOperationLocation(result.Item as Record<string, unknown>);
       if (loc && itemLoc && itemLoc !== loc) {
         console.warn(LOG, 'operationLocation mismatch on direct get (returning item anyway)', {
           requestLoc: loc,
@@ -152,6 +185,9 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const list = parseListQuery(event);
     const institutionFilter = institutionIdQuery ?? institutionId;
+    const decodedDept = decodePathParam(deptName);
+    const decodedDivision = decodePathParam(division);
+    const isListRoute = Boolean(decodedDept || decodedDivision);
 
     console.log(LOG, 'branch list', {
       institutionFilter: institutionFilter ?? '(none — will scan)',
@@ -160,7 +196,37 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       search: list.search,
       fromDate: list.fromDate,
       toDate: list.toDate,
+      isListRoute,
     });
+
+    if (isListRoute && institutionFilter) {
+      const allItems = await queryAllByInstitution(institutionFilter);
+      const scopedItems = allItems.filter((item) => {
+        if (isDivisionSheetRecord(item.work_order_number ?? item.woNumber)) return false;
+        if (!matchesOperationLocation(item, loc)) return false;
+        const itemDept = String(item.deptName ?? item.department_name ?? '').trim();
+        const itemDivision = String(item.division ?? '').trim();
+        if (decodedDept && !equalsStageLabel(itemDept, decodedDept)) return false;
+        if (decodedDivision && !equalsStageLabel(itemDivision, decodedDivision)) return false;
+        return true;
+      });
+
+      console.log(LOG, 'stage list result', {
+        itemCount: scopedItems.length,
+        department: decodedDept,
+        division: decodedDivision,
+      });
+
+      return {
+        statusCode: 200,
+        headers: HEADERS_JSON,
+        body: (() => {
+          const payload = JSON.parse(formatOffsetListResponse(scopedItems, list)) as Record<string, unknown>;
+          payload.message = 'Work Orders fetched successfully';
+          return JSON.stringify(payload);
+        })(),
+      };
+    }
 
     const routeExtra = mergeFilterExpressions(
       loc ? buildOperationLocationFilter(loc) : undefined,
@@ -185,42 +251,19 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         });
 
     const rawItems = result.Items ?? [];
-    const scopedItems = deptName || division
-      ? rawItems.filter((item: Record<string, unknown>) => {
-          if (isDivisionSheetRecord(item.work_order_number ?? item.woNumber)) return false;
-          const itemDept = String(item.deptName ?? item.department_name ?? '').trim();
-          const itemDivision = String(item.division ?? '').trim();
-          if (deptName && !equalsStageLabel(itemDept, decodeURIComponent(deptName))) return false;
-          if (division && !equalsStageLabel(itemDivision, decodeURIComponent(division))) return false;
-          return true;
-        })
-      : rawItems.filter((item: Record<string, unknown>) => !isDivisionSheetRecord(item.work_order_number ?? item.woNumber));
+    const items = rawItems.filter(
+      (item: Record<string, unknown>) => !isDivisionSheetRecord(item.work_order_number ?? item.woNumber),
+    );
     console.log(LOG, 'dynamo list result', {
       mode: institutionFilter ? 'queryByInstitution' : 'scanTable',
-      itemCount: scopedItems.length,
+      itemCount: items.length,
       hasMore: Boolean(result.LastEvaluatedKey),
     });
-    const isListRoute = Boolean(deptName || division);
-    const items = isListRoute
-      ? scopedItems.map((item: Record<string, unknown>) => ({
-          contractorName: item.contractorName,
-          projectType: item.projectType,
-          location: item.location,
-          status: item.status,
-          woNumber: item.woNumber ?? item.work_order_number ?? item.workOrderNumber,
-          woValue: item.woValue,
-          date: item.woDate ?? item.date,
-          completionDate: item.completionDate,
-        }))
-      : rawItems;
 
     const payload = JSON.parse(formatListResponse(items, result.LastEvaluatedKey, list)) as Record<
       string,
       unknown
     >;
-    if (isListRoute) {
-      payload.message = 'Work Orders fetched successfully';
-    }
 
     return {
       statusCode: 200,

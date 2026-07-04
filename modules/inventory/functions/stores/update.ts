@@ -3,6 +3,10 @@ import { UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
 import { handleApiError } from '../../../shared/api-errors';
 import { HEADERS_JSON } from '../../../shared/list-params';
+import {
+  buildUpdateExpressionParts,
+  prepareUpdatePayload,
+} from '../../../shared/field-schema';
 
 const docClient = inventoryDocClient;
 
@@ -27,25 +31,12 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    const updateData = JSON.parse(event.body) as Record<string, unknown>;
-    const skipped = new Set(['institutionId', 'store_id', 'storeId', 'created_at', 'updated_at']);
+    const updateData = prepareUpdatePayload(JSON.parse(event.body) as Record<string, unknown>);
 
-    const parts: string[] = [];
-    const ean: Record<string, string> = {};
-    const eav: Record<string, unknown> = {};
+    const { updateExpressions, expressionAttributeNames, expressionAttributeValues } =
+      buildUpdateExpressionParts(updateData);
 
-    Object.keys(updateData).forEach((key) => {
-      if (skipped.has(key)) return;
-      parts.push(`#k_${key} = :v_${key}`);
-      ean[`#k_${key}`] = key;
-      eav[`:v_${key}`] = updateData[key];
-    });
-
-    parts.push('#updated_at = :updated_at');
-    ean['#updated_at'] = 'updated_at';
-    eav[':updated_at'] = new Date().toISOString();
-
-    if (parts.length === 1) {
+    if (updateExpressions.length === 0) {
       return {
         statusCode: 400,
         headers: HEADERS_JSON,
@@ -53,13 +44,17 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
+    updateExpressions.push('#updated_at = :updated_at');
+    expressionAttributeNames['#updated_at'] = 'updated_at';
+    expressionAttributeValues[':updated_at'] = new Date().toISOString();
+
     const result = await docClient.send(
       new UpdateCommand({
         TableName: TABLE_NAME!,
         Key: { institutionId, store_id: storeId },
-        UpdateExpression: `SET ${parts.join(', ')}`,
-        ExpressionAttributeNames: ean,
-        ExpressionAttributeValues: eav,
+        UpdateExpression: `SET ${updateExpressions.join(', ')}`,
+        ExpressionAttributeNames: expressionAttributeNames,
+        ExpressionAttributeValues: expressionAttributeValues,
         ReturnValues: 'ALL_NEW',
       }),
     );

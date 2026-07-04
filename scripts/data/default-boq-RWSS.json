@@ -1,0 +1,43 @@
+{
+  "work_order_type": "RWSS",
+  "file_slug": "RWSS",
+  "institutionId": "PABITRA001",
+  "items": [
+    {
+      "sl_no": 1,
+      "description_of_items": "25 KVA, 11/0.4 KV BIS level-II star-I DP mounted DTR 11 mtr RSJ and Sub-station (Except cost of pole)",
+      "unit": "No.",
+      "qty": 1.0,
+      "rate": 216914.9,
+      "amount": 216914.9,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 4,
+      "description_of_items": "Concrete materials for stay anchor plate",
+      "unit": "Nos.",
+      "qty": 6.0,
+      "rate": 1653.0,
+      "amount": 9918.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 5,
+      "description_of_items": "Padding and concreting materials for support",
+      "unit": "Nos.",
+      "qty": 7.0,
+      "rate": 2838.0,
+      "amount": 19866.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 6,
+      "description_of_items": "Cost of fencing",
+      "unit": "No.",
+      "qty": 1.0,
+      "rate": 104661.02,
+      "amount": 104661.02,
+      "boq_type": "service"
+    }
+  ]
+}

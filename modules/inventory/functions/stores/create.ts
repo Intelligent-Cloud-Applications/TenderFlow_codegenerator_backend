@@ -3,6 +3,7 @@ import { PutCommand } from '@aws-sdk/lib-dynamodb';
 import { randomUUID } from 'crypto';
 import { inventoryDocClient } from '../../dynamo-client';
 import { handleApiError } from '../../../shared/api-errors';
+import { coalesceToSnakeCase, pickCoalesced } from '../../../shared/field-schema';
 
 const docClient = inventoryDocClient;
 
@@ -25,7 +26,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    const data = JSON.parse(event.body) as Record<string, unknown>;
+    const parsed = JSON.parse(event.body) as Record<string, unknown>;
+    const data = coalesceToSnakeCase(parsed);
     const institutionId = String(data.institutionId ?? '').trim();
     if (!institutionId) {
       return {
@@ -36,10 +38,10 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
 
     const now = new Date().toISOString();
-    const store_id = String(data.store_id ?? data.storeId ?? `STR-${randomUUID()}`).trim();
+    const store_id = String(pickCoalesced(parsed, 'store_id') ?? `STR-${randomUUID()}`).trim();
     const name = String(data.name ?? data.store_name ?? store_id).trim();
 
-    const item = {
+    const item: Record<string, unknown> = {
       ...data,
       institutionId,
       store_id,
@@ -48,6 +50,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       created_at: typeof data.created_at === 'string' ? data.created_at : now,
       updated_at: now,
     };
+
+    delete item.store_name;
 
     await docClient.send(
       new PutCommand({

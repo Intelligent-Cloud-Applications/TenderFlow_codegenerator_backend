@@ -1,0 +1,90 @@
+{
+  "tableName": "beta_tenderflow_store_management",
+  "totalCount": 3,
+  "institutionCount": 3,
+  "fieldNames": [
+    "active",
+    "address",
+    "created_at",
+    "institutionId",
+    "name",
+    "operation_location",
+    "status",
+    "store_id",
+    "store_name",
+    "updated_at"
+  ],
+  "duplicateFields": [],
+  "sampleItems": [
+    {
+      "updated_at": "2026-06-24T01:19:21.424Z",
+      "active": true,
+      "created_at": "2026-06-24T01:19:21.424Z",
+      "store_id": "BHU1ZR4",
+      "institutionId": "PABITRA001",
+      "status": "active",
+      "name": "BHU1ZR4",
+      "operation_location": "bhu1",
+      "store_name": "Bhubaneswar Store"
+    },
+    {
+      "updated_at": "2026-06-24T01:19:21.424Z",
+      "active": true,
+      "created_at": "2026-06-24T01:19:21.424Z",
+      "store_id": "BWP20LU",
+      "institutionId": "PABITRA001",
+      "status": "active",
+      "address": "Bhawanipatna, Odisha",
+      "name": "BWP20LU",
+      "operation_location": "bwp1",
+      "store_name": "Bhawanipatna Main Store"
+    },
+    {
+      "updated_at": "2026-06-24T01:19:21.424Z",
+      "active": true,
+      "created_at": "2026-06-24T01:19:21.424Z",
+      "store_id": "BWPOTHH",
+      "institutionId": "PABITRA001",
+      "status": "active",
+      "name": "BWPOTHH",
+      "operation_location": "bwp1",
+      "store_name": "Bhawanipatna Other Store"
+    }
+  ],
+  "items": [
+    {
+      "updated_at": "2026-06-24T01:19:21.424Z",
+      "active": true,
+      "created_at": "2026-06-24T01:19:21.424Z",
+      "store_id": "BHU1ZR4",
+      "institutionId": "PABITRA001",
+      "status": "active",
+      "name": "BHU1ZR4",
+      "operation_location": "bhu1",
+      "store_name": "Bhubaneswar Store"
+    },
+    {
+      "updated_at": "2026-06-24T01:19:21.424Z",
+      "active": true,
+      "created_at": "2026-06-24T01:19:21.424Z",
+      "store_id": "BWP20LU",
+      "institutionId": "PABITRA001",
+      "status": "active",
+      "address": "Bhawanipatna, Odisha",
+      "name": "BWP20LU",
+      "operation_location": "bwp1",
+      "store_name": "Bhawanipatna Main Store"
+    },
+    {
+      "updated_at": "2026-06-24T01:19:21.424Z",
+      "active": true,
+      "created_at": "2026-06-24T01:19:21.424Z",
+      "store_id": "BWPOTHH",
+      "institutionId": "PABITRA001",
+      "status": "active",
+      "name": "BWPOTHH",
+      "operation_location": "bwp1",
+      "store_name": "Bhawanipatna Other Store"
+    }
+  ]
+}

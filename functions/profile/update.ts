@@ -2,6 +2,10 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { profileDocClient } from './dynamo-client';
 import { handleApiError } from '../../modules/shared/api-errors';
+import {
+  buildUpdateExpressionParts,
+  prepareUpdatePayload,
+} from '../../modules/shared/field-schema';
 
 const docClient = profileDocClient;
 
@@ -25,18 +29,14 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    const updateData = JSON.parse(event.body);
-    const updateExpressions: string[] = [];
-    const expressionAttributeNames: Record<string, string> = {};
-    const expressionAttributeValues: Record<string, unknown> = {};
+    const updateData = prepareUpdatePayload(JSON.parse(event.body) as Record<string, unknown>, [
+      'institution',
+      'cognitoId',
+      'cognito_id',
+    ]);
 
-    Object.keys(updateData).forEach((key) => {
-      if (key !== 'institution' && key !== 'institutionId' && key !== 'cognitoId' && key !== 'created_at') {
-        updateExpressions.push(`#${key} = :${key}`);
-        expressionAttributeNames[`#${key}`] = key;
-        expressionAttributeValues[`:${key}`] = updateData[key];
-      }
-    });
+    const { updateExpressions, expressionAttributeNames, expressionAttributeValues } =
+      buildUpdateExpressionParts(updateData);
 
     if (updateExpressions.length === 0) {
       return {

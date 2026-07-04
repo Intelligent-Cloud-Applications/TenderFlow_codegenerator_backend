@@ -1,0 +1,178 @@
+{
+  "work_order_type": "TPWODL(11KVPP55MMSQAAACON9MTRPSCPOLE)",
+  "file_slug": "TPWODL(11KVPP55MMSQAAACON9MTRPSCPOLE)",
+  "institutionId": "PABITRA001",
+  "items": [
+    {
+      "sl_no": 1,
+      "description_of_items": "POLE PSC 9 METER 300 KG",
+      "unit": "EA",
+      "qty": 8.0,
+      "rate": 3630.0,
+      "amount": 29040.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 2,
+      "description_of_items": "55 sqmm AAAC",
+      "unit": "M",
+      "qty": 1236.0,
+      "rate": 43.36,
+      "amount": 53592.96,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 3,
+      "description_of_items": "GI Channel 75x40x6mm",
+      "unit": "KG",
+      "qty": 26.112,
+      "rate": 78.0,
+      "amount": 2036.74,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 4,
+      "description_of_items": "11 KV V- Cross Arm (GI) (10.2 Kg each)",
+      "unit": "EA",
+      "qty": 7.0,
+      "rate": 851.0,
+      "amount": 5957.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 5,
+      "description_of_items": "GI Back Clamp for 'V' Cross Arm (1.7kg)",
+      "unit": "EA",
+      "qty": 7.0,
+      "rate": 140.0,
+      "amount": 980.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 6,
+      "description_of_items": "11 KV F Clamp 2.9 Kg. each",
+      "unit": "EA",
+      "qty": 7.0,
+      "rate": 130.0,
+      "amount": 910.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 7,
+      "description_of_items": "11KV Disc Insulator (B & S), Polymer- 70",
+      "unit": "EA",
+      "qty": 6.0,
+      "rate": 150.0,
+      "amount": 900.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 8,
+      "description_of_items": "11KV H/W Fitting (B & S type) for Disc I",
+      "unit": "EA",
+      "qty": 6.0,
+      "rate": 412.0,
+      "amount": 2472.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 9,
+      "description_of_items": "11KV Pin Insulator, Polymer",
+      "unit": "EA",
+      "qty": 24.0,
+      "rate": 140.0,
+      "amount": 3360.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 10,
+      "description_of_items": "H.T.Stay set complete",
+      "unit": "SET",
+      "qty": 5.0,
+      "rate": 1434.0,
+      "amount": 7170.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 11,
+      "description_of_items": "HT Stay Insulator",
+      "unit": "EA",
+      "qty": 5.0,
+      "rate": 87.0,
+      "amount": 435.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 12,
+      "description_of_items": "HT Stay Clamp",
+      "unit": "SET",
+      "qty": 5.0,
+      "rate": 260.0,
+      "amount": 1300.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 13,
+      "description_of_items": "PG Clamp for 55 sqmm AAAC",
+      "unit": "EA",
+      "qty": 2.0,
+      "rate": 70.0,
+      "amount": 140.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 14,
+      "description_of_items": "7/10 SWG GI wire (for stay)",
+      "unit": "KG",
+      "qty": 33.768,
+      "rate": 77.0,
+      "amount": 2600.14,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 15,
+      "description_of_items": "8 SWG GI wire (for earthing)",
+      "unit": "KG",
+      "qty": 16.0,
+      "rate": 74.0,
+      "amount": 1184.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 16,
+      "description_of_items": "Earthing of support (Coil Type)",
+      "unit": "EA",
+      "qty": 7.0,
+      "rate": 164.0,
+      "amount": 1148.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 17,
+      "description_of_items": "G.I. Nuts, bolt & Washer",
+      "unit": "KG",
+      "qty": 17.2,
+      "rate": 74.0,
+      "amount": 1272.8,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 18,
+      "description_of_items": "GI Barbered wire for anticlimbing",
+      "unit": "KG",
+      "qty": 16.0,
+      "rate": 74.0,
+      "amount": 1184.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 19,
+      "description_of_items": "Danger Plate",
+      "unit": "EA",
+      "qty": 8.0,
+      "rate": 180.0,
+      "amount": 1440.0,
+      "boq_type": "service"
+    }
+  ]
+}

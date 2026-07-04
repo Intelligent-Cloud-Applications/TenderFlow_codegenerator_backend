@@ -213,8 +213,7 @@ export type SyncBoqGroupQuantitiesResult = {
     groupMultiplier: number;
     itemCount: number;
     amount?: number;
-    /** Scaled lines written to BOQ groupItemDetails / group_item_details */
-    groupItemDetails: ScaledGroupDetail[];
+    /** Scaled lines written to BOQ group_item_details */
     group_item_details: ScaledGroupDetail[];
   }>;
 };
@@ -237,10 +236,8 @@ async function applyBoqGroupUpdate(
   amount: number | undefined,
 ): Promise<void> {
   const updateNames: Record<string, string> = {
-    '#gid': 'groupId',
-    '#gidSnake': 'group_id',
-    '#detailsCamel': 'groupItemDetails',
-    '#detailsSnake': 'group_item_details',
+    '#gid': 'group_id',
+    '#details': 'group_item_details',
     '#updated_at': 'updated_at',
   };
   const updateValues: Record<string, unknown> = {
@@ -250,7 +247,7 @@ async function applyBoqGroupUpdate(
   };
 
   let updateExpression =
-    'SET #detailsCamel = :details, #detailsSnake = :details, #gid = :gid, #gidSnake = :gid, #updated_at = :updated_at';
+    'SET #details = :details, #gid = :gid, #updated_at = :updated_at';
 
   if (amount !== undefined) {
     updateNames['#amount'] = 'amount';
@@ -384,7 +381,6 @@ export async function syncBoqGroupQuantities(
       groupId,
       groupMultiplier,
       itemCount: scaledDetails.length,
-      groupItemDetails: scaledDetails,
       group_item_details: scaledDetails,
       ...(amount !== undefined ? { amount } : {}),
     });

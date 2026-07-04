@@ -9,6 +9,9 @@ import { TransactionCanceledException } from '@aws-sdk/client-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
 import { randomUUID } from 'crypto';
 import { handleApiError } from '../../../shared/api-errors';
+import { coalesceToSnakeCase, pickCoalesced } from '../../../shared/field-schema';
+import { buildStoreStockDeltaUpdate } from '../../store-stock-mutation';
+import { resolveStoreIdForInstitution } from '../../store-resolution';
 
 const docClient = inventoryDocClient;
 
@@ -48,16 +51,13 @@ function resolveWarehouseStockField(warehouseId: string): 'bhubaneshwar' | 'bhwa
 }
 
 function resolveWarehouseIdFromPayload(data: Record<string, unknown>): string | undefined {
-    const raw =
-        data.operationLocation
-        ?? data.warehouse_location
-        ?? data.warehouseLocation;
+    const raw = pickCoalesced(data, 'operation_location');
     const s = typeof raw === 'string' ? raw.trim() : '';
     return s || undefined;
 }
 
 function resolveStoreIdFromPayload(data: Record<string, unknown>): string | undefined {
-    const raw = data.storeId ?? data.store_id ?? data.store ?? data.vendor ?? data.vendorId;
+    const raw = pickCoalesced(data, 'store_id');
     const s = typeof raw === 'string' ? raw.trim() : '';
     return s || undefined;
 }
@@ -81,27 +81,6 @@ function aggregateIssueQuantities(
     }
     return Array.from(byId.entries()).map(([item_id, qty]) => ({ item_id, qty }));
 }
-
-function adjustLocations(
-    locations: unknown,
-    warehouseId: string,
-    decrement: number,
-): unknown[] | undefined {
-    if (!Array.isArray(locations)) return undefined;
-    const wid = String(warehouseId).trim();
-    return locations.map((loc) => {
-        if (!loc || typeof loc !== 'object') return loc;
-        const o = loc as Record<string, unknown>;
-        const id = String(o.warehouseId ?? o.location ?? o.warehouse ?? '').trim();
-        if (id && id === wid) {
-            const q = Number(o.qty ?? 0) || 0;
-            return { ...o, qty: Math.max(0, q - decrement) };
-        }
-        return loc;
-    });
-}
-
-
 
 async function batchGetItems(
     institutionId: string,
@@ -155,97 +134,27 @@ function buildItemStockUpdate(params: {
 }): {
     transactItem: NonNullable<TransactWriteCommandInput['TransactItems']>[number];
     newTotalQty: number;
+    newStoreQty?: number;
 } {
-    const { item, institutionId, itemId, warehouseId, storeId, qty, now } = params;
-    const warehouseField = resolveWarehouseStockField(warehouseId);
-    const otherField: 'bhubaneshwar' | 'bhwanipatna' =
-        warehouseField === 'bhubaneshwar' ? 'bhwanipatna' : 'bhubaneshwar';
-
-    const wfValue = item[warehouseField];
-    let currentWf: number;
-    let mode: 'nested' | 'flat' = 'flat';
-
-    if (storeId && wfValue !== null && typeof wfValue === 'object') {
-        mode = 'nested';
-        currentWf = Number((wfValue as Record<string, unknown>)[storeId] ?? 0) || 0;
-    } else {
-        mode = 'flat';
-        currentWf = Number(wfValue ?? 0) || 0;
-    }
-
-    if (currentWf < qty) {
-        throw new Error(
-            `INSUFFICIENT_STOCK:${itemId}:${qty}:${currentWf}:${warehouseField}`,
-        );
-    }
-
-    const nextWf = currentWf - qty;
-
-    function getSum(val: unknown): number {
-        if (val !== null && typeof val === 'object') {
-            return Object.values(val).reduce((acc, v) => acc + (Number(v) || 0), 0) as number;
-        }
-        return Number(val ?? 0) || 0;
-    }
-
-    const currentWfSum = getSum(item[warehouseField]);
-    const otherSum = getSum(item[otherField]);
-    const nextWfSum = currentWfSum - currentWf + nextWf;
-    const newTotal = nextWfSum + otherSum;
-
-    const newLocations = adjustLocations(item.locations, warehouseId, qty);
-
-    const ean: Record<string, string> = {
-        '#updated_at': 'updated_at',
-        '#item_qty': 'item_qty',
-        '#qty': 'qty',
-    };
-    const eav: Record<string, unknown> = {
-        ':now': now,
-        ':iq': newTotal,
-        ':q': newTotal,
-    };
-
-    let updateExpr = 'SET #updated_at = :now, #item_qty = :iq, #qty = :q';
-    let conditionExpression = '';
-
-    if (mode === 'nested') {
-        ean['#wf'] = warehouseField;
-        ean['#sid'] = storeId!;
-        eav[':wf'] = nextWf;
-        eav[':oldWf'] = currentWf;
-        updateExpr += ', #wf.#sid = :wf';
-        conditionExpression = '#wf.#sid = :oldWf';
-    } else {
-        ean['#wf'] = warehouseField;
-        eav[':wf'] = nextWf;
-        eav[':oldWf'] = currentWf;
-        updateExpr += ', #wf = :wf';
-        conditionExpression = '#wf = :oldWf';
-    }
-
-    if (newLocations !== undefined) {
-        ean['#locs'] = 'locations';
-        eav[':locs'] = newLocations;
-        updateExpr += ', #locs = :locs';
-    }
+    const warehouseField = resolveWarehouseStockField(params.warehouseId);
+    const built = buildStoreStockDeltaUpdate({
+        item: params.item,
+        institutionId: params.institutionId,
+        itemId: params.itemId,
+        warehouseField,
+        storeId: params.storeId,
+        delta: -params.qty,
+        now: params.now,
+        itemsTable: ITEMS_TABLE!,
+    });
 
     return {
-        transactItem: {
-            Update: {
-                TableName: ITEMS_TABLE!,
-                Key: { institutionId, item_id: itemId },
-                UpdateExpression: updateExpr,
-                ExpressionAttributeNames: ean,
-                ExpressionAttributeValues: eav,
-                ConditionExpression: conditionExpression,
-            },
-        },
-        newTotalQty: newTotal,
+        transactItem: built.transactItem,
+        newTotalQty: built.newTotalQty,
+        newStoreQty: built.newStoreQty,
     };
 }
 
-/** Human-readable warehouse name for action `details` (optional body overrides). */
 function defaultWarehouseLabel(warehouseId: string): string {
     const n = String(warehouseId ?? '').trim().toLowerCase();
     if (n === 'bwp1' || n.includes('bwp')) return 'Bhawanipatna';
@@ -261,8 +170,9 @@ async function putIssueItemActions(params: {
     issue_id: string;
     now: string;
     newTotalQtyByItemId: Map<string, number>;
+    newStoreQtyByItemId: Map<string, number>;
 }): Promise<void> {
-    const { data, institutionId, warehouseId, issue_id, now, newTotalQtyByItemId } = params;
+    const { data, institutionId, warehouseId, issue_id, now, newTotalQtyByItemId, newStoreQtyByItemId } = params;
     const table = ACTIONS_TABLE;
     if (!table) {
         console.warn('[issues/create] ACTIONS_TABLE not configured; skipping issue_item actions');
@@ -311,22 +221,27 @@ async function putIssueItemActions(params: {
             const qtyRaw = m.qty_issued ?? m.qtyIssued;
             const qtyIssued = typeof qtyRaw === 'number' ? qtyRaw : Number(qtyRaw);
             const newTotalQty = newTotalQtyByItemId.get(itemId) ?? 0;
-            const rowStoreId = m.storeId ?? m.store_id ?? m.store;
+            const newStoreQty = newStoreQtyByItemId.get(itemId);
+            const rowStoreId = m.store_id ?? m.storeId ?? m.store;
             const finalStoreId = rowStoreId ?? params.storeId;
-            const action_id = `${Date.now()}`;
+            const action_id = `${Date.now()}-${idx}-${randomUUID()}`;
+            const balanceAfterIssue =
+                finalStoreId !== undefined && newStoreQty !== undefined
+                    ? newStoreQty
+                    : newTotalQty;
 
             const action: Record<string, unknown> = {
                 institutionId,
                 action_id,
                 action_type: 'issue_item',
-                itemId,
+                item_id: itemId,
                 action_status: 'Completed',
                 details: `Item issued from ${labelOverride} for challan ${challanNo}`,
-                work_order_id: workOrderNumber,
-                adjQty: qtyIssued,
-                adjFlow: 'outward',
-                operationLocation: warehouseId,
-                ...(finalStoreId !== undefined ? { storeId: finalStoreId } : {}),
+                work_order_number: workOrderNumber,
+                adjusted_qty: qtyIssued,
+                adj_flow: 'outward',
+                operation_location: warehouseId,
+                ...(finalStoreId !== undefined ? { store_id: finalStoreId } : {}),
                 action_details: {
                     item_id: itemId,
                     work_order_number: workOrderNumber,
@@ -335,20 +250,19 @@ async function putIssueItemActions(params: {
                     rate: m.rate,
                     amount: m.amount,
                     site_name: m.site_name,
-                    warehouseId,
-                    warehouse_location: warehouseId,
-                    operationLocation: warehouseId,
+                    operation_location: warehouseId,
                     ...(siteName ? { site_name: siteName, requesting_location: siteName, issued_location: siteName } : {}),
-                    ...(finalStoreId !== undefined ? { storeId: finalStoreId } : {}),
-                    new_total_qty: newTotalQty,
-                    adjQty: qtyIssued,
+                    ...(finalStoreId !== undefined ? { store_id: finalStoreId } : {}),
+                    new_total_qty: balanceAfterIssue,
+                    ...(newStoreQty !== undefined ? { store_new_total_qty: newStoreQty } : {}),
+                    adjusted_qty: qtyIssued,
                 },
                 created_at: now,
                 updated_at: new Date().toISOString(),
             };
 
             if (actionBy !== undefined && actionBy !== null && String(actionBy).trim() !== '') {
-                action.actionBy = String(actionBy).trim();
+                action.action_by = String(actionBy).trim();
             }
 
             await docClient.send(
@@ -371,7 +285,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
             };
         }
 
-        const data = JSON.parse(event.body) as Record<string, unknown>;
+        const data = coalesceToSnakeCase(JSON.parse(event.body) as Record<string, unknown>, { deep: true });
         if (!data.institutionId) {
             return {
                 statusCode: 400,
@@ -383,19 +297,16 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         const institutionId = String(data.institutionId).trim();
         const issue_id = String(
             data.issue_id
-            ?? data.challan_id
-            ?? data.challanId
-            ?? data.challanNo
             ?? `ISS-${randomUUID()}`,
         );
         const now = new Date().toISOString();
         const statusRaw = String(data.status ?? 'pending').trim().toLowerCase();
-        const isDraft = statusRaw === 'draft' || data.is_draft === true || data.isDraft === true;
+        const isDraft = statusRaw === 'draft' || data.is_draft === true;
         const item = {
             ...data,
             institutionId,
             issue_id,
-            challan_id: String(data.challan_id ?? data.challanId ?? data.challanNo ?? issue_id),
+            challan_id: String(data.challan_id ?? issue_id),
             status: isDraft ? 'draft' : (data.status ?? 'pending'),
             is_draft: isDraft,
             created_at: data.created_at ?? now,
@@ -438,11 +349,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
             };
         }
 
-        const storeId = resolveStoreIdFromPayload(data);
-
-        console.log("WarehouseId: ", warehouseId);
-        console.log("StoreId: ", storeId);
-
+        const storeId = await resolveStoreIdForInstitution(institutionId, data)
+            ?? resolveStoreIdFromPayload(data);
 
         const itemIds = aggregated.map((a) => a.item_id);
         const existing = await batchGetItems(institutionId, itemIds);
@@ -456,11 +364,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
             }
         }
 
-        console.log("Items: ", existing);
-        
-
-
-
         const transactItems: NonNullable<TransactWriteCommandInput['TransactItems']> = [
             {
                 Put: {
@@ -471,10 +374,9 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         ];
 
         const newTotalQtyByItemId = new Map<string, number>();
+        const newStoreQtyByItemId = new Map<string, number>();
 
         try {
-            console.log("Aggregated: ", aggregated);
-
             for (const { item_id: iid, qty } of aggregated) {
                 const row = existing.get(iid)!;
                 const built = buildItemStockUpdate({
@@ -488,10 +390,12 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
                 });
                 transactItems.push(built.transactItem);
                 newTotalQtyByItemId.set(iid, built.newTotalQty);
+                if (built.newStoreQty !== undefined) {
+                    newStoreQtyByItemId.set(iid, built.newStoreQty);
+                }
             }
            
         } catch (e) {
-            console.log("Error: ", e);
             const msg = e instanceof Error ? e.message : String(e);
             if (msg.startsWith('INSUFFICIENT_STOCK:')) {
                 const parts = msg.split(':');
@@ -528,6 +432,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
                 issue_id,
                 now,
                 newTotalQtyByItemId,
+                newStoreQtyByItemId,
             });
         } catch (actionErr) {
             console.error('[issues/create] issue_item action writes failed after successful issue', actionErr);

@@ -1,0 +1,97 @@
+{
+  "work_order_type": "TPWODL(LT8MTRPSCABCBL(3CX35+1CX25)-4W)",
+  "file_slug": "TPWODL(LT8MTRPSCABCBL(3CX35+1CX25)-4W)",
+  "institutionId": "PABITRA001",
+  "items": [
+    {
+      "sl_no": 1,
+      "description_of_items": "8 Mtr. long 200 Kg. PSC Pole",
+      "unit": "EA",
+      "qty": 2.0,
+      "rate": 2840.0,
+      "amount": 5680.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 2,
+      "description_of_items": "CABLE 1.1KV AB 3X35+1X25 SQMM XLPE",
+      "unit": "M",
+      "qty": 63.6,
+      "rate": 153.36,
+      "amount": 9753.7,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 3,
+      "description_of_items": "POLE CLAMP",
+      "unit": "PAA",
+      "qty": 2.0,
+      "rate": 284.0,
+      "amount": 568.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 4,
+      "description_of_items": "CLAMP SUSPENSION WITH EYE HOOK FOR AB CA",
+      "unit": "EA",
+      "qty": 2.0,
+      "rate": 482.8,
+      "amount": 965.6,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 5,
+      "description_of_items": "NEUTRAL CONNECTOR",
+      "unit": "EA",
+      "qty": 1.0,
+      "rate": 46.86,
+      "amount": 46.86,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 6,
+      "description_of_items": "WIRE GI STRANDED 7/12 SWG-7/2.64 MM",
+      "unit": "KG",
+      "qty": 2.88,
+      "rate": 106.5,
+      "amount": 306.72,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 7,
+      "description_of_items": "EARTHING COIL",
+      "unit": "EA",
+      "qty": 2.0,
+      "rate": 164.0,
+      "amount": 328.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 8,
+      "description_of_items": "WIRE GI NO.8 SWG/4.06 MM FOR EARTHING",
+      "unit": "KG",
+      "qty": 1.02,
+      "rate": 106.5,
+      "amount": 108.63,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 9,
+      "description_of_items": "BOLT & NUT GI 16 x 55 MM",
+      "unit": "KG",
+      "qty": 0.9,
+      "rate": 110.76,
+      "amount": 99.68,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 10,
+      "description_of_items": "PIERCING CONNECTOR LT TYPE A",
+      "unit": "EA",
+      "qty": 1.0,
+      "rate": 113.6,
+      "amount": 113.6,
+      "boq_type": "service"
+    }
+  ]
+}

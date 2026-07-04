@@ -1,0 +1,2851 @@
+{
+  "work_orders": {
+    "tableName": "beta_tenderflow_work_orders",
+    "itemCount": 28,
+    "fields": {
+      "location": {
+        "count": 28,
+        "kinds": {
+          "string": 28
+        },
+        "sample": "Bhawanipatna Block",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "created_at": {
+        "count": 28,
+        "kinds": {
+          "string": 28
+        },
+        "sample": "2026-06-24T02:23:15.277Z",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "contractor_name": {
+        "count": 28,
+        "kinds": {
+          "string": 28
+        },
+        "sample": "RE Seed Contractor Ltd",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "scheme_name": {
+        "count": 28,
+        "kinds": {
+          "string": 28
+        },
+        "sample": "SEED RDSS Scheme",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "project_type": {
+        "count": 28,
+        "kinds": {
+          "string": 28
+        },
+        "sample": "RDSS",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "institutionId": {
+        "count": 28,
+        "kinds": {
+          "string": 28
+        },
+        "sample": "PABITRA001",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "department_name": {
+        "count": 28,
+        "kinds": {
+          "string": 28
+        },
+        "sample": "Rural Electrification",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "created_by": {
+        "count": 28,
+        "kinds": {
+          "string": 28
+        },
+        "sample": "seed-script",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "gross_value": {
+        "count": 28,
+        "kinds": {
+          "number": 28
+        },
+        "sample": 5310000,
+        "presencePct": 100,
+        "primaryKind": "number"
+      },
+      "status": {
+        "count": 28,
+        "kinds": {
+          "string": 28
+        },
+        "sample": "completed",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "tender_value": {
+        "count": 28,
+        "kinds": {
+          "number": 28
+        },
+        "sample": 5000000,
+        "presencePct": 100,
+        "primaryKind": "number"
+      },
+      "work_order_number": {
+        "count": 28,
+        "kinds": {
+          "string": 28
+        },
+        "sample": "SEED/RE/D1/WO-COMPLETED",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "tender_notice_number": {
+        "count": 28,
+        "kinds": {
+          "string": 28
+        },
+        "sample": "TN-RE-D1-2026",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "completion_date": {
+        "count": 28,
+        "kinds": {
+          "string": 28
+        },
+        "sample": "2026-05-30",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "wo_date": {
+        "count": 28,
+        "kinds": {
+          "string": 28
+        },
+        "sample": "2026-06-01",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "block_name": {
+        "count": 28,
+        "kinds": {
+          "string": 28
+        },
+        "sample": "RE Block A",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "division": {
+        "count": 28,
+        "kinds": {
+          "string": 28
+        },
+        "sample": "RE-DIV-1",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "updated_at": {
+        "count": 28,
+        "kinds": {
+          "string": 28
+        },
+        "sample": "2026-06-24T02:23:15.277Z",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "is_gst_included": {
+        "count": 28,
+        "kinds": {
+          "boolean": 28
+        },
+        "sample": true,
+        "presencePct": 100,
+        "primaryKind": "boolean"
+      },
+      "sgst": {
+        "count": 28,
+        "kinds": {
+          "number": 28
+        },
+        "sample": 9,
+        "presencePct": 100,
+        "primaryKind": "number"
+      },
+      "cgst": {
+        "count": 28,
+        "kinds": {
+          "number": 28
+        },
+        "sample": 9,
+        "presencePct": 100,
+        "primaryKind": "number"
+      },
+      "work_order_value": {
+        "count": 28,
+        "kinds": {
+          "number": 28
+        },
+        "sample": 4500000,
+        "presencePct": 100,
+        "primaryKind": "number"
+      },
+      "tender_quote": {
+        "count": 28,
+        "kinds": {
+          "number": 28
+        },
+        "sample": 4800000,
+        "presencePct": 100,
+        "primaryKind": "number"
+      },
+      "operation_location": {
+        "count": 28,
+        "kinds": {
+          "string": 28
+        },
+        "sample": "bwp1",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "boq_headers": {
+        "count": 1,
+        "kinds": {
+          "array": 1
+        },
+        "sample": "[]",
+        "presencePct": 4,
+        "primaryKind": "array"
+      },
+      "document_url": {
+        "count": 1,
+        "kinds": {
+          "string": 1
+        },
+        "sample": "",
+        "presencePct": 4,
+        "primaryKind": "string"
+      }
+    },
+    "sampleItem": {
+      "location": "Bhawanipatna Block",
+      "created_at": "2026-06-24T02:23:15.277Z",
+      "contractor_name": "RE Seed Contractor Ltd",
+      "scheme_name": "SEED RDSS Scheme",
+      "project_type": "RDSS",
+      "institutionId": "PABITRA001",
+      "department_name": "Rural Electrification",
+      "created_by": "seed-script",
+      "gross_value": 5310000,
+      "status": "completed",
+      "tender_value": 5000000,
+      "work_order_number": "SEED/RE/D1/WO-COMPLETED",
+      "tender_notice_number": "TN-RE-D1-2026",
+      "completion_date": "2026-05-30",
+      "wo_date": "2026-06-01",
+      "block_name": "RE Block A",
+      "division": "RE-DIV-1",
+      "updated_at": "2026-06-24T02:23:15.277Z",
+      "is_gst_included": true,
+      "sgst": 9,
+      "cgst": 9,
+      "work_order_value": 4500000,
+      "tender_quote": 4800000,
+      "operation_location": "bwp1"
+    }
+  },
+  "boq_items": {
+    "tableName": "beta_tenderflow_boq_items",
+    "itemCount": 23,
+    "fields": {
+      "quantity": {
+        "count": 23,
+        "kinds": {
+          "number": 23
+        },
+        "sample": 100,
+        "presencePct": 100,
+        "primaryKind": "number"
+      },
+      "unit": {
+        "count": 23,
+        "kinds": {
+          "string": 23
+        },
+        "sample": "NOS.",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "rate": {
+        "count": 23,
+        "kinds": {
+          "number": 23
+        },
+        "sample": 200,
+        "presencePct": 100,
+        "primaryKind": "number"
+      },
+      "created_at": {
+        "count": 23,
+        "kinds": {
+          "string": 23
+        },
+        "sample": "2026-06-24T02:23:15.277Z",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "item_id": {
+        "count": 23,
+        "kinds": {
+          "string": 23
+        },
+        "sample": "0c29a2d9-f3ae-4ddd-8280-b76b2363351e",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "boq_id": {
+        "count": 23,
+        "kinds": {
+          "string": 23
+        },
+        "sample": "SEED-RE-D1-WO-IN-PROGRESS-11",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "institutionId": {
+        "count": 23,
+        "kinds": {
+          "string": 23
+        },
+        "sample": "PABITRA001",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "boq_type": {
+        "count": 23,
+        "kinds": {
+          "string": 23
+        },
+        "sample": "supply",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "item_description": {
+        "count": 23,
+        "kinds": {
+          "string": 23
+        },
+        "sample": "Coil Earthing",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "status": {
+        "count": 20,
+        "kinds": {
+          "string": 20
+        },
+        "sample": "active",
+        "presencePct": 87,
+        "primaryKind": "string"
+      },
+      "work_order_number": {
+        "count": 23,
+        "kinds": {
+          "string": 23
+        },
+        "sample": "SEED/RE/D1/WO-IN-PROGRESS",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "updated_at": {
+        "count": 23,
+        "kinds": {
+          "string": 23
+        },
+        "sample": "2026-06-24T02:23:15.277Z",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "selection_type": {
+        "count": 23,
+        "kinds": {
+          "string": 23
+        },
+        "sample": "item",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "amount": {
+        "count": 23,
+        "kinds": {
+          "number": 23
+        },
+        "sample": 20000,
+        "presencePct": 100,
+        "primaryKind": "number"
+      },
+      "sl_no": {
+        "count": 23,
+        "kinds": {
+          "string": 23
+        },
+        "sample": "11",
+        "presencePct": 100,
+        "primaryKind": "string"
+      }
+    },
+    "sampleItem": {
+      "quantity": 100,
+      "unit": "NOS.",
+      "rate": 200,
+      "created_at": "2026-06-24T02:23:15.277Z",
+      "item_id": "0c29a2d9-f3ae-4ddd-8280-b76b2363351e",
+      "boq_id": "SEED-RE-D1-WO-IN-PROGRESS-11",
+      "institutionId": "PABITRA001",
+      "boq_type": "supply",
+      "item_description": "Coil Earthing",
+      "status": "active",
+      "work_order_number": "SEED/RE/D1/WO-IN-PROGRESS",
+      "updated_at": "2026-06-24T02:23:15.277Z",
+      "selection_type": "item",
+      "amount": 20000,
+      "sl_no": "11"
+    }
+  },
+  "purchase_orders": {
+    "tableName": "beta_tenderflow_purchase_orders",
+    "itemCount": 12,
+    "fields": {
+      "delivery_expected_by": {
+        "count": 4,
+        "kinds": {
+          "string": 4
+        },
+        "sample": "2026-12-31",
+        "presencePct": 33,
+        "primaryKind": "string"
+      },
+      "created_at": {
+        "count": 12,
+        "kinds": {
+          "string": 12
+        },
+        "sample": "2026-06-25T03:46:00.358Z",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "po_date": {
+        "count": 12,
+        "kinds": {
+          "string": 12
+        },
+        "sample": "2026-06-25",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "institutionId": {
+        "count": 12,
+        "kinds": {
+          "string": 12
+        },
+        "sample": "PABITRA001",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "created_by": {
+        "count": 12,
+        "kinds": {
+          "string": 12
+        },
+        "sample": "us-east-2:d6b67830-ed34-c157-e471-cbd7f361fcb3",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "status": {
+        "count": 12,
+        "kinds": {
+          "string": 12
+        },
+        "sample": "approved",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "work_order_number": {
+        "count": 12,
+        "kinds": {
+          "string": 12
+        },
+        "sample": "SEED/UI/D1/WO-IN-PROGRESS",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "email": {
+        "count": 4,
+        "kinds": {
+          "string": 4
+        },
+        "sample": "avishek@gmail.com",
+        "presencePct": 33,
+        "primaryKind": "string"
+      },
+      "items": {
+        "count": 12,
+        "kinds": {
+          "array": 12
+        },
+        "sample": "[{\"unit\":\"NOS.\",\"amount\":9920,\"quantity\":124,\"item_id\":\"05922acf-92bb-4757-8db1-111cd16e0f37\",\"rate\":80,\"current_po_qty\"",
+        "presencePct": 100,
+        "primaryKind": "array"
+      },
+      "po_number": {
+        "count": 12,
+        "kinds": {
+          "string": 12
+        },
+        "sample": "PO/2026/157585",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "updated_at": {
+        "count": 12,
+        "kinds": {
+          "string": 12
+        },
+        "sample": "2026-06-25T08:11:46.837Z",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "vendor_name": {
+        "count": 12,
+        "kinds": {
+          "string": 12
+        },
+        "sample": "RE Seed Hardware Mart",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "operation_location": {
+        "count": 12,
+        "kinds": {
+          "string": 12
+        },
+        "sample": "bwp1",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "total_amount": {
+        "count": 12,
+        "kinds": {
+          "number": 12
+        },
+        "sample": 422920,
+        "presencePct": 100,
+        "primaryKind": "number"
+      },
+      "expected_delivery_date": {
+        "count": 12,
+        "kinds": {
+          "string": 12
+        },
+        "sample": "2026-12-31",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "vendor_id": {
+        "count": 11,
+        "kinds": {
+          "string": 11
+        },
+        "sample": "SEED-RE-VENDOR-003",
+        "presencePct": 92,
+        "primaryKind": "string"
+      },
+      "approved_by": {
+        "count": 2,
+        "kinds": {
+          "string": 2
+        },
+        "sample": "seed-script",
+        "presencePct": 17,
+        "primaryKind": "string"
+      },
+      "approved_at": {
+        "count": 2,
+        "kinds": {
+          "string": 2
+        },
+        "sample": "2026-06-24T02:23:15.277Z",
+        "presencePct": 17,
+        "primaryKind": "string"
+      }
+    },
+    "sampleItem": {
+      "delivery_expected_by": "2026-12-31",
+      "created_at": "2026-06-25T03:46:00.358Z",
+      "po_date": "2026-06-25",
+      "institutionId": "PABITRA001",
+      "created_by": "us-east-2:d6b67830-ed34-c157-e471-cbd7f361fcb3",
+      "status": "approved",
+      "work_order_number": "SEED/UI/D1/WO-IN-PROGRESS",
+      "email": "avishek@gmail.com",
+      "items": [
+        {
+          "unit": "NOS.",
+          "amount": 9920,
+          "quantity": 124,
+          "item_id": "05922acf-92bb-4757-8db1-111cd16e0f37",
+          "rate": 80,
+          "current_po_qty": 124,
+          "item_name": "Danger Board (33000 Volt)",
+          "boq_qty": 100,
+          "item_description": "Danger Board (33000 Volt)",
+          "boq_id": "SEED-UI-D1-WO-IN-PROGRESS-11"
+        },
+        {
+          "unit": "NOS.",
+          "amount": 413000,
+          "quantity": 118,
+          "item_id": "05b83411-3a47-4203-ae2b-644b0bd26ba4",
+          "rate": 3500,
+          "current_po_qty": 118,
+          "item_name": "Jointing Kit (95 mmsq outdoor) 33 KV",
+          "boq_qty": 100,
+          "item_description": "Jointing Kit (95 mmsq outdoor) 33 KV",
+          "boq_id": "SEED-UI-D1-WO-IN-PROGRESS-12"
+        }
+      ],
+      "po_number": "PO/2026/157585",
+      "updated_at": "2026-06-25T08:11:46.837Z",
+      "vendor_name": "RE Seed Hardware Mart",
+      "operation_location": "bwp1",
+      "total_amount": 422920,
+      "expected_delivery_date": "2026-12-31",
+      "vendor_id": "SEED-RE-VENDOR-003"
+    }
+  },
+  "vendors": {
+    "tableName": "beta_tenderflow_vendors",
+    "itemCount": 6,
+    "fields": {
+      "updated_at": {
+        "count": 6,
+        "kinds": {
+          "string": 6
+        },
+        "sample": "2026-06-25T08:14:53.662Z",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "gst_number": {
+        "count": 6,
+        "kinds": {
+          "string": 6
+        },
+        "sample": "21REAAA0000A1Z4",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "created_at": {
+        "count": 6,
+        "kinds": {
+          "string": 6
+        },
+        "sample": "2026-06-24T02:23:15.277Z",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "vendor_address": {
+        "count": 1,
+        "kinds": {
+          "string": 1
+        },
+        "sample": "Bhawanipatna Block",
+        "presencePct": 17,
+        "primaryKind": "string"
+      },
+      "institutionId": {
+        "count": 6,
+        "kinds": {
+          "string": 6
+        },
+        "sample": "PABITRA001",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "address": {
+        "count": 6,
+        "kinds": {
+          "string": 6
+        },
+        "sample": "Bhawanipatna Block",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "contact_number": {
+        "count": 6,
+        "kinds": {
+          "string": 6
+        },
+        "sample": "9876543210",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "email": {
+        "count": 6,
+        "kinds": {
+          "string": 6
+        },
+        "sample": "re@seed.local",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "vendor_name": {
+        "count": 6,
+        "kinds": {
+          "string": 6
+        },
+        "sample": "RE Seed Electricals",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "vendor_id": {
+        "count": 6,
+        "kinds": {
+          "string": 6
+        },
+        "sample": "SEED-RE-VENDOR-001",
+        "presencePct": 100,
+        "primaryKind": "string"
+      }
+    },
+    "sampleItem": {
+      "updated_at": "2026-06-25T08:14:53.662Z",
+      "gst_number": "21REAAA0000A1Z4",
+      "created_at": "2026-06-24T02:23:15.277Z",
+      "vendor_address": "Bhawanipatna Block",
+      "institutionId": "PABITRA001",
+      "address": "Bhawanipatna Block",
+      "contact_number": "9876543210",
+      "email": "re@seed.local",
+      "vendor_name": "RE Seed Electricals",
+      "vendor_id": "SEED-RE-VENDOR-001"
+    }
+  },
+  "items": {
+    "tableName": "beta_tenderflow_items",
+    "itemCount": 500,
+    "fields": {
+      "unit": {
+        "count": 499,
+        "kinds": {
+          "string": 499
+        },
+        "sample": "NO",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "bhwanipatna": {
+        "count": 7,
+        "kinds": {
+          "object": 7
+        },
+        "sample": "{\"BWP20LU\":12,\"BWPOTHH\":23,\"BWP1H4L\":15}",
+        "presencePct": 1,
+        "primaryKind": "object"
+      },
+      "location": {
+        "count": 7,
+        "kinds": {
+          "object": 7
+        },
+        "sample": "{\"BWP20LU\":12,\"BWPOTHH\":23,\"BWP1H4L\":15}",
+        "presencePct": 1,
+        "primaryKind": "object"
+      },
+      "created_at": {
+        "count": 499,
+        "kinds": {
+          "string": 499
+        },
+        "sample": "2026-05-11T09:53:40.483446+00:00",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "item_rate": {
+        "count": 500,
+        "kinds": {
+          "number": 500
+        },
+        "sample": 120,
+        "presencePct": 100,
+        "primaryKind": "number"
+      },
+      "sub_category": {
+        "count": 500,
+        "kinds": {
+          "string": 500
+        },
+        "sample": "LIGHT ITEMS",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "item_id": {
+        "count": 500,
+        "kinds": {
+          "string": 500
+        },
+        "sample": "00024f70-2492-4c72-b4fb-2f600278eb8c",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "institutionId": {
+        "count": 500,
+        "kinds": {
+          "string": 500
+        },
+        "sample": "PABITRA001",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "locations": {
+        "count": 7,
+        "kinds": {
+          "array": 7
+        },
+        "sample": "[{\"warehouseId\":\"BWP20LU\",\"qty\":12},{\"warehouseId\":\"BWPOTHH\",\"qty\":23}]",
+        "presencePct": 1,
+        "primaryKind": "array"
+      },
+      "updated_at": {
+        "count": 500,
+        "kinds": {
+          "string": 500
+        },
+        "sample": "2026-06-10T08:49:28.656Z",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "item_name": {
+        "count": 500,
+        "kinds": {
+          "string": 500
+        },
+        "sample": "18  WATT  LED TUBE LIGHT(Bajaj)",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "item_qty": {
+        "count": 500,
+        "kinds": {
+          "number": 500
+        },
+        "sample": 50,
+        "presencePct": 100,
+        "primaryKind": "number"
+      },
+      "qty": {
+        "count": 500,
+        "kinds": {
+          "number": 500
+        },
+        "sample": 35,
+        "presencePct": 100,
+        "primaryKind": "number"
+      },
+      "category": {
+        "count": 500,
+        "kinds": {
+          "string": 500
+        },
+        "sample": "RWED & STREET LIGHT",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "operation_location": {
+        "count": 1,
+        "kinds": {
+          "string": 1
+        },
+        "sample": "bwp1",
+        "presencePct": 0,
+        "primaryKind": "string"
+      },
+      "item_unit": {
+        "count": 2,
+        "kinds": {
+          "string": 2
+        },
+        "sample": "NOS.",
+        "presencePct": 0,
+        "primaryKind": "string"
+      },
+      "groups": {
+        "count": 68,
+        "kinds": {
+          "array": 68
+        },
+        "sample": "[{\"groupId\":\"GRP-fb10c0f0-cad4-4e4f-bee6-b81eef95225d\",\"qty\":8},{\"groupId\":\"GRP-ed1ee66e-e6b5-4c8c-b49a-c2e1e81d1e82\",\"q",
+        "presencePct": 14,
+        "primaryKind": "array"
+      },
+      "rate": {
+        "count": 1,
+        "kinds": {
+          "number": 1
+        },
+        "sample": 0,
+        "presencePct": 0,
+        "primaryKind": "number"
+      }
+    },
+    "sampleItem": {
+      "unit": "NO",
+      "bhwanipatna": {
+        "BWP20LU": 12,
+        "BWPOTHH": 23,
+        "BWP1H4L": 15
+      },
+      "location": {
+        "BWP20LU": 12,
+        "BWPOTHH": 23,
+        "BWP1H4L": 15
+      },
+      "created_at": "2026-05-11T09:53:40.483446+00:00",
+      "item_rate": 120,
+      "sub_category": "LIGHT ITEMS",
+      "item_id": "00024f70-2492-4c72-b4fb-2f600278eb8c",
+      "institutionId": "PABITRA001",
+      "locations": [
+        {
+          "warehouseId": "BWP20LU",
+          "qty": 12
+        },
+        {
+          "warehouseId": "BWPOTHH",
+          "qty": 23
+        }
+      ],
+      "updated_at": "2026-06-10T08:49:28.656Z",
+      "item_name": "18  WATT  LED TUBE LIGHT(Bajaj)",
+      "item_qty": 50,
+      "qty": 35,
+      "category": "RWED & STREET LIGHT",
+      "operation_location": "bwp1"
+    }
+  },
+  "items_group": {
+    "tableName": "beta_tenderflow_items_group",
+    "itemCount": 2,
+    "fields": {
+      "default_size": {
+        "count": 2,
+        "kinds": {
+          "string": 2
+        },
+        "sample": "1 NOS",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "updated_at": {
+        "count": 2,
+        "kinds": {
+          "string": 2
+        },
+        "sample": "2026-06-24T02:23:15.277Z",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "created_at": {
+        "count": 2,
+        "kinds": {
+          "string": 2
+        },
+        "sample": "2026-06-24T02:23:15.277Z",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "institutionId": {
+        "count": 2,
+        "kinds": {
+          "string": 2
+        },
+        "sample": "PABITRA001",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "sort_order": {
+        "count": 2,
+        "kinds": {
+          "number": 2
+        },
+        "sample": 0,
+        "presencePct": 100,
+        "primaryKind": "number"
+      },
+      "description": {
+        "count": 2,
+        "kinds": {
+          "string": 2
+        },
+        "sample": "Rural Electrification test group",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "name": {
+        "count": 2,
+        "kinds": {
+          "string": 2
+        },
+        "sample": "RE Street Light Kit",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "group_id": {
+        "count": 2,
+        "kinds": {
+          "string": 2
+        },
+        "sample": "SEED-RE-GRP-001",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "group_name": {
+        "count": 2,
+        "kinds": {
+          "string": 2
+        },
+        "sample": "RE Street Light Kit",
+        "presencePct": 100,
+        "primaryKind": "string"
+      }
+    },
+    "sampleItem": {
+      "default_size": "1 NOS",
+      "updated_at": "2026-06-24T02:23:15.277Z",
+      "created_at": "2026-06-24T02:23:15.277Z",
+      "institutionId": "PABITRA001",
+      "sort_order": 0,
+      "description": "Rural Electrification test group",
+      "name": "RE Street Light Kit",
+      "group_id": "SEED-RE-GRP-001",
+      "group_name": "RE Street Light Kit"
+    }
+  },
+  "stocks": {
+    "tableName": "beta_tenderflow_stocks",
+    "itemCount": 0,
+    "fields": {}
+  },
+  "actions": {
+    "tableName": "beta_tenderflow_actions",
+    "itemCount": 19,
+    "fields": {
+      "updated_at": {
+        "count": 19,
+        "kinds": {
+          "string": 19
+        },
+        "sample": "2026-06-24T03:55:57.540Z",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "created_at": {
+        "count": 19,
+        "kinds": {
+          "string": 19
+        },
+        "sample": "2026-06-24T03:55:57.540Z",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "action_by": {
+        "count": 19,
+        "kinds": {
+          "string": 19
+        },
+        "sample": "us-east-2:d6b67830-ed34-c157-e471-cbd7f361fcb3",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "action_type": {
+        "count": 19,
+        "kinds": {
+          "string": 19
+        },
+        "sample": "create_PO",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "institutionId": {
+        "count": 19,
+        "kinds": {
+          "string": 19
+        },
+        "sample": "PABITRA001",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "action_id": {
+        "count": 19,
+        "kinds": {
+          "string": 19
+        },
+        "sample": "1782273357540",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "work_order_number": {
+        "count": 11,
+        "kinds": {
+          "string": 11
+        },
+        "sample": "SEED/RE/D2/WO-IN-PROGRESS",
+        "presencePct": 58,
+        "primaryKind": "string"
+      },
+      "details": {
+        "count": 19,
+        "kinds": {
+          "string": 19
+        },
+        "sample": "Purchase Order PO/2026/352668 submitted for approval for Work Order SEED/RE/D2/WO-IN-PROGRESS",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "action_status": {
+        "count": 19,
+        "kinds": {
+          "string": 19
+        },
+        "sample": "Completed",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "action_details": {
+        "count": 15,
+        "kinds": {
+          "object": 15
+        },
+        "sample": "{\"po_date\":\"2026-06-24\",\"institutionId\":\"PABITRA001\",\"expected_delivery_date\":\"2026-12-31\",\"delivery_expected_by\":\"2026-",
+        "presencePct": 79,
+        "primaryKind": "object"
+      },
+      "operation_location": {
+        "count": 19,
+        "kinds": {
+          "string": 19
+        },
+        "sample": "bwp1",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "item_id": {
+        "count": 4,
+        "kinds": {
+          "string": 4
+        },
+        "sample": "00024f70-2492-4c72-b4fb-2f600278eb8c",
+        "presencePct": 21,
+        "primaryKind": "string"
+      },
+      "adj_flow": {
+        "count": 4,
+        "kinds": {
+          "string": 4
+        },
+        "sample": "inward",
+        "presencePct": 21,
+        "primaryKind": "string"
+      },
+      "adjusted_qty": {
+        "count": 8,
+        "kinds": {
+          "number": 8
+        },
+        "sample": 12,
+        "presencePct": 42,
+        "primaryKind": "number"
+      },
+      "adjustment_id": {
+        "count": 4,
+        "kinds": {
+          "string": 4
+        },
+        "sample": "OPEN-1782274453435-IN",
+        "presencePct": 21,
+        "primaryKind": "string"
+      },
+      "status": {
+        "count": 1,
+        "kinds": {
+          "string": 1
+        },
+        "sample": "approved",
+        "presencePct": 5,
+        "primaryKind": "string"
+      },
+      "po_number": {
+        "count": 1,
+        "kinds": {
+          "string": 1
+        },
+        "sample": "PO/2026/157585",
+        "presencePct": 5,
+        "primaryKind": "string"
+      }
+    },
+    "sampleItem": {
+      "updated_at": "2026-06-24T03:55:57.540Z",
+      "created_at": "2026-06-24T03:55:57.540Z",
+      "action_by": "us-east-2:d6b67830-ed34-c157-e471-cbd7f361fcb3",
+      "action_type": "create_PO",
+      "institutionId": "PABITRA001",
+      "action_id": "1782273357540",
+      "work_order_number": "SEED/RE/D2/WO-IN-PROGRESS",
+      "details": "Purchase Order PO/2026/352668 submitted for approval for Work Order SEED/RE/D2/WO-IN-PROGRESS",
+      "action_status": "Completed",
+      "action_details": {
+        "po_date": "2026-06-24",
+        "institutionId": "PABITRA001",
+        "expected_delivery_date": "2026-12-31",
+        "delivery_expected_by": "2026-12-31",
+        "created_at": "2026-06-24T03:55:55.182Z",
+        "vendor_name": "",
+        "created_by": "us-east-2:d6b67830-ed34-c157-e471-cbd7f361fcb3",
+        "work_order_number": "SEED/RE/D2/WO-IN-PROGRESS",
+        "po_number": "PO/2026/352668",
+        "updated_at": "2026-06-24T03:55:55.182Z",
+        "total_amount": 32000,
+        "items": [
+          {
+            "unit": "NOS.",
+            "amount": 22000,
+            "item_id": "0146bac6-829d-4b06-974e-360f501eb587",
+            "rate": 110,
+            "current_po_qty": 200,
+            "boq_qty": 100,
+            "item_description": "Suspension clamp",
+            "boq_id": "SEED-RE-D2-WO-IN-PROGRESS-11"
+          },
+          {
+            "unit": "NO.",
+            "amount": 10000,
+            "item_id": "01633fe0-9eea-4a81-baf0-5c25ed40c5c7",
+            "rate": 100,
+            "current_po_qty": 100,
+            "boq_qty": 100,
+            "item_description": "6.AMP SOCKET(ANCHOR)",
+            "boq_id": "SEED-RE-D2-WO-IN-PROGRESS-12"
+          }
+        ],
+        "email": "avishek@gmail.com",
+        "status": "submitted"
+      },
+      "operation_location": "bwp1"
+    }
+  },
+  "profile": {
+    "tableName": "beta_user_profile",
+    "itemCount": 500,
+    "fields": {
+      "phoneNumber": {
+        "count": 441,
+        "kinds": {
+          "string": 440,
+          "null": 1
+        },
+        "sample": "3849 3434 3",
+        "presencePct": 88,
+        "primaryKind": "string"
+      },
+      "balance": {
+        "count": 327,
+        "kinds": {
+          "number": 267,
+          "null": 1,
+          "string": 59
+        },
+        "sample": 0,
+        "presencePct": 65,
+        "primaryKind": "number"
+      },
+      "userType": {
+        "count": 480,
+        "kinds": {
+          "string": 480
+        },
+        "sample": "admin",
+        "presencePct": 96,
+        "primaryKind": "string"
+      },
+      "status": {
+        "count": 349,
+        "kinds": {
+          "string": 349
+        },
+        "sample": "Active",
+        "presencePct": 70,
+        "primaryKind": "string"
+      },
+      "joiningDate": {
+        "count": 330,
+        "kinds": {
+          "number": 280,
+          "string": 50
+        },
+        "sample": 1741848451409,
+        "presencePct": 66,
+        "primaryKind": "number"
+      },
+      "userName": {
+        "count": 468,
+        "kinds": {
+          "string": 468
+        },
+        "sample": "dfdj jkdfjd",
+        "presencePct": 94,
+        "primaryKind": "string"
+      },
+      "emailId": {
+        "count": 490,
+        "kinds": {
+          "string": 490
+        },
+        "sample": "jfksj@jkjfd.com",
+        "presencePct": 98,
+        "primaryKind": "string"
+      },
+      "institution": {
+        "count": 500,
+        "kinds": {
+          "string": 500
+        },
+        "sample": "JJSK1881",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "referredCode": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "Ananta",
+        "presencePct": 2,
+        "primaryKind": "string"
+      },
+      "cognitoId": {
+        "count": 500,
+        "kinds": {
+          "string": 500
+        },
+        "sample": "us-east-2:d6b67830-ed2b-c556-cf95-2b8306751af4",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "country": {
+        "count": 358,
+        "kinds": {
+          "string": 324,
+          "null": 34
+        },
+        "sample": "default",
+        "presencePct": 72,
+        "primaryKind": "string"
+      },
+      "institutionType": {
+        "count": 25,
+        "kinds": {
+          "string": 25
+        },
+        "sample": "cafe",
+        "presencePct": 5,
+        "primaryKind": "string"
+      },
+      "createdAt": {
+        "count": 51,
+        "kinds": {
+          "string": 40,
+          "number": 11
+        },
+        "sample": "2026-04-01T04:36:51.151Z",
+        "presencePct": 10,
+        "primaryKind": "string"
+      },
+      "role": {
+        "count": 53,
+        "kinds": {
+          "string": 49,
+          "null": 4
+        },
+        "sample": "admin",
+        "presencePct": 11,
+        "primaryKind": "string"
+      },
+      "is_active": {
+        "count": 11,
+        "kinds": {
+          "boolean": 11
+        },
+        "sample": true,
+        "presencePct": 2,
+        "primaryKind": "boolean"
+      },
+      "createdBy": {
+        "count": 11,
+        "kinds": {
+          "string": 11
+        },
+        "sample": "us-east-2:d6b67830-ede3-c1e8-779e-ce4dd944df05",
+        "presencePct": 2,
+        "primaryKind": "string"
+      },
+      "product": {
+        "count": 273,
+        "kinds": {
+          "string": 273
+        },
+        "sample": "",
+        "presencePct": 55,
+        "primaryKind": "string"
+      },
+      "subscriptionId": {
+        "count": 276,
+        "kinds": {
+          "string": 276
+        },
+        "sample": "",
+        "presencePct": 55,
+        "primaryKind": "string"
+      },
+      "address": {
+        "count": 85,
+        "kinds": {
+          "string": 61,
+          "array": 24
+        },
+        "sample": "addv",
+        "presencePct": 17,
+        "primaryKind": "string"
+      },
+      "paymentMethodEmailId": {
+        "count": 271,
+        "kinds": {
+          "string": 271
+        },
+        "sample": "",
+        "presencePct": 54,
+        "primaryKind": "string"
+      },
+      "paymentData": {
+        "count": 75,
+        "kinds": {
+          "string": 62,
+          "array": 12,
+          "number": 1
+        },
+        "sample": "",
+        "presencePct": 15,
+        "primaryKind": "string"
+      },
+      "renewDate": {
+        "count": 279,
+        "kinds": {
+          "string": 214,
+          "number": 60,
+          "null": 5
+        },
+        "sample": "",
+        "presencePct": 56,
+        "primaryKind": "string"
+      },
+      "paymentId": {
+        "count": 21,
+        "kinds": {
+          "string": 19,
+          "array": 2
+        },
+        "sample": "28648964-f353-4d4c-9043-999ef5457d30",
+        "presencePct": 4,
+        "primaryKind": "string"
+      },
+      "productType": {
+        "count": 45,
+        "kinds": {
+          "string": 11,
+          "null": 34
+        },
+        "sample": "Taekwondo",
+        "presencePct": 9,
+        "primaryKind": "null"
+      },
+      "isArchived": {
+        "count": 186,
+        "kinds": {
+          "boolean": 175,
+          "string": 11
+        },
+        "sample": false,
+        "presencePct": 37,
+        "primaryKind": "boolean"
+      },
+      "lastMonthZPoints": {
+        "count": 202,
+        "kinds": {
+          "number": 198,
+          "null": 4
+        },
+        "sample": 0,
+        "presencePct": 40,
+        "primaryKind": "number"
+      },
+      "products": {
+        "count": 16,
+        "kinds": {
+          "array": 16
+        },
+        "sample": "[]",
+        "presencePct": 3,
+        "primaryKind": "array"
+      },
+      "currentMonthZPoints": {
+        "count": 202,
+        "kinds": {
+          "number": 198,
+          "null": 4
+        },
+        "sample": 0,
+        "presencePct": 40,
+        "primaryKind": "number"
+      },
+      "productId": {
+        "count": 23,
+        "kinds": {
+          "string": 23
+        },
+        "sample": "1000003",
+        "presencePct": 5,
+        "primaryKind": "string"
+      },
+      "trialEndDate": {
+        "count": 39,
+        "kinds": {
+          "string": 6,
+          "null": 33
+        },
+        "sample": "",
+        "presencePct": 8,
+        "primaryKind": "null"
+      },
+      "imgUrl": {
+        "count": 106,
+        "kinds": {
+          "null": 20,
+          "string": 86
+        },
+        "sample": "https://institution-utils.s3.us-east-1.amazonaws.com/public/images/Shashwat.jpg",
+        "presencePct": 21,
+        "primaryKind": "string"
+      },
+      "email": {
+        "count": 11,
+        "kinds": {
+          "string": 11
+        },
+        "sample": "avishekmishra56@gmail.com",
+        "presencePct": 2,
+        "primaryKind": "string"
+      },
+      "name": {
+        "count": 8,
+        "kinds": {
+          "string": 8
+        },
+        "sample": "Avishek Mishra",
+        "presencePct": 2,
+        "primaryKind": "string"
+      },
+      "lastSubscription": {
+        "count": 2,
+        "kinds": {
+          "object": 2
+        },
+        "sample": "{\"planId\":\"hosting-standard\",\"subscriptionId\":\"sub_SRvKslNFTzIpim\",\"paymentType\":\"hosting\",\"status\":\"ACTIVE\",\"updatedAt\"",
+        "presencePct": 0,
+        "primaryKind": "object"
+      },
+      "paymentHistory": {
+        "count": 2,
+        "kinds": {
+          "array": 2
+        },
+        "sample": "[{\"razorpaySubscriptionId\":\"sub_SRSXOLTisLF6bP\",\"amount\":500,\"metadata\":{\"amountInr\":500,\"amountUsd\":5,\"domainType\":\"sub",
+        "presencePct": 0,
+        "primaryKind": "array"
+      },
+      "lastPayment": {
+        "count": 2,
+        "kinds": {
+          "object": 2
+        },
+        "sample": "{\"razorpaySubscriptionId\":\"sub_SRvKslNFTzIpim\",\"amount\":500,\"metadata\":{\"amountInr\":500,\"amountUsd\":5,\"domainType\":\"subd",
+        "presencePct": 0,
+        "primaryKind": "object"
+      },
+      "updatedAt": {
+        "count": 46,
+        "kinds": {
+          "string": 46
+        },
+        "sample": "2026-03-16T14:06:17.504Z",
+        "presencePct": 9,
+        "primaryKind": "string"
+      },
+      "paymentCount": {
+        "count": 2,
+        "kinds": {
+          "number": 2
+        },
+        "sample": 3,
+        "presencePct": 0,
+        "primaryKind": "number"
+      },
+      "streak": {
+        "count": 49,
+        "kinds": {
+          "number": 21,
+          "string": 28
+        },
+        "sample": 0,
+        "presencePct": 10,
+        "primaryKind": "string"
+      },
+      "level": {
+        "count": 20,
+        "kinds": {
+          "number": 20
+        },
+        "sample": 0,
+        "presencePct": 4,
+        "primaryKind": "number"
+      },
+      "userId": {
+        "count": 2,
+        "kinds": {
+          "string": 2
+        },
+        "sample": "us-east-1:d6b67830-ed27-c20d-8ae6-1c55539b0e74",
+        "presencePct": 0,
+        "primaryKind": "string"
+      },
+      "trialPeriod": {
+        "count": 29,
+        "kinds": {
+          "null": 29
+        },
+        "presencePct": 6,
+        "primaryKind": "null"
+      },
+      "lastBirthdayMessageSent": {
+        "count": 29,
+        "kinds": {
+          "string": 28,
+          "number": 1
+        },
+        "sample": "",
+        "presencePct": 6,
+        "primaryKind": "string"
+      },
+      "trialStartDate": {
+        "count": 29,
+        "kinds": {
+          "null": 29
+        },
+        "presencePct": 6,
+        "primaryKind": "null"
+      },
+      "referred_code": {
+        "count": 87,
+        "kinds": {
+          "null": 75,
+          "string": 12
+        },
+        "sample": "rtiger",
+        "presencePct": 17,
+        "primaryKind": "null"
+      },
+      "dob": {
+        "count": 33,
+        "kinds": {
+          "string": 33
+        },
+        "sample": "",
+        "presencePct": 7,
+        "primaryKind": "string"
+      },
+      "hybridPageUser": {
+        "count": 31,
+        "kinds": {
+          "boolean": 31
+        },
+        "sample": false,
+        "presencePct": 6,
+        "primaryKind": "boolean"
+      },
+      "fcmToken": {
+        "count": 44,
+        "kinds": {
+          "string": 44
+        },
+        "sample": "cI0iIk3rShqlCzlB_jbC3n:APA91bGhNgxVbxiFjZ1BW_kfqjT550f3eY5yTwwQpo5qFzEfU8smxIUycZdynAIlpDmCtBKesqxcdbZAYVzcLP_HxpW5Ej_ZkdAf3TOXJNHptVGexK4Yz6c",
+        "presencePct": 9,
+        "primaryKind": "string"
+      },
+      "devicePlatform": {
+        "count": 44,
+        "kinds": {
+          "string": 44
+        },
+        "sample": "android",
+        "presencePct": 9,
+        "primaryKind": "string"
+      },
+      "lastCallDate": {
+        "count": 48,
+        "kinds": {
+          "string": 48
+        },
+        "sample": "2024-10-23",
+        "presencePct": 10,
+        "primaryKind": "string"
+      },
+      "amount": {
+        "count": 38,
+        "kinds": {
+          "null": 33,
+          "number": 5
+        },
+        "sample": 0,
+        "presencePct": 8,
+        "primaryKind": "null"
+      },
+      "certified": {
+        "count": 77,
+        "kinds": {
+          "boolean": 77
+        },
+        "sample": true,
+        "presencePct": 15,
+        "primaryKind": "boolean"
+      },
+      "certificate": {
+        "count": 74,
+        "kinds": {
+          "string": 74
+        },
+        "sample": "https://institution-utils.s3.us-east-1.amazonaws.com/public/images/certificate.png/1716822298092",
+        "presencePct": 15,
+        "primaryKind": "string"
+      },
+      "Level": {
+        "count": 28,
+        "kinds": {
+          "string": 28
+        },
+        "sample": "",
+        "presencePct": 6,
+        "primaryKind": "string"
+      },
+      "instructorType": {
+        "count": 71,
+        "kinds": {
+          "string": 71
+        },
+        "sample": "Pro Instructor",
+        "presencePct": 14,
+        "primaryKind": "string"
+      },
+      "certificateNumber": {
+        "count": 74,
+        "kinds": {
+          "string": 74
+        },
+        "sample": "CEP930977",
+        "presencePct": 15,
+        "primaryKind": "string"
+      },
+      "zpoints": {
+        "count": 28,
+        "kinds": {
+          "string": 28
+        },
+        "sample": "",
+        "presencePct": 6,
+        "primaryKind": "string"
+      },
+      "totalTime": {
+        "count": 70,
+        "kinds": {
+          "number": 70
+        },
+        "sample": 30,
+        "presencePct": 14,
+        "primaryKind": "number"
+      },
+      "oldCognitoId": {
+        "count": 82,
+        "kinds": {
+          "string": 82
+        },
+        "sample": "us-east-1:d6b67830-ed56-cc2c-8785-412c1dcf1538",
+        "presencePct": 16,
+        "primaryKind": "string"
+      },
+      "zPoints": {
+        "count": 70,
+        "kinds": {
+          "number": 70
+        },
+        "sample": 1,
+        "presencePct": 14,
+        "primaryKind": "number"
+      },
+      "invoiceAmount": {
+        "count": 66,
+        "kinds": {
+          "string": 66
+        },
+        "sample": "1199",
+        "presencePct": 13,
+        "primaryKind": "string"
+      },
+      "referral_code": {
+        "count": 74,
+        "kinds": {
+          "string": 74
+        },
+        "sample": "Anupam2",
+        "presencePct": 15,
+        "primaryKind": "string"
+      },
+      "StartingDate": {
+        "count": 50,
+        "kinds": {
+          "number": 7,
+          "string": 43
+        },
+        "sample": 1624732200000,
+        "presencePct": 10,
+        "primaryKind": "string"
+      },
+      "nextBalanceUpdate": {
+        "count": 4,
+        "kinds": {
+          "number": 4
+        },
+        "sample": 1771419961048,
+        "presencePct": 1,
+        "primaryKind": "number"
+      },
+      "productIds": {
+        "count": 3,
+        "kinds": {
+          "array": 3
+        },
+        "sample": "[\"10000040\"]",
+        "presencePct": 1,
+        "primaryKind": "array"
+      },
+      "discountsUsed": {
+        "count": 7,
+        "kinds": {
+          "object": 7
+        },
+        "sample": "{\"FIRST30\":1,\"HANGOUT30\":1}",
+        "presencePct": 1,
+        "primaryKind": "object"
+      },
+      "referral_count": {
+        "count": 59,
+        "kinds": {
+          "number": 59
+        },
+        "sample": 0,
+        "presencePct": 12,
+        "primaryKind": "number"
+      },
+      "referral_points": {
+        "count": 7,
+        "kinds": {
+          "number": 7
+        },
+        "sample": 0,
+        "presencePct": 1,
+        "primaryKind": "number"
+      },
+      "about": {
+        "count": 17,
+        "kinds": {
+          "string": 17
+        },
+        "sample": "",
+        "presencePct": 3,
+        "primaryKind": "string"
+      },
+      "lastLogin": {
+        "count": 24,
+        "kinds": {
+          "string": 24
+        },
+        "sample": "2025-12-09T12:38:26.991Z",
+        "presencePct": 5,
+        "primaryKind": "string"
+      },
+      "rewards": {
+        "count": 7,
+        "kinds": {
+          "array": 7
+        },
+        "sample": "[]",
+        "presencePct": 1,
+        "primaryKind": "array"
+      },
+      "cart": {
+        "count": 3,
+        "kinds": {
+          "array": 3
+        },
+        "sample": "[]",
+        "presencePct": 1,
+        "primaryKind": "array"
+      },
+      "student": {
+        "count": 10,
+        "kinds": {
+          "boolean": 7,
+          "string": 3
+        },
+        "sample": false,
+        "presencePct": 2,
+        "primaryKind": "boolean"
+      },
+      "oauthProvider": {
+        "count": 1,
+        "kinds": {
+          "string": 1
+        },
+        "sample": "google",
+        "presencePct": 0,
+        "primaryKind": "string"
+      },
+      "signupMethod": {
+        "count": 6,
+        "kinds": {
+          "string": 6
+        },
+        "sample": "google",
+        "presencePct": 1,
+        "primaryKind": "string"
+      },
+      "paymentDate": {
+        "count": 7,
+        "kinds": {
+          "number": 7
+        },
+        "sample": 1755282600,
+        "presencePct": 1,
+        "primaryKind": "number"
+      },
+      "experience": {
+        "count": 3,
+        "kinds": {
+          "number": 3
+        },
+        "sample": 0,
+        "presencePct": 1,
+        "primaryKind": "number"
+      },
+      "position": {
+        "count": 3,
+        "kinds": {
+          "null": 3
+        },
+        "presencePct": 1,
+        "primaryKind": "null"
+      },
+      "referral_used": {
+        "count": 5,
+        "kinds": {
+          "boolean": 5
+        },
+        "sample": true,
+        "presencePct": 1,
+        "primaryKind": "boolean"
+      },
+      "classType": {
+        "count": 1,
+        "kinds": {
+          "array": 1
+        },
+        "sample": "[\"Zumba\"]",
+        "presencePct": 0,
+        "primaryKind": "array"
+      },
+      "rating_points": {
+        "count": 3,
+        "kinds": {
+          "number": 3
+        },
+        "sample": 4,
+        "presencePct": 1,
+        "primaryKind": "number"
+      },
+      "oldEmailId": {
+        "count": 1,
+        "kinds": {
+          "string": 1
+        },
+        "sample": "l99jh.test-member4@inbox.testmail.app",
+        "presencePct": 0,
+        "primaryKind": "string"
+      }
+    },
+    "sampleItem": {
+      "phoneNumber": "3849 3434 3",
+      "balance": 0,
+      "userType": "admin",
+      "status": "Active",
+      "joiningDate": 1741848451409,
+      "userName": "dfdj jkdfjd",
+      "emailId": "jfksj@jkjfd.com",
+      "institution": "JJSK1881",
+      "referredCode": "Ananta",
+      "cognitoId": "us-east-2:d6b67830-ed2b-c556-cf95-2b8306751af4",
+      "country": "default"
+    }
+  },
+  "stock_requisition": {
+    "tableName": "beta_tenderflow_stock_requitision",
+    "itemCount": 10,
+    "fields": {
+      "required_by_date": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "2026-06-20",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "created_at": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "2026-06-24T02:23:15.277Z",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "scheme_name": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "SEED RDSS Scheme",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "institutionId": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "PABITRA001",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "status": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "draft",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "requesting_location": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "Bhawanipatna",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "group_work_order_no": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "items": {
+        "count": 10,
+        "kinds": {
+          "array": 10
+        },
+        "sample": "[{\"req_qty\":5,\"unit\":\"BAG.\",\"amount\":250,\"item_id\":\"1cf02779-c0b9-418d-8293-0863d56db52b\",\"rate\":50,\"description\":\"Sand\"",
+        "presencePct": 100,
+        "primaryKind": "array"
+      },
+      "block_name": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "RE Block A",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "division": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "RE-DIV-1",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "updated_at": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "2026-06-24T02:23:15.277Z",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "requisition_date": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "2026-06-15",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "requisition_id": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "SEED-RE-D1-REQ-DRAFT",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "linked_work_order": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "SEED/RE/D1/WO-VERIFIED",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "supervisor_name": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "RE Supervisor D1",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "operation_location": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "bwp1",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "group_name": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "RE Street Light Kit",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "site_name": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "Bhawanipatna Site",
+        "presencePct": 100,
+        "primaryKind": "string"
+      }
+    },
+    "sampleItem": {
+      "required_by_date": "2026-06-20",
+      "created_at": "2026-06-24T02:23:15.277Z",
+      "scheme_name": "SEED RDSS Scheme",
+      "institutionId": "PABITRA001",
+      "status": "draft",
+      "requesting_location": "Bhawanipatna",
+      "group_work_order_no": "",
+      "items": [
+        {
+          "req_qty": 5,
+          "unit": "BAG.",
+          "amount": 250,
+          "item_id": "1cf02779-c0b9-418d-8293-0863d56db52b",
+          "rate": 50,
+          "description": "Sand",
+          "boq_qty": 100,
+          "stock_avail": 250
+        }
+      ],
+      "block_name": "RE Block A",
+      "division": "RE-DIV-1",
+      "updated_at": "2026-06-24T02:23:15.277Z",
+      "requisition_date": "2026-06-15",
+      "requisition_id": "SEED-RE-D1-REQ-DRAFT",
+      "linked_work_order": "SEED/RE/D1/WO-VERIFIED",
+      "supervisor_name": "RE Supervisor D1",
+      "operation_location": "bwp1",
+      "group_name": "RE Street Light Kit",
+      "site_name": "Bhawanipatna Site"
+    }
+  },
+  "reconciliation": {
+    "tableName": "beta_tenderflow_reconciliation",
+    "itemCount": 0,
+    "fields": {}
+  },
+  "stock_issue": {
+    "tableName": "beta_tenderflow_stock_issue",
+    "itemCount": 10,
+    "fields": {
+      "created_at": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "2026-06-24T02:23:15.277Z",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "scheme_name": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "SEED RDSS Scheme",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "store_id": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "BWP20LU",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "institutionId": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "PABITRA001",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "status": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "Cancelled",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "materials": {
+        "count": 10,
+        "kinds": {
+          "array": 10
+        },
+        "sample": "[{\"req_qty\":8,\"unit\":\"BAG.\",\"amount\":0,\"item_id\":\"4e67168e-723b-41ad-bc02-22c1a89fa13f\",\"rate\":350,\"qty_issued\":0,\"item_",
+        "presencePct": 100,
+        "primaryKind": "array"
+      },
+      "work_order_number": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "SEED/RE/D1/WO-VERIFIED",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "issue_id": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "SEED-RE-D1-CHL-CANCELLED",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "requisition_no": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "SEED-RE-D1-REQ-PENDING",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "block_name": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "RE Block A",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "warehouse_location": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "bwp1",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "updated_at": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "2026-06-24T02:23:15.277Z",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "date": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "2026-06-16",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "is_draft": {
+        "count": 10,
+        "kinds": {
+          "boolean": 10
+        },
+        "sample": false,
+        "presencePct": 100,
+        "primaryKind": "boolean"
+      },
+      "challan_id": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "SEED-RE-D1-CHL-CANCELLED",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "supervisor_name": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "RE Supervisor D1",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "operation_location": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "bwp1",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "site_name": {
+        "count": 10,
+        "kinds": {
+          "string": 10
+        },
+        "sample": "Bhawanipatna Site",
+        "presencePct": 100,
+        "primaryKind": "string"
+      }
+    },
+    "sampleItem": {
+      "created_at": "2026-06-24T02:23:15.277Z",
+      "scheme_name": "SEED RDSS Scheme",
+      "store_id": "BWP20LU",
+      "institutionId": "PABITRA001",
+      "status": "Cancelled",
+      "materials": [
+        {
+          "req_qty": 8,
+          "unit": "BAG.",
+          "amount": 0,
+          "item_id": "4e67168e-723b-41ad-bc02-22c1a89fa13f",
+          "rate": 350,
+          "qty_issued": 0,
+          "item_name": "Cement",
+          "remarks": ""
+        }
+      ],
+      "work_order_number": "SEED/RE/D1/WO-VERIFIED",
+      "issue_id": "SEED-RE-D1-CHL-CANCELLED",
+      "requisition_no": "SEED-RE-D1-REQ-PENDING",
+      "block_name": "RE Block A",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-06-24T02:23:15.277Z",
+      "date": "2026-06-16",
+      "is_draft": false,
+      "challan_id": "SEED-RE-D1-CHL-CANCELLED",
+      "supervisor_name": "RE Supervisor D1",
+      "operation_location": "bwp1",
+      "site_name": "Bhawanipatna Site"
+    }
+  },
+  "stock_return": {
+    "tableName": "beta_tenderflow_stock_return",
+    "itemCount": 8,
+    "fields": {
+      "updated_at": {
+        "count": 8,
+        "kinds": {
+          "string": 8
+        },
+        "sample": "2026-06-24T02:23:15.277Z",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "warehouse_location": {
+        "count": 8,
+        "kinds": {
+          "string": 8
+        },
+        "sample": "bwp1",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "created_at": {
+        "count": 8,
+        "kinds": {
+          "string": 8
+        },
+        "sample": "2026-06-24T02:23:15.277Z",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "store_id": {
+        "count": 8,
+        "kinds": {
+          "string": 8
+        },
+        "sample": "BWP20LU",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "return_id": {
+        "count": 8,
+        "kinds": {
+          "string": 8
+        },
+        "sample": "SEED-RE-D1-RET-CANCELLED",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "institutionId": {
+        "count": 8,
+        "kinds": {
+          "string": 8
+        },
+        "sample": "PABITRA001",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "returned_from": {
+        "count": 8,
+        "kinds": {
+          "string": 8
+        },
+        "sample": "Bhawanipatna Site",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "status": {
+        "count": 8,
+        "kinds": {
+          "string": 8
+        },
+        "sample": "Cancelled",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "materials": {
+        "count": 8,
+        "kinds": {
+          "array": 8
+        },
+        "sample": "[{\"reason\":\"\",\"unit\":\"BAG.\",\"qty_returned\":0,\"condition\":\"Good\",\"amount\":0,\"item_id\":\"4e67168e-723b-41ad-bc02-22c1a89fa1",
+        "presencePct": 100,
+        "primaryKind": "array"
+      },
+      "work_order_number": {
+        "count": 8,
+        "kinds": {
+          "string": 8
+        },
+        "sample": "SEED/RE/D1/WO-VERIFIED",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "group_name": {
+        "count": 8,
+        "kinds": {
+          "string": 8
+        },
+        "sample": "RE Street Light Kit",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "return_date": {
+        "count": 8,
+        "kinds": {
+          "string": 8
+        },
+        "sample": "2026-06-17",
+        "presencePct": 100,
+        "primaryKind": "string"
+      }
+    },
+    "sampleItem": {
+      "updated_at": "2026-06-24T02:23:15.277Z",
+      "warehouse_location": "bwp1",
+      "created_at": "2026-06-24T02:23:15.277Z",
+      "store_id": "BWP20LU",
+      "return_id": "SEED-RE-D1-RET-CANCELLED",
+      "institutionId": "PABITRA001",
+      "returned_from": "Bhawanipatna Site",
+      "status": "Cancelled",
+      "materials": [
+        {
+          "reason": "",
+          "unit": "BAG.",
+          "qty_returned": 0,
+          "condition": "Good",
+          "amount": 0,
+          "item_id": "4e67168e-723b-41ad-bc02-22c1a89fa13f",
+          "rate": 350,
+          "item_name": "Cement"
+        }
+      ],
+      "work_order_number": "SEED/RE/D1/WO-VERIFIED",
+      "group_name": "RE Street Light Kit",
+      "return_date": "2026-06-17"
+    }
+  },
+  "stock_adjustment": {
+    "tableName": "beta_tenderflow_stock_adjustment",
+    "itemCount": 8,
+    "fields": {
+      "updated_at": {
+        "count": 8,
+        "kinds": {
+          "string": 8
+        },
+        "sample": "2026-06-24T02:23:15.277Z",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "adjustment_date": {
+        "count": 6,
+        "kinds": {
+          "string": 6
+        },
+        "sample": "2026-06-19",
+        "presencePct": 75,
+        "primaryKind": "string"
+      },
+      "created_at": {
+        "count": 8,
+        "kinds": {
+          "string": 8
+        },
+        "sample": "2026-06-24T02:23:15.277Z",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "store_id": {
+        "count": 8,
+        "kinds": {
+          "string": 8
+        },
+        "sample": "BWP20LU",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "institutionId": {
+        "count": 8,
+        "kinds": {
+          "string": 8
+        },
+        "sample": "PABITRA001",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "status": {
+        "count": 8,
+        "kinds": {
+          "string": 8
+        },
+        "sample": "completed",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "entry_type": {
+        "count": 8,
+        "kinds": {
+          "string": 8
+        },
+        "sample": "adjustment",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "adjustment_id": {
+        "count": 8,
+        "kinds": {
+          "string": 8
+        },
+        "sample": "SEED-RE-D1-ADJ-COMPLETED",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "items": {
+        "count": 8,
+        "kinds": {
+          "array": 8
+        },
+        "sample": "[{\"reason\":\"Done\",\"unit\":\"BAG.\",\"adjusted_qty\":5,\"item_id\":\"1cf02779-c0b9-418d-8293-0863d56db52b\",\"new_qty\":40,\"item_nam",
+        "presencePct": 100,
+        "primaryKind": "array"
+      },
+      "operation_location": {
+        "count": 8,
+        "kinds": {
+          "string": 8
+        },
+        "sample": "bwp1",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "address": {
+        "count": 2,
+        "kinds": {
+          "string": 2
+        },
+        "sample": "Bhawanipatna Block",
+        "presencePct": 25,
+        "primaryKind": "string"
+      },
+      "invoice_date": {
+        "count": 2,
+        "kinds": {
+          "string": 2
+        },
+        "sample": "2026-06-19",
+        "presencePct": 25,
+        "primaryKind": "string"
+      },
+      "receive_date": {
+        "count": 2,
+        "kinds": {
+          "string": 2
+        },
+        "sample": "2026-06-19",
+        "presencePct": 25,
+        "primaryKind": "string"
+      },
+      "vendor_name": {
+        "count": 2,
+        "kinds": {
+          "string": 2
+        },
+        "sample": "RE Seed Electricals",
+        "presencePct": 25,
+        "primaryKind": "string"
+      },
+      "invoice_number": {
+        "count": 2,
+        "kinds": {
+          "string": 2
+        },
+        "sample": "INV-SEED-RE-D1",
+        "presencePct": 25,
+        "primaryKind": "string"
+      }
+    },
+    "sampleItem": {
+      "updated_at": "2026-06-24T02:23:15.277Z",
+      "adjustment_date": "2026-06-19",
+      "created_at": "2026-06-24T02:23:15.277Z",
+      "store_id": "BWP20LU",
+      "institutionId": "PABITRA001",
+      "status": "completed",
+      "entry_type": "adjustment",
+      "adjustment_id": "SEED-RE-D1-ADJ-COMPLETED",
+      "items": [
+        {
+          "reason": "Done",
+          "unit": "BAG.",
+          "adjusted_qty": 5,
+          "item_id": "1cf02779-c0b9-418d-8293-0863d56db52b",
+          "new_qty": 40,
+          "item_name": "Sand",
+          "current_qty": 35,
+          "category": "ELECTRICAL",
+          "direction": "Inward"
+        }
+      ],
+      "operation_location": "bwp1"
+    }
+  },
+  "store_management": {
+    "tableName": "beta_tenderflow_store_management",
+    "itemCount": 6,
+    "fields": {
+      "updated_at": {
+        "count": 6,
+        "kinds": {
+          "string": 6
+        },
+        "sample": "2026-06-24T02:23:15.277Z",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "active": {
+        "count": 6,
+        "kinds": {
+          "boolean": 6
+        },
+        "sample": true,
+        "presencePct": 100,
+        "primaryKind": "boolean"
+      },
+      "created_at": {
+        "count": 6,
+        "kinds": {
+          "string": 6
+        },
+        "sample": "2026-06-24T02:23:15.277Z",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "store_id": {
+        "count": 6,
+        "kinds": {
+          "string": 6
+        },
+        "sample": "BHU1ZR4",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "institutionId": {
+        "count": 6,
+        "kinds": {
+          "string": 6
+        },
+        "sample": "PABITRA001",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "status": {
+        "count": 6,
+        "kinds": {
+          "string": 6
+        },
+        "sample": "active",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "name": {
+        "count": 6,
+        "kinds": {
+          "string": 6
+        },
+        "sample": "BHU1ZR4",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "operation_location": {
+        "count": 6,
+        "kinds": {
+          "string": 6
+        },
+        "sample": "bhu1",
+        "presencePct": 100,
+        "primaryKind": "string"
+      },
+      "store_name": {
+        "count": 4,
+        "kinds": {
+          "string": 4
+        },
+        "sample": "Bhubaneswar Main Store",
+        "presencePct": 67,
+        "primaryKind": "string"
+      },
+      "address": {
+        "count": 1,
+        "kinds": {
+          "string": 1
+        },
+        "sample": "Bhawanipatna",
+        "presencePct": 17,
+        "primaryKind": "string"
+      }
+    },
+    "sampleItem": {
+      "updated_at": "2026-06-24T02:23:15.277Z",
+      "active": true,
+      "created_at": "2026-06-24T02:23:15.277Z",
+      "store_id": "BHU1ZR4",
+      "institutionId": "PABITRA001",
+      "status": "active",
+      "name": "BHU1ZR4",
+      "operation_location": "bhu1",
+      "store_name": "Bhubaneswar Main Store"
+    }
+  }
+}

@@ -38,6 +38,27 @@ Based on the actual database schema, here are the table structures:
   - amount
   - work_order_number (FK)
 
+### 2b. DEFAULT_BOQ (beta template BOQ by work order type)
+- **Primary Key (PK):** `institutionId`
+- **Sort Key (SK):** `default_boq_id` (format `{WORK_ORDER_TYPE}#{sl_no}`, e.g. `RL#00001`)
+- **Fields:**
+  - institutionId (PK)
+  - default_boq_id (SK)
+  - work_order_type / project_type (e.g. `RL`)
+  - sl_no
+  - description_of_items
+  - unit
+  - qty
+  - rate
+  - amount
+  - boq_type (`service` | `supply` | `local_purchase`; default `service`)
+  - selection_type (`item` | `group`; used when `boq_type` is `supply`)
+  - item_id (inventory item; supply + item selection)
+  - group_id (item group; supply + group selection)
+  - record_type (`default_boq_template`)
+  - created_at
+  - updated_at
+
 ### 3. BILLS
 - **Primary Key (PK):** `institutionId`
 - **Sort Key (SK):** `bill_number`

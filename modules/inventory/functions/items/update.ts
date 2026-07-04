@@ -3,6 +3,10 @@ import { UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient, inventoryDynamoRegionLabel } from '../../dynamo-client';
 import { handleApiError } from '../../../shared/api-errors';
 import { HEADERS_JSON } from '../../../shared/list-params';
+import {
+  buildUpdateExpressionParts,
+  prepareUpdatePayload,
+} from '../../../shared/field-schema';
 
 const docClient = inventoryDocClient;
 
@@ -20,7 +24,6 @@ function deriveTotalsFromStoreStocks(storeStocks: StoreStocks): {
   bhubaneshwar: number;
   bhwanipatna: number;
   item_qty: number;
-  qty: number;
 } {
   let bbs = 0;
   let bwp = 0;
@@ -31,7 +34,7 @@ function deriveTotalsFromStoreStocks(storeStocks: StoreStocks): {
     bwp += Math.max(0, toNumber(row.bhwanipatna));
   }
   const total = bbs + bwp;
-  return { bhubaneshwar: bbs, bhwanipatna: bwp, item_qty: total, qty: total };
+  return { bhubaneshwar: bbs, bhwanipatna: bwp, item_qty: total };
 }
 
 function normalizeLocationMap(raw: unknown): Record<string, number> | undefined {
@@ -56,7 +59,7 @@ function deriveStoreStocksFromLocation(location: Record<string, number>): StoreS
 function sumWarehouseQuantityValue(value: unknown): number {
   if (typeof value === 'number') return Math.max(0, toNumber(value));
   if (!value || typeof value !== 'object') return 0;
-  return Object.values(value as Record<string, unknown>).reduce(
+  return Object.values(value as Record<string, unknown>).reduce<number>(
     (sum, qty) => sum + Math.max(0, toNumber(qty)),
     0,
   );
@@ -108,35 +111,20 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    let updateData: Record<string, unknown>;
-    try {
-      updateData = JSON.parse(event.body) as Record<string, unknown>;
-    } catch (e) {
-      console.error('[items/update] invalid JSON', { requestId: reqId, message: (e as Error).message });
-      return {
-        statusCode: 400,
-        headers: HEADERS_JSON,
-        body: errorBody('Invalid JSON', (e as Error).message),
-      };
-    }
-
-    const skippedKeys = new Set(['institutionId', 'item_id', 'itemId']);
+    let updateData = prepareUpdatePayload(JSON.parse(event.body) as Record<string, unknown>);
 
     const perStoreMaps = hasPerStoreWarehouseMaps(updateData);
 
-    // If client sends storeStocks, derive legacy totals so existing UI continues working.
     if (updateData.storeStocks && typeof updateData.storeStocks === 'object') {
       const derived = deriveTotalsFromStoreStocks(updateData.storeStocks as StoreStocks);
       updateData.bhubaneshwar = derived.bhubaneshwar;
       updateData.bhwanipatna = derived.bhwanipatna;
       updateData.item_qty = derived.item_qty;
-      updateData.qty = derived.qty;
     } else if (perStoreMaps) {
       const totalQty =
         sumWarehouseQuantityValue(updateData.bhubaneshwar)
         + sumWarehouseQuantityValue(updateData.bhwanipatna);
       updateData.item_qty = totalQty;
-      updateData.qty = totalQty;
     } else {
       const locMap = normalizeLocationMap(updateData.location);
       if (locMap) {
@@ -145,21 +133,13 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         updateData.bhubaneshwar = derived.bhubaneshwar;
         updateData.bhwanipatna = derived.bhwanipatna;
         updateData.item_qty = derived.item_qty;
-        updateData.qty = derived.qty;
       }
     }
 
-    const updateExpressions: string[] = [];
-    const expressionAttributeNames: Record<string, string> = {};
-    const expressionAttributeValues: Record<string, unknown> = {};
+    delete updateData.qty;
 
-    Object.keys(updateData).forEach((key) => {
-      if (!skippedKeys.has(key)) {
-        updateExpressions.push(`#${key} = :${key}`);
-        expressionAttributeNames[`#${key}`] = key;
-        expressionAttributeValues[`:${key}`] = updateData[key];
-      }
-    });
+    const { updateExpressions, expressionAttributeNames, expressionAttributeValues } =
+      buildUpdateExpressionParts(updateData);
 
     const receivedKeys = Object.keys(updateData);
 
@@ -170,14 +150,14 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         itemId,
         receivedKeys,
         bodyLength: event.body.length,
-        skippedBecauseKeyOnly: receivedKeys.every((k) => skippedKeys.has(k)),
+        skippedBecauseKeyOnly: receivedKeys.length === 0,
       });
       return {
         statusCode: 400,
         headers: HEADERS_JSON,
         body: errorBody(
           'No updatable fields',
-          'The path already identifies the item — the JSON body must include at least one attribute to change (e.g. rate, unit, category, name, group_allocations). Keys institutionId, item_id, and itemId in the body are ignored.',
+          'The path already identifies the item — the JSON body must include at least one attribute to change (e.g. rate, unit, category, name, group_allocations). Keys institutionId and item_id in the body are ignored.',
           {
             receivedKeys,
             hint: 'Send fields like { "rate": 10, "unit": "nos" } — not only institutionId/item_id.',
@@ -191,7 +171,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       institutionId,
       itemIdPrefix: `${itemId.slice(0, 24)}${itemId.length > 24 ? '…' : ''}`,
       fieldCount: updateExpressions.length,
-      fields: receivedKeys.filter((k) => !skippedKeys.has(k)),
+      fields: receivedKeys,
     });
 
     const result = await docClient.send(

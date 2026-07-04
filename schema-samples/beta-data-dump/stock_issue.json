@@ -1,0 +1,92 @@
+{
+  "tableName": "beta_tenderflow_stock_issue",
+  "totalCount": 1,
+  "institutionCount": 1,
+  "fieldNames": [
+    "block_name",
+    "challan_id",
+    "created_at",
+    "date",
+    "institutionId",
+    "is_draft",
+    "issue_id",
+    "materials",
+    "operation_location",
+    "requisition_no",
+    "scheme_name",
+    "site_name",
+    "status",
+    "store_id",
+    "supervisor_name",
+    "updated_at",
+    "warehouse_location",
+    "work_order_number"
+  ],
+  "duplicateFields": [],
+  "sampleItems": [
+    {
+      "created_at": "2026-06-24T01:19:21.424Z",
+      "scheme_name": "SEED RDSS Scheme",
+      "store_id": "BWP20LU",
+      "institutionId": "PABITRA001",
+      "status": "Issued",
+      "materials": [
+        {
+          "req_qty": 10,
+          "unit": "BAG.",
+          "amount": 500,
+          "item_id": "1cf02779-c0b9-418d-8293-0863d56db52b",
+          "rate": 50,
+          "qty_issued": 10,
+          "item_name": "Sand",
+          "remarks": "Seed issue for E2E test"
+        }
+      ],
+      "work_order_number": "SEED/WO-001",
+      "issue_id": "SEED-CHL-001",
+      "requisition_no": "SEED-REQ-001",
+      "block_name": "SEED Block A",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-06-24T01:19:21.424Z",
+      "date": "2026-06-16",
+      "is_draft": false,
+      "challan_id": "SEED-CHL-001",
+      "supervisor_name": "Seed Supervisor",
+      "operation_location": "bwp1",
+      "site_name": "Bhawanipatna Site"
+    }
+  ],
+  "items": [
+    {
+      "created_at": "2026-06-24T01:19:21.424Z",
+      "scheme_name": "SEED RDSS Scheme",
+      "store_id": "BWP20LU",
+      "institutionId": "PABITRA001",
+      "status": "Issued",
+      "materials": [
+        {
+          "req_qty": 10,
+          "unit": "BAG.",
+          "amount": 500,
+          "item_id": "1cf02779-c0b9-418d-8293-0863d56db52b",
+          "rate": 50,
+          "qty_issued": 10,
+          "item_name": "Sand",
+          "remarks": "Seed issue for E2E test"
+        }
+      ],
+      "work_order_number": "SEED/WO-001",
+      "issue_id": "SEED-CHL-001",
+      "requisition_no": "SEED-REQ-001",
+      "block_name": "SEED Block A",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-06-24T01:19:21.424Z",
+      "date": "2026-06-16",
+      "is_draft": false,
+      "challan_id": "SEED-CHL-001",
+      "supervisor_name": "Seed Supervisor",
+      "operation_location": "bwp1",
+      "site_name": "Bhawanipatna Site"
+    }
+  ]
+}

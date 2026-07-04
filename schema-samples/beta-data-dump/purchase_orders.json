@@ -1,0 +1,138 @@
+{
+  "tableName": "beta_tenderflow_purchase_orders",
+  "totalCount": 1,
+  "institutionCount": 1,
+  "fieldNames": [
+    "address",
+    "contact_number",
+    "created_at",
+    "created_by",
+    "email",
+    "expected_delivery_date",
+    "gst_number",
+    "institutionId",
+    "items",
+    "operation_location",
+    "po_date",
+    "po_number",
+    "status",
+    "total_amount",
+    "updated_at",
+    "vendor_id",
+    "vendor_name",
+    "work_order_number"
+  ],
+  "duplicateFields": [],
+  "sampleItems": [
+    {
+      "gst_number": "21AAAAA0000A1Z5",
+      "po_date": "2026-06-10",
+      "created_at": "2026-06-24T01:19:21.424Z",
+      "institutionId": "PABITRA001",
+      "created_by": "seed-script",
+      "status": "pending",
+      "address": "Plot 12, Industrial Area",
+      "contact_number": "9876543210",
+      "work_order_number": "SEED/WO-001",
+      "email": "buyer@seed-test.local",
+      "items": [
+        {
+          "unit": "BAG.",
+          "amount": 2500,
+          "item_id": "1cf02779-c0b9-418d-8293-0863d56db52b",
+          "rate": 50,
+          "current_po_qty": 50,
+          "description": "Sand",
+          "boq_qty": 100,
+          "boq_id": "SEED/WO-001-1",
+          "selected": true
+        },
+        {
+          "unit": "NOS.",
+          "amount": 0,
+          "item_id": "0c29a2d9-f3ae-4ddd-8280-b76b2363351e",
+          "rate": 200,
+          "current_po_qty": 0,
+          "description": "Coil Earthing",
+          "boq_qty": 100,
+          "boq_id": "SEED/WO-001-2",
+          "selected": false
+        },
+        {
+          "unit": "LTR",
+          "amount": 0,
+          "item_id": "c502de2d-49df-48de-aa1e-3cd04fc49c6f",
+          "rate": 250,
+          "current_po_qty": 0,
+          "description": "Solvent Cement",
+          "boq_qty": 100,
+          "boq_id": "SEED/WO-001-3",
+          "selected": false
+        }
+      ],
+      "po_number": "SEED-PO-001",
+      "updated_at": "2026-06-24T01:19:21.424Z",
+      "vendor_name": "Seed Electricals Pvt Ltd",
+      "operation_location": "bwp1",
+      "total_amount": 50000,
+      "expected_delivery_date": "2026-07-01",
+      "vendor_id": "SEED-VENDOR-001"
+    }
+  ],
+  "items": [
+    {
+      "gst_number": "21AAAAA0000A1Z5",
+      "po_date": "2026-06-10",
+      "created_at": "2026-06-24T01:19:21.424Z",
+      "institutionId": "PABITRA001",
+      "created_by": "seed-script",
+      "status": "pending",
+      "address": "Plot 12, Industrial Area",
+      "contact_number": "9876543210",
+      "work_order_number": "SEED/WO-001",
+      "email": "buyer@seed-test.local",
+      "items": [
+        {
+          "unit": "BAG.",
+          "amount": 2500,
+          "item_id": "1cf02779-c0b9-418d-8293-0863d56db52b",
+          "rate": 50,
+          "current_po_qty": 50,
+          "description": "Sand",
+          "boq_qty": 100,
+          "boq_id": "SEED/WO-001-1",
+          "selected": true
+        },
+        {
+          "unit": "NOS.",
+          "amount": 0,
+          "item_id": "0c29a2d9-f3ae-4ddd-8280-b76b2363351e",
+          "rate": 200,
+          "current_po_qty": 0,
+          "description": "Coil Earthing",
+          "boq_qty": 100,
+          "boq_id": "SEED/WO-001-2",
+          "selected": false
+        },
+        {
+          "unit": "LTR",
+          "amount": 0,
+          "item_id": "c502de2d-49df-48de-aa1e-3cd04fc49c6f",
+          "rate": 250,
+          "current_po_qty": 0,
+          "description": "Solvent Cement",
+          "boq_qty": 100,
+          "boq_id": "SEED/WO-001-3",
+          "selected": false
+        }
+      ],
+      "po_number": "SEED-PO-001",
+      "updated_at": "2026-06-24T01:19:21.424Z",
+      "vendor_name": "Seed Electricals Pvt Ltd",
+      "operation_location": "bwp1",
+      "total_amount": 50000,
+      "expected_delivery_date": "2026-07-01",
+      "vendor_id": "SEED-VENDOR-001"
+    }
+  ]
+}

@@ -121,7 +121,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
             work_order_number: sheetKey,
             record_type: 'division_sheet',
             department_name: canonicalDepartment,
-            deptName: canonicalDepartment,
             division: canonicalDivision,
             sheet_link: sheetLink,
             created_at: (existing.Item?.created_at as string | undefined) ?? now,

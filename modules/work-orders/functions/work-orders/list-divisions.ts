@@ -4,10 +4,12 @@ import { DynamoDBDocumentClient, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import {
   formatOffsetListResponse,
   HEADERS_JSON,
+  matchesOperationLocation,
   parseListQuery,
   parseOptionalSingleLoc,
 } from '../../../shared/list-params';
 import { handleApiError } from '../../../shared/api-errors';
+import { pickCoalesced } from '../../../shared/field-schema';
 import { equalsStageLabel, pickCanonicalStageLabel, resolveWorkOrderDepartment, resolveWorkOrderDivision, stageLabelKey } from '../../../shared/stage-labels';
 import { isDivisionSheetRecord } from '../../../shared/division-sheet';
 const client = new DynamoDBClient({});
@@ -128,7 +130,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const filtered = items.filter((wo) => {
       if (isDivisionSheetRecord(wo.work_order_number)) return false;
-      if (loc && String(wo.operationLocation ?? '').trim() !== loc) return false;
+      if (!matchesOperationLocation(wo as Record<string, unknown>, loc)) return false;
       if (!matchesDate(wo, list.fromDate, list.toDate)) return false;
       if (!equalsStageLabel(resolveWorkOrderDepartment(wo as Record<string, unknown>), deptName)) return false;
       const division = resolveWorkOrderDivision(wo as Record<string, unknown>);
@@ -143,8 +145,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     for (const wo of filtered) {
       const division = resolveWorkOrderDivision(wo as Record<string, unknown>);
-      const contractor = (wo.contractorName ?? '').toString();
-      const woValue = toNumber(wo.woValue);
+      const contractor = String(pickCoalesced(wo as Record<string, unknown>, 'contractor_name') ?? '');
+      const woValue = toNumber(pickCoalesced(wo as Record<string, unknown>, 'work_order_value'));
       const divisionKey = stageLabelKey(division);
 
       const existing =

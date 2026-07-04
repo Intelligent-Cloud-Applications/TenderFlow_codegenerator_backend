@@ -2,6 +2,7 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { handleApiError } from '../../../shared/api-errors';
+import { pickCoalesced } from '../../../shared/field-schema';
 
 const client = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(client);
@@ -32,8 +33,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    const body = event.body ? JSON.parse(event.body) : {};
-    const approvedBy = body.approvedBy || 'system';
+    const body = event.body ? (JSON.parse(event.body) as Record<string, unknown>) : {};
+    const approved_by = String(pickCoalesced(body, 'approved_by') ?? 'system');
 
     const result = await docClient.send(new UpdateCommand({
       TableName: TABLE_NAME!,
@@ -42,17 +43,17 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         po_number: poNumber,
       },
       UpdateExpression:
-        'SET #status = :status, #approvedBy = :approvedBy, #approvedAt = :approvedAt, #updated_at = :updated_at',
+        'SET #status = :status, #approved_by = :approved_by, #approved_at = :approved_at, #updated_at = :updated_at',
       ExpressionAttributeNames: {
         '#status': 'status',
-        '#approvedBy': 'approvedBy',
-        '#approvedAt': 'approvedAt',
+        '#approved_by': 'approved_by',
+        '#approved_at': 'approved_at',
         '#updated_at': 'updated_at',
       },
       ExpressionAttributeValues: {
         ':status': 'approved',
-        ':approvedBy': approvedBy,
-        ':approvedAt': new Date().toISOString(),
+        ':approved_by': approved_by,
+        ':approved_at': new Date().toISOString(),
         ':updated_at': new Date().toISOString(),
       },
       ReturnValues: 'ALL_NEW',

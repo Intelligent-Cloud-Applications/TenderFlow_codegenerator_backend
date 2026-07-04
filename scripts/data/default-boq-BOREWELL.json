@@ -1,0 +1,277 @@
+{
+  "work_order_type": "BOREWELL",
+  "file_slug": "BOREWELL",
+  "institutionId": "PABITRA001",
+  "items": [
+    {
+      "sl_no": 1,
+      "description_of_items": "Conducting VES Test 3 nos. for each bore well including 20% cost on failed VES test as per direction of Engineer-in-Charge",
+      "unit": "No.",
+      "qty": 500.0,
+      "rate": 8202.19,
+      "amount": 4101095.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 2,
+      "description_of_items": "Labour for drilling a perfectly vertical bore hole of 200 mm dia for over burden and 150 mm dia for hard rock specified dia for a unconsolidated rock with down the hole hammer drilling rigs or combination drilling rigs with PLC facility (1200 cfm/300psi) as required to suit the site condition as per direction of the Engineer-in-charge including use of own rigs with its accessories, toolsplants and consumables etc for lowering of 200 mm dia PVC/GI pipes for housing with socket and with or without wall screen as per the necessity for soft, medium, hard and boulder formation (GI/PVC casing if required to prevent collapse of over burden is to be provided by the contractor including lowering and withdrawing after completion of the bore well) upto 100 mtr.",
+      "unit": "Mtr",
+      "qty": 42405.0,
+      "rate": 1009.88,
+      "amount": 42823961.4,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 3,
+      "description_of_items": "Lowering the casing pipe of 200mm dia as per the necessity from ground level upto 45 meters depth, fitted and fixed up in perfectly vertical position, including cutting, threading and supply and fixing all jointing materials, tools and plants etc. complete and keeping the top of the casing pipe threaded including plugging the bore well to prevent entry of foreign materials from above 0 to 30 meter and above.",
+      "unit": "Mtr",
+      "qty": 10685.0,
+      "rate": 185.47,
+      "amount": 1981746.95,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 4,
+      "description_of_items": "Cost of 200mm dia PVC (SCH-80) Casing pipe of reputed make as per ASTM 1785/2021 specification Manufacturer name should prominently be marked with CIPET test certification in the body of the pipe indelible ink or stenciled to the satisfaction of Engineer-in-Charge.",
+      "unit": "Mtr",
+      "qty": 3844.75,
+      "rate": 1423.88,
+      "amount": 5474462.63,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 5,
+      "description_of_items": "Cost of 200mm dia PVC C.S Class pipe of reputed make as per IS-12818/2010 Specification. Manufacturer name should prominently be marked with CIPET Test Certification in the body of the pipe in indelible ink or stencilled to the satisfaction of Engineer-in-charge.",
+      "unit": "Mtr",
+      "qty": 7140.25,
+      "rate": 932.26,
+      "amount": 6656569.46,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 6,
+      "description_of_items": "Cleaning and developing the tube well using their own compressor continuously worked till clear and adequate discharge is obtained from tube well including supply and use of all necessary equipment and labour as per the direction of the site engineer-in-charge.",
+      "unit": "No.",
+      "qty": 500.0,
+      "rate": 6836.7,
+      "amount": 3418350.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 7,
+      "description_of_items": "Conducting yeild test through pumping for minimum 6-8 hours including supply of required pump set having 3.5 LPS discharge at 70 mtr. Head with 15KVA D.G. Set and container of 200ltrs. Capacity as required to suit the site condition as per the direction of the Engineer-in-charge including supply of tools plants labourers for lowering and lifting the pump set and measuring the yeild of the bore well.",
+      "unit": "No.",
+      "qty": 500.0,
+      "rate": 6098.41,
+      "amount": 3049205.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 8,
+      "description_of_items": "XLPE insulated (heavy duty) armoured aluminium electric cable of size 3 core x 6 sqmm. with allumium conductor for use in 3 phase system in working voltage up to 1100 volt at 50 HZ confirming to IS 7098 part-I-1988 & as per the particulars mentioned.",
+      "unit": "Mtr",
+      "qty": 5000.0,
+      "rate": 77.0,
+      "amount": 385000.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 9,
+      "description_of_items": "Cost of 63 mm dia HDPE-80( PN-10) as per IS-4984/2016",
+      "unit": "Mtr",
+      "qty": 16250.0,
+      "rate": 143.42,
+      "amount": 2330575.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 10,
+      "description_of_items": "Cost of 63 mm dia HDPE-80( PN-6) as per IS-4984/2016",
+      "unit": "Mtr",
+      "qty": 11250.0,
+      "rate": 95.66,
+      "amount": 1076175.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 11,
+      "description_of_items": "8mm dia Steel wire rope with PVC coated best quality suitable for Borewell",
+      "unit": "Mtr",
+      "qty": 55000.0,
+      "rate": 26.78,
+      "amount": 1472900.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 12,
+      "description_of_items": "3 core 2.5 sqmm submersible Flat Cable with bunched copper conductor insulated and sheathed with PVC for submersible pump motor with voltage up to 1100volt confirming to IS 694/1990",
+      "unit": "Mtr",
+      "qty": 2500.0,
+      "rate": 84.0,
+      "amount": 210000.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 13,
+      "description_of_items": "200mm dia Bore well cap (C.I.) Best qulity sutable for Borewell.",
+      "unit": "No",
+      "qty": 500.0,
+      "rate": 446.0,
+      "amount": 223000.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 14,
+      "description_of_items": "63 mm dia G.I Bend with Socket confirming to IS No.1239 (Pt-II/1992)",
+      "unit": "No",
+      "qty": 500.0,
+      "rate": 134.0,
+      "amount": 67000.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 15,
+      "description_of_items": "63 mm dia Stainless Steel threaded nipple of 15 Cm long confirming to IS 1239 - Pt-II/1992",
+      "unit": "No",
+      "qty": 1000.0,
+      "rate": 335.0,
+      "amount": 335000.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 16,
+      "description_of_items": "FTH SS Nut bolt as per IS Specification suitable for fitting of stainless steel threaded nipple.",
+      "unit": "No",
+      "qty": 2000.0,
+      "rate": 27.0,
+      "amount": 54000.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 17,
+      "description_of_items": "63 mm dia C.I.Gate Valve of ISI Mark",
+      "unit": "No",
+      "qty": 500.0,
+      "rate": 580.0,
+      "amount": 290000.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 18,
+      "description_of_items": "Pannel Chamber with FLYASH Bricks massonary in CM(1:6) of size 1.2m x 1.2m x 2.1m including AS flooring 2.5cm depth in cm (1:2:4), sand filing, plastering in cm (1:6) curring etc. in complete as per direction of Engineer-in-charge.",
+      "unit": "No",
+      "qty": 500.0,
+      "rate": 12481.84,
+      "amount": 6240920.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 19,
+      "description_of_items": "Writing of required data and information on Pannel Chamber",
+      "unit": "No",
+      "qty": 112.0,
+      "rate": 150.0,
+      "amount": 16800.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 20,
+      "description_of_items": "Cable clip of reputed brand",
+      "unit": "No",
+      "qty": 5000.0,
+      "rate": 9.0,
+      "amount": 45000.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 21,
+      "description_of_items": "Installation of submersible pump inside the bore well fitting of HDPE pipe, tying the pump set with wire rope connecting the supply line and submersible cable with starter fixing the panel board completing all the electrical installation, Charging the project & making trial run etc complete as per the direction of the site Engineer-in-Charge.(Pump & Starter will be supplied by the Department).",
+      "unit": "No",
+      "qty": 500.0,
+      "rate": 1500.0,
+      "amount": 750000.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 22,
+      "description_of_items": "LT pannel box (Fiber with waterproofing provision) of size 30Cm\u00d725Cm\u00d715Cm with Kit Kat fitted over bakalite board including pole clamp arrangement.",
+      "unit": "No",
+      "qty": 500.0,
+      "rate": 179.0,
+      "amount": 89500.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 23,
+      "description_of_items": "32 Amp. Kit Kat as per IS Specification of reputed brand",
+      "unit": "No",
+      "qty": 1500.0,
+      "rate": 134.0,
+      "amount": 201000.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 24,
+      "description_of_items": "Coil earthing with No.8 GI wire using required quantity of common salt, charcoal, GI nut bolt including digging the earth pit of size 1.2mtr. x 1.2mtr.x3mtr. And digging the wire trench and refilling after completion of earthing including supply of all Materials, Transportation etc. Complete as per direction of the Site Engineer-in-Charge.",
+      "unit": "Set (2 Nos.)",
+      "qty": 500.0,
+      "rate": 1500.0,
+      "amount": 750000.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 25,
+      "description_of_items": "Transportation of required PVC C.S./ASTM pipes for casing and delivery S/S Pumpsets and control panel with other petty materials etc from store to work site.",
+      "unit": "No",
+      "qty": 500.0,
+      "rate": 250.0,
+      "amount": 125000.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 26,
+      "description_of_items": "Construction & erection of 11/0.416 KV, 25 KVA (BIS LEVEL-II) star rated (As per DISTCOM specification) D.P.sub-station confirming to RE Rules,1956 mounted on 2.8 Mtr. long structure, supported in 300 Kg. 9 Mtr. Long PSC pole,transformer mounting channel & top channel made of 2.8 Mtr. Long 100 X 50X6 mm MS Channel, transformer belting on 2.8 mt long 50X50X5mm M.S Angle (all REC.SPN Std.F-3) with all accessories like 3 pole 11 KV HG Fuse , (F-5) and A.B Switches (F-9) both mounted on 2.8 mt. long 75X40X6mm M.S channel and suported by 1.0 mtr long 50x50x5 mm M.S. Angle with 3 nos. 11 KV lightening Arrestors and Distribution box for 25 KVA S/S , 4 nos. Pipe Earthiling (F-2), including cost of 50 sq mm 3.5 core PVC Cable carping and padding of Poles, Danger Board at each Pole. Anti-Climbing device. and all other necesary fittings i.e Fl Pipe Earthing 40 Dia Midium gage 3 mtrs long fixing of stay set with 0.5 Cum cement concrete foundation 1:3:6 of required size. L.T Distribution box including Kit Kat (100 AMP) fuse with MCCB (As per DISTCOM specificatio) 3 1/2 x 95 sqm PVC Cable. Barbed fancing size (15'X10') with construction of retaining wall,erection of RCC fencing post, sand filling & metal spreading, fixing of iron grill gate etc as per DISTCOM specification, Nut & Bolt Brackets cable sockets etc including cost of all materials labour transfortation complete with lissioning for testing inspection commissioning including Painting in navy blue colour band with inscription of OLIC in each pole.",
+      "unit": "Each",
+      "qty": 102.0,
+      "rate": 243479.82,
+      "amount": 24834941.64,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 27,
+      "description_of_items": "Construction & erection of 11/0.416 KV, 63 KVA (BIS LEVEL-II) star rated (As per DISTCOM specification) D.P.sub-station confirming to RE Rules,1956 mounted on 2.8 Mtr. Long structure, supported in 300 Kg. 9 Mtr. Long PSC pole,transformer mounting channel & top channel made Of 2.8 Mtr. Long 100 X 50X6 mm MS Channel, transformer belting on 2.8 mt long 50X50X5mm M.S Angle (all REC.SPN Std.F-3) with all accessories like 3 pole 11 KV HG Fuse , (F-5) and A.B Switches (F-9) both mounted on 1.0 mtr long 75X40X6mm M.S channel and supported by 1.0 mtr long 50x50x5 mm M.S Angle with 3 nos. 11 KV lightening arrestors & distribution box for 63 KVA S/S. Pipe earthing (F-2) including cost of 50 sq mm 3.5 core PVC Cable carping and padding of Poles, Danger Board at each Pole. Anti-Climbing device. and all other necesary fittings i.e Fl Pipe Earthing 40 Dia Midium gage 3 mtrs long fixing of stay set with 0.5 Cum cement concrete foundation 1:3:6 of required size. L.T Distribution box including Kit Kat (200 AMP) fuse with MCCB (As per DISTCOM specificatio) 3 1/2 x 35 sqm PVC Cable. Barbed fencing size (15'X10') with construction of retaining wall,erection of RCC fencing post, sand filling & metal spreading, fixing of iron grill gate etc as per DISTCOM specification, Nut & Bolt Brackets cable sockets including cost of all materials labour transfortation complete with lissioning for testing inspection commissioning including Painting in navy Blue colour band with inscription of OLIC in each pole.",
+      "unit": "No",
+      "qty": 8.0,
+      "rate": 296534.45,
+      "amount": 2372275.6,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 28,
+      "description_of_items": "Construction & erection of 11/0.416 KV, 100KVA (BIS LEVEL-II) star rated (As per DISTCOM specification) D.P.sub-station confirming to RE Rules,1956 mounted on 2.8 Mtr. Long structure, supported in 300 Kg. 9 Mtr. Long PSC pole,transformer mounting channel & top channel made Of 2.8 Mtr. Long 100 X 50X6 mm MS Channel, transformer belting on 2.8 mt long 50X50X5mm M.S Angle (all REC.SPN Std.F-3) with all accessories like 3 pole 11 KV HG Fuse , (F-5) and A.B Switches (F-9) both mounted on 2.8 mt. long 75X40X6mm M.S channel and supported by 1.0 mtr long 50x50x5 mm M.S Angle with 3 nos. 11 KV lightening arrestors & distribution box for 100 KVA S/S. Pipe earthing (F-2) including cost of 50 sq mm 3.5 core PVC Cable carping and padding of Poles, Danger Board at each Pole. Anti-Climbing device. and all other necesary fittings i.e Fl Pipe Earthing 40 Dia Midium gage 3 mtrs long fixing of stay set with 0.5 Cum cement concrete foundation 1:3:6 of required size. L.T Distribution box including Kit Kat (200 AMP) fuse with MCCB (As per DISTCOM specificatio) 3 1/2 x 35 sqm PVC Cable. Barbed fancing size (15'X10') with construction of retaining wall,erection of RCC fencing post, sand filling & metal spreading, fixing of iron grill gate etc as per DISTCOM specification, Nut & Bolt Brackets cable sockets etc including cost of all materials labour transfortation complete with lissioning for testing inspection commissioning including Painting in navy Blue colour band with inscription of OLIC in each pole.",
+      "unit": "No.",
+      "qty": 2.0,
+      "rate": 343123.2,
+      "amount": 686246.4,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 29,
+      "description_of_items": "Construction of 3 phase 11KV Line as per REC standard confirming to RE rules 1956 with 300 kg 9mtr. long PSC pole support in 50 mtrs. span 55sqmm AAA conductor with double disc arrangement. 11 KV \"V\" cross arm with required nos. of 11 KV B & S disc Insulators and 11 kV pin insulators, carping & paddig of poles, danger board at each pole, anticimbing devices, stay set at each bending point and double stay at end point with 188 mm G.I. H.T. stay, concreting of stay, concreting of stay with anchor plate etc. including cost of materials, labour, transportation, inspection & commissioning etc. (As per DISTCOM specification) complete including painting in Navy BLue colour band with inscription of OLIC in each pole.",
+      "unit": "Km.",
+      "qty": 33.6,
+      "rate": 440356.02,
+      "amount": 14795962.27,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 30,
+      "description_of_items": "Construction of 3 phase LT Line with support of 200 k.g. PSC pole of 8 mtrs. Long of span length of 30 mtr to 35 mtr. With 3X35+1X25 mm2 A.B. Cable with required materials, piercing connerctor, Pannel etc.I including cost of materials, labour transportation etc. complete including painting in Navy Blue colour band with inscription of OLIC in each pole.",
+      "unit": "Km.",
+      "qty": 77.6,
+      "rate": 451933.63,
+      "amount": 35070049.69,
+      "boq_type": "service"
+    }
+  ]
+}

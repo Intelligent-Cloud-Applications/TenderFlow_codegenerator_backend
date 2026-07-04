@@ -2,6 +2,11 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
 import { handleApiError } from '../../../shared/api-errors';
+import {
+  buildUpdateExpressionParts,
+  prepareUpdatePayload,
+} from '../../../shared/field-schema';
+import { resolveIssueKeys } from './params';
 
 const docClient = inventoryDocClient;
 
@@ -16,8 +21,7 @@ const HEADERS = {
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
-    const institutionId = event.pathParameters?.institutionId;
-    const issueId = event.pathParameters?.issueId;
+    const { institutionId, issueId } = resolveIssueKeys(event);
 
     if (!institutionId || !issueId || !event.body) {
       return {
@@ -27,18 +31,10 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    const updateData = JSON.parse(event.body);
-    const updateExpressions: string[] = [];
-    const expressionAttributeNames: Record<string, string> = {};
-    const expressionAttributeValues: Record<string, unknown> = {};
+    const updateData = prepareUpdatePayload(JSON.parse(event.body) as Record<string, unknown>);
 
-    Object.keys(updateData).forEach((key) => {
-      if (key !== 'institutionId' && key !== 'issue_id' && key !== 'created_at') {
-        updateExpressions.push(`#${key} = :${key}`);
-        expressionAttributeNames[`#${key}`] = key;
-        expressionAttributeValues[`:${key}`] = updateData[key];
-      }
-    });
+    const { updateExpressions, expressionAttributeNames, expressionAttributeValues } =
+      buildUpdateExpressionParts(updateData);
 
     if (updateExpressions.length === 0) {
       return {

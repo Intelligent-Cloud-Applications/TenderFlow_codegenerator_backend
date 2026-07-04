@@ -1,0 +1,214 @@
+{
+  "work_order_type": "TPWODL(11KVDPWITH1NOSABS11MTRRSJ/PSC)",
+  "file_slug": "TPWODL(11KVDPWITH1NOSABS11MTRRSJ-PSC)",
+  "institutionId": "PABITRA001",
+  "items": [
+    {
+      "sl_no": 1,
+      "description_of_items": "9 mtr long 300 Kg PSC Pole",
+      "unit": "EA",
+      "qty": 2.0,
+      "rate": 3630.0,
+      "amount": 7260.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 2,
+      "description_of_items": "GI Channel 100x50x6mm",
+      "unit": "KG",
+      "qty": 65.0,
+      "rate": 78.0,
+      "amount": 5070.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 3,
+      "description_of_items": "GI Channel 75x40x6mm",
+      "unit": "KG",
+      "qty": 99.0,
+      "rate": 78.0,
+      "amount": 7722.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 4,
+      "description_of_items": "GI Angle 50x50x6mm",
+      "unit": "KG",
+      "qty": 49.5,
+      "rate": 78.0,
+      "amount": 3861.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 5,
+      "description_of_items": "Fish Plate 50x6mm",
+      "unit": "EA",
+      "qty": 4.0,
+      "rate": 72.0,
+      "amount": 288.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 6,
+      "description_of_items": "11 KV Polymer Disc Insulator B&S (70 KN)",
+      "unit": "EA",
+      "qty": 6.0,
+      "rate": 150.0,
+      "amount": 900.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 8,
+      "description_of_items": "PG Clamp for 100Sqmm AAAC",
+      "unit": "EA",
+      "qty": 6.0,
+      "rate": 70.0,
+      "amount": 420.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 9,
+      "description_of_items": "GI Flat 50x6mm",
+      "unit": "KG",
+      "qty": 19.0,
+      "rate": 78.0,
+      "amount": 1482.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 10,
+      "description_of_items": "Gl Flat 25x6 mm",
+      "unit": "KG",
+      "qty": 18.0,
+      "rate": 78.0,
+      "amount": 1404.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 11,
+      "description_of_items": "11KV A/B Switch (400 A,3 pole, Hz type)",
+      "unit": "SET",
+      "qty": 1.0,
+      "rate": 10972.0,
+      "amount": 10972.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 12,
+      "description_of_items": "11KV Pin Insulator, Polymer",
+      "unit": "EA",
+      "qty": 3.0,
+      "rate": 140.0,
+      "amount": 420.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 13,
+      "description_of_items": "H.T.Stay set complete",
+      "unit": "SET",
+      "qty": 4.0,
+      "rate": 1434.0,
+      "amount": 5736.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 14,
+      "description_of_items": "HT Stay Insulator",
+      "unit": "EA",
+      "qty": 4.0,
+      "rate": 87.0,
+      "amount": 348.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 15,
+      "description_of_items": "HT Stay Clamp",
+      "unit": "SET",
+      "qty": 4.0,
+      "rate": 260.0,
+      "amount": 1040.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 16,
+      "description_of_items": "7/10 SWG Staywire",
+      "unit": "KG",
+      "qty": 23.0,
+      "rate": 77.0,
+      "amount": 1771.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 17,
+      "description_of_items": "8 SWG GI wire for earthing",
+      "unit": "KG",
+      "qty": 32.0,
+      "rate": 74.0,
+      "amount": 2368.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 18,
+      "description_of_items": "40mm nominal bore GI Pipe earthing devic",
+      "unit": "EA",
+      "qty": 3.0,
+      "rate": 1300.0,
+      "amount": 3900.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 19,
+      "description_of_items": "Pipe HDPE(25mm)",
+      "unit": "M",
+      "qty": 9.0,
+      "rate": 56.8,
+      "amount": 511.2,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 20,
+      "description_of_items": "Al Cable Socket 70mm",
+      "unit": "EA",
+      "qty": 6.0,
+      "rate": 11.17,
+      "amount": 67.02,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 21,
+      "description_of_items": "Al Cable Socket 95mm",
+      "unit": "EA",
+      "qty": 6.0,
+      "rate": 11.17,
+      "amount": 67.02,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 22,
+      "description_of_items": "G.I. Bolts, Nuts & Washers.",
+      "unit": "KG",
+      "qty": 28.0,
+      "rate": 74.0,
+      "amount": 2072.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 23,
+      "description_of_items": "GI Barbered wire for Anticlimbing",
+      "unit": "KG",
+      "qty": 4.0,
+      "rate": 74.0,
+      "amount": 296.0,
+      "boq_type": "service"
+    },
+    {
+      "sl_no": 24,
+      "description_of_items": "Danger Plate",
+      "unit": "EA",
+      "qty": 2.0,
+      "rate": 180.0,
+      "amount": 360.0,
+      "boq_type": "service"
+    }
+  ]
+}

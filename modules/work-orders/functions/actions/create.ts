@@ -1,88 +1,76 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { PutCommand } from '@aws-sdk/lib-dynamodb';
 import { handleApiError } from '../../../shared/api-errors';
+import { coalesceToSnakeCase } from '../../../shared/field-schema';
 import { resolveWorkOrdersTable, workOrdersDocClient } from '../../dynamo-client';
 
 const docClient = workOrdersDocClient;
 
 const TABLE_NAME = resolveWorkOrdersTable(process.env.ACTIONS_TABLE, process.env.BETA_ACTIONS_TABLE);
 
-// Allowed action types
 const ALLOWED_ACTION_TYPES = [
-  // Purchase Entry actions
   "purchase_entry",
-  //stock entry actions
   "stock_entry",
-  // Work Order actions
   'create_WO',
   'verify_WO',
   'update_WO',
   'cancel_WO',
   'complete_WO',
-  // Purchase Order actions
   'create_PO',
   'verify_PO',
   'update_PO',
   'cancel_PO',
   'complete_PO',
-  // Item actions
   'create_item',
   'update_item',
   'delete_item',
   'issue_item',
   'return_item',
   'adjust_item',
-  // Requisition actions
   'create_Requisition',
   'update_Requisition',
   'verify_Requisition',
   'cancel_Requisition',
-  // Reconciliation actions
   'create_Reconciliation',
   'update_Reconciliation',
   'verify_Reconciliation',
   'cancel_Reconciliation',
-
-  // Issue actions
   'create_Issue',
   'update_Issue',
   'cancel_Issue',
-
-
-  //return actions
   'create_Return',
   'update_Return',
   'cancel_Return',
   'complete_Return',
+  'create_group',
+  'delete_group',
   'update_group',
-  //adjustment actions
   'adjustment_in',
-  'adjustment_out'
+  'adjustment_out',
 ];
+
+const HEADERS = {
+  'Content-Type': 'application/json',
+  'Access-Control-Allow-Origin': '*',
+};
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
     if (!event.body) {
       return {
         statusCode: 400,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-        },
+        headers: HEADERS,
         body: JSON.stringify({ error: 'Request body is required' }),
       };
     }
 
-    const actionData = JSON.parse(event.body);
-    
-    // Validate required fields
+    const parsed = JSON.parse(event.body) as Record<string, unknown>;
+    const actionData = coalesceToSnakeCase(parsed, { deep: true });
+
     if (!actionData.institutionId) {
       return {
         statusCode: 400,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-        },
+        headers: HEADERS,
         body: JSON.stringify({ error: 'institutionId is required' }),
       };
     }
@@ -90,22 +78,15 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     if (!actionData.action_type) {
       return {
         statusCode: 400,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-        },
+        headers: HEADERS,
         body: JSON.stringify({ error: 'action_type is required' }),
       };
     }
 
-    // Validate action_type against allowed values
-    if (!ALLOWED_ACTION_TYPES.includes(actionData.action_type)) {
+    if (!ALLOWED_ACTION_TYPES.includes(String(actionData.action_type))) {
       return {
         statusCode: 400,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-        },
+        headers: HEADERS,
         body: JSON.stringify({ 
           error: 'Invalid action_type',
           message: `action_type must be one of: ${ALLOWED_ACTION_TYPES.join(', ')}`,
@@ -114,17 +95,25 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    // Generate action_id if not provided: Unix epoch time in milliseconds (string for DynamoDB keys / API consistency)
-    const action_id = String(Date.now());
-    
-    const action = {
+    const action_id = String(actionData.action_id ?? Date.now());
+    const now = new Date().toISOString();
+
+    const itemKey = String(actionData.item_id ?? actionData.itemId ?? '').trim();
+
+    const action: Record<string, unknown> = {
+      ...actionData,
       institutionId: actionData.institutionId,
-      action_id: action_id,
+      action_id,
       action_type: actionData.action_type,
-      ...actionData, // Include all other fields from frontend
-      created_at: actionData.created_at || new Date().toISOString(),
-      updated_at: new Date().toISOString(),
+      created_at: (actionData.created_at as string | undefined) || now,
+      updated_at: now,
     };
+
+    // GSI `itemId_Index` partition key is camelCase `itemId`; persisted rows use snake_case `item_id`.
+    if (itemKey) {
+      action.item_id = itemKey;
+      action.itemId = itemKey;
+    }
 
     await docClient.send(new PutCommand({
       TableName: TABLE_NAME,
@@ -133,10 +122,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     return {
       statusCode: 201,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-      },
+      headers: HEADERS,
       body: JSON.stringify(action),
     };
   } catch (error) {

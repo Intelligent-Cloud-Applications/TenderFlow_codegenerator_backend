@@ -8,6 +8,7 @@ import {
   parseListQuery,
   parseRequiredSingleLoc,
   queryByInstitution,
+  readOperationLocation,
   scanTable,
 } from '../../../shared/list-params';
 import { handleApiError } from '../../../shared/api-errors';
@@ -53,7 +54,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         };
       }
 
-      const itemLoc = result.Item.operationLocation as string | undefined;
+      const itemLoc = readOperationLocation(result.Item as Record<string, unknown>);
       if (itemLoc !== loc) {
         return {
           statusCode: 404,

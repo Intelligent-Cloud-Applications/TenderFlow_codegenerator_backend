@@ -8,9 +8,11 @@ import {
   parseListQuery,
   parseOptionalSingleLoc,
   queryByInstitution,
+  readOperationLocation,
   scanTable,
 } from '../../../shared/list-params';
 import { handleApiError } from '../../../shared/api-errors';
+import { resolveIssueKeys } from './params';
 const docClient = inventoryDocClient;
 
 const TABLE_NAME = process.env.STAGE === 'prod'
@@ -32,7 +34,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const { loc } = locParsed;
 
     const institutionId = event.pathParameters?.institutionId;
-    const issueId = event.pathParameters?.issueId;
+    const { issueId } = resolveIssueKeys(event);
 
     if (institutionId && issueId) {
       const result = await docClient.send(
@@ -53,7 +55,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         };
       }
 
-      const itemLoc = result.Item.operationLocation as string | undefined;
+      const itemLoc = readOperationLocation(result.Item as Record<string, unknown>);
       if (loc && itemLoc !== loc) {
         return {
           statusCode: 404,

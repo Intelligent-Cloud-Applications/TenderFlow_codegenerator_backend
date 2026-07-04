@@ -3,12 +3,13 @@ import {
   CognitoIdentityProviderClient,
   AdminEnableUserCommand,
   AdminConfirmSignUpCommand,
-  InitiateAuthCommand,
+  AdminInitiateAuthCommand,
   SignUpCommand,
   AdminSetUserPasswordCommand,
 } from '@aws-sdk/client-cognito-identity-provider';
 import { CognitoIdentityClient, GetIdCommand } from '@aws-sdk/client-cognito-identity';
 import { handleApiError } from '../../modules/shared/api-errors';
+import { coalesceToSnakeCase, pickCoalesced } from '../../modules/shared/field-schema';
 import { PutCommand } from '@aws-sdk/lib-dynamodb';
 import { profileDocClient, profileDynamoRegionLabel } from './dynamo-client';
 
@@ -45,6 +46,11 @@ const HEADERS = {
   'Access-Control-Allow-Origin': '*',
 };
 
+function normalizeRole(role: unknown): string {
+  if (role == null || String(role).trim().length === 0) return 'staff';
+  return String(role).trim().toLowerCase().replace(/\s+/g, '');
+}
+
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
     const institutionId = event.pathParameters?.institutionId;
@@ -56,12 +62,26 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    const body = JSON.parse(event.body) as Record<string, unknown>;
+    const parsed = JSON.parse(event.body) as Record<string, unknown>;
+    const body = coalesceToSnakeCase(parsed, { deep: true });
     const emailId =
-      typeof body.emailId === 'string' ? body.emailId.trim() : undefined;
+      typeof body.email_id === 'string'
+        ? body.email_id.trim()
+        : typeof parsed.emailId === 'string'
+          ? parsed.emailId.trim()
+          : undefined;
+    const name =
+      (typeof parsed.name === 'string' ? parsed.name.trim() : '') ||
+      (typeof body.item_name === 'string' ? body.item_name.trim() : '') ||
+      (typeof body.name === 'string' ? body.name.trim() : '');
     const usernameRaw =
       typeof body.username === 'string' ? body.username.trim() : undefined;
     const username = usernameRaw && usernameRaw.length > 0 ? usernameRaw : emailId;
+    const phoneNumber =
+      typeof body.phone_number === 'string' ? body.phone_number.trim() : undefined;
+    const profilePicture =
+      typeof body.profile_picture === 'string' ? body.profile_picture.trim() : undefined;
+    const access = Array.isArray(body.access) ? body.access : [];
     // Reference flow uses `password`; keep backward compat with `temporaryPassword`.
     const providedPassword =
       (typeof body.password === 'string' ? body.password.trim() : undefined) ??
@@ -86,14 +106,17 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       profileTable: tableName(),
     });
 
-    // === Cognito flow (match reference) ===
-    // signUp (skip if already exists)
+    // === Cognito flow ===
     try {
       await cognito.send(
         new SignUpCommand({
           ClientId: clientId(),
           Username: emailId,
           Password: password,
+          UserAttributes: [
+            { Name: 'email', Value: emailId },
+            ...(name ? [{ Name: 'name', Value: name }] : []),
+          ],
         }),
       );
       await cognito.send(
@@ -106,7 +129,20 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     } catch (e) {
       const err = e as { name?: string; message?: string };
       if (err.name === 'UsernameExistsException') {
-        console.info(`User ${emailId} already exists. Skipping sign-up.`);
+        console.info(`User ${emailId} already exists. Ensuring account is confirmed.`);
+        try {
+          await cognito.send(
+            new AdminConfirmSignUpCommand({
+              UserPoolId: poolId(),
+              Username: emailId,
+            }),
+          );
+        } catch (confirmErr) {
+          const ce = confirmErr as { name?: string };
+          if (ce.name !== 'NotAuthorizedException' && ce.name !== 'InvalidParameterException') {
+            throw confirmErr;
+          }
+        }
       } else {
         throw e;
       }
@@ -133,7 +169,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     } catch (e) {
       const err = e as { name?: string; message?: string };
       if (err.name === 'AccessDeniedException') {
-        // Role may not have cognito-idp:AdminEnableUser; user is typically enabled by default.
         console.warn('create-staff: skip AdminEnableUser (AccessDenied)', {
           name: err.name,
           message: err.message,
@@ -143,11 +178,12 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       }
     }
 
-    // initiateAuth -> IdToken -> Cognito Identity Pool id
+    // Admin auth works server-side without enabling USER_PASSWORD_AUTH on the public client.
     const auth = await cognito.send(
-      new InitiateAuthCommand({
-        AuthFlow: 'USER_PASSWORD_AUTH',
+      new AdminInitiateAuthCommand({
+        UserPoolId: poolId(),
         ClientId: clientId(),
+        AuthFlow: 'ADMIN_USER_PASSWORD_AUTH',
         AuthParameters: {
           USERNAME: emailId,
           PASSWORD: password,
@@ -183,22 +219,29 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
 
     const now = new Date().toISOString();
-    const rest = { ...body } as Record<string, unknown>;
-    delete rest.institutionId;
-    delete rest.institution;
-    // Never store plaintext passwords in DynamoDB.
-    delete rest.password;
-    delete rest.temporaryPassword;
+    delete body.institutionId;
+    delete body.institution;
+    delete body.password;
+    delete body.temporaryPassword;
+    delete body.item_name;
+
+    const role = normalizeRole(pickCoalesced(parsed, 'role') ?? body.role);
 
     const profile: Record<string, unknown> = {
-      ...rest,
+      ...body,
       institution: institutionId,
       cognitoId,
+      email_id: emailId,
       emailId,
       username,
-      role:
-        rest.role != null && String(rest.role).length > 0 ? rest.role : 'staff',
-      created_at: typeof rest.created_at === 'string' ? rest.created_at : now,
+      name,
+      phone_number: phoneNumber,
+      phoneNumber,
+      profile_picture: profilePicture,
+      profilePicture,
+      access,
+      role,
+      created_at: typeof body.created_at === 'string' ? body.created_at : now,
       updated_at: now,
     };
 
@@ -210,6 +253,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       body: JSON.stringify({
         message: 'Staff created successfully',
         staff: profile,
+        profile,
       }),
     };
   } catch (error) {

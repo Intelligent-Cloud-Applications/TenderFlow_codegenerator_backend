@@ -9,6 +9,7 @@ import {
   parseListQuery,
   parseOptionalSingleLoc,
   queryByInstitution,
+  readOperationLocation,
   scanTable,
 } from '../../../shared/list-params';
 import { handleApiError } from '../../../shared/api-errors';
@@ -35,7 +36,9 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
     const { loc } = locParsed;
 
-    const institutionId = event.pathParameters?.institutionId;
+    const institutionId =
+      event.pathParameters?.institutionId
+      ?? event.queryStringParameters?.institutionId;
     let poNumber = event.pathParameters?.poNumber;
     if (poNumber) {
       try {
@@ -79,8 +82,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         };
       }
 
-      const itemLoc = result.Item.operationLocation as string | undefined;
-      if (loc && itemLoc !== loc) {
+      const itemLoc = readOperationLocation(result.Item as Record<string, unknown>);
+      if (loc && itemLoc && itemLoc !== loc) {
         return {
           statusCode: 404,
           headers: HEADERS,

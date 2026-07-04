@@ -2,6 +2,10 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { handleApiError } from '../../../shared/api-errors';
+import {
+  buildUpdateExpressionParts,
+  prepareUpdatePayload,
+} from '../../../shared/field-schema';
 
 const client = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(client);
@@ -10,23 +14,22 @@ const TABLE_NAME = process.env.STAGE === 'prod'
   ? process.env.VENDORS_TABLE
   : process.env.BETA_VENDORS_TABLE;
 
+const HEADERS = {
+  'Content-Type': 'application/json',
+  'Access-Control-Allow-Origin': '*',
+};
+
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
     const institutionId = event.pathParameters?.institutionId ?? '';
     const vendorId = event.pathParameters?.vendorId ?? '';
-    const updateData = event.body ? JSON.parse(event.body) : {};
 
-    const updateExpressions: string[] = [];
-    const expressionAttributeNames: Record<string, string> = {};
-    const expressionAttributeValues: Record<string, unknown> = {};
+    const updateData = prepareUpdatePayload(
+      event.body ? (JSON.parse(event.body) as Record<string, unknown>) : {},
+    );
 
-    Object.keys(updateData).forEach((key) => {
-      if (key !== 'institutionId' && key !== 'vendor_id' && key !== 'created_at') {
-        updateExpressions.push(`#${key} = :${key}`);
-        expressionAttributeNames[`#${key}`] = key;
-        expressionAttributeValues[`:${key}`] = updateData[key];
-      }
-    });
+    const { updateExpressions, expressionAttributeNames, expressionAttributeValues } =
+      buildUpdateExpressionParts(updateData);
 
     updateExpressions.push('#updated_at = :updated_at');
     expressionAttributeNames['#updated_at'] = 'updated_at';
@@ -48,10 +51,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     return {
       statusCode: 200,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-      },
+      headers: HEADERS,
       body: JSON.stringify(result.Attributes),
     };
   } catch (error) {

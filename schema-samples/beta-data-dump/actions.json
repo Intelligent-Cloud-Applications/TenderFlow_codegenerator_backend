@@ -1,0 +1,77 @@
+{
+  "tableName": "beta_tenderflow_actions",
+  "totalCount": 2,
+  "institutionCount": 2,
+  "fieldNames": [
+    "action_by",
+    "action_details",
+    "action_id",
+    "action_status",
+    "action_type",
+    "created_at",
+    "details",
+    "institutionId",
+    "operation_location",
+    "updated_at",
+    "work_order_number"
+  ],
+  "duplicateFields": [],
+  "sampleItems": [
+    {
+      "updated_at": "2026-06-24T01:19:21.424Z",
+      "created_at": "2026-06-24T01:19:21.424Z",
+      "action_by": "seed-script",
+      "action_type": "create_work_order",
+      "institutionId": "PABITRA001",
+      "action_id": "SEED-ACTION-1782263964703",
+      "work_order_number": "SEED/WO-001",
+      "details": "Seed work order SEED/WO-001 created",
+      "action_status": "Completed",
+      "operation_location": "bwp1"
+    },
+    {
+      "updated_at": "2026-06-24T01:19:21.424Z",
+      "created_at": "2026-06-24T01:19:21.424Z",
+      "action_by": "seed-script",
+      "action_type": "create_Requisition",
+      "institutionId": "PABITRA001",
+      "action_id": "SEED-ACTION-1782263964704",
+      "action_status": "Completed",
+      "action_details": {
+        "work_order_number": "SEED/WO-001",
+        "requisition_id": "SEED-REQ-001",
+        "status": "verified"
+      },
+      "operation_location": "bwp1"
+    }
+  ],
+  "items": [
+    {
+      "updated_at": "2026-06-24T01:19:21.424Z",
+      "created_at": "2026-06-24T01:19:21.424Z",
+      "action_by": "seed-script",
+      "action_type": "create_work_order",
+      "institutionId": "PABITRA001",
+      "action_id": "SEED-ACTION-1782263964703",
+      "work_order_number": "SEED/WO-001",
+      "details": "Seed work order SEED/WO-001 created",
+      "action_status": "Completed",
+      "operation_location": "bwp1"
+    },
+    {
+      "updated_at": "2026-06-24T01:19:21.424Z",
+      "created_at": "2026-06-24T01:19:21.424Z",
+      "action_by": "seed-script",
+      "action_type": "create_Requisition",
+      "institutionId": "PABITRA001",
+      "action_id": "SEED-ACTION-1782263964704",
+      "action_status": "Completed",
+      "action_details": {
+        "work_order_number": "SEED/WO-001",
+        "requisition_id": "SEED-REQ-001",
+        "status": "verified"
+      },
+      "operation_location": "bwp1"
+    }
+  ]
+}

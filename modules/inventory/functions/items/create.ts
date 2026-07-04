@@ -2,6 +2,8 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { PutCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
 import { handleApiError } from '../../../shared/api-errors';
+import { coalesceToSnakeCase } from '../../../shared/field-schema';
+import { validateWrite } from '../../../shared/schemas';
 
 const docClient = inventoryDocClient;
 
@@ -20,7 +22,6 @@ function deriveTotalsFromStoreStocks(storeStocks: StoreStocks): {
   bhubaneshwar: number;
   bhwanipatna: number;
   item_qty: number;
-  qty: number;
 } {
   let bbs = 0;
   let bwp = 0;
@@ -31,7 +32,7 @@ function deriveTotalsFromStoreStocks(storeStocks: StoreStocks): {
     bwp += Math.max(0, toNumber(row.bhwanipatna));
   }
   const total = bbs + bwp;
-  return { bhubaneshwar: bbs, bhwanipatna: bwp, item_qty: total, qty: total };
+  return { bhubaneshwar: bbs, bhwanipatna: bwp, item_qty: total };
 }
 
 function normalizeLocationMap(raw: unknown): Record<string, number> | undefined {
@@ -63,9 +64,12 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    const item = JSON.parse(event.body);
-    
-    if (!item.institutionId || !item.item_id) {
+    const parsed = JSON.parse(event.body) as Record<string, unknown>;
+    const item = coalesceToSnakeCase(parsed, { deep: true });
+
+    const institutionId = item.institutionId;
+    const item_id = String(item.item_id ?? '').trim();
+    if (!institutionId || !item_id) {
       return {
         statusCode: 400,
         headers: {
@@ -75,7 +79,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         body: JSON.stringify({ error: 'institutionId and item_id are required' }),
       };
     }
-    
+
     const locMap = normalizeLocationMap(item.location);
     let coercedStoreStocks: StoreStocks | undefined;
     if (item.storeStocks && typeof item.storeStocks === 'object') {
@@ -88,22 +92,42 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       ? deriveTotalsFromStoreStocks(coercedStoreStocks)
       : undefined;
 
-    const itemData = {
-      institutionId: item.institutionId,
-      item_id: item.item_id,
-      rate: item.rate || 0,
-      unit: item.unit,
+    const itemData: Record<string, unknown> = {
+      ...item,
+      institutionId,
+      item_id,
+      rate: item.rate ?? item.item_rate ?? 0,
+      unit: item.unit ?? item.item_unit,
       category: item.category,
       ...(derived ? derived : {}),
-      ...item,
-      ...(coercedStoreStocks && !(item.storeStocks && typeof item.storeStocks === 'object')
+      ...(coercedStoreStocks && !(parsed.storeStocks && typeof parsed.storeStocks === 'object')
         ? { storeStocks: coercedStoreStocks }
         : {}),
     };
 
+    delete itemData.qty;
+    delete itemData.itemId;
+
+    const validated = validateWrite('items', itemData);
+    if (!validated.success) {
+      return {
+        statusCode: 400,
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+        },
+        body: JSON.stringify({
+          error: 'Schema validation failed',
+          entity: 'items',
+          message: validated.message,
+          details: validated.details,
+        }),
+      };
+    }
+
     await docClient.send(new PutCommand({
       TableName: TABLE_NAME,
-      Item: itemData,
+      Item: validated.data,
     }));
 
     return {
@@ -112,7 +136,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         'Content-Type': 'application/json',
         'Access-Control-Allow-Origin': '*',
       },
-      body: JSON.stringify(itemData),
+      body: JSON.stringify(validated.data),
     };
   } catch (error) {
     return handleApiError(error, event, 'items/create');
