@@ -2,10 +2,8 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
 import { handleApiError } from '../../../shared/api-errors';
-import {
-  buildUpdateExpressionParts,
-  prepareUpdatePayload,
-} from '../../../shared/field-schema';
+import { buildUpdateExpressionParts } from '../../../shared/field-schema';
+import { prepareUpdateRecord, validationErrorResponse } from '../../../shared/schemas';
 import { resolveRequisitionKeys } from './params';
 
 const docClient = inventoryDocClient;
@@ -31,7 +29,16 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    const updateData = prepareUpdatePayload(JSON.parse(event.body) as Record<string, unknown>);
+    const prep = prepareUpdateRecord(
+      'stock_requisition',
+      JSON.parse(event.body) as Record<string, unknown>,
+      ['institutionId', 'requisition_id', 'requisitionId'],
+    );
+    if (!prep.ok) {
+      return { ...validationErrorResponse(prep), headers: HEADERS };
+    }
+
+    const updateData = prep.data;
 
     const { updateExpressions, expressionAttributeNames, expressionAttributeValues } =
       buildUpdateExpressionParts(updateData);

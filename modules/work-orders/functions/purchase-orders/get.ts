@@ -11,6 +11,7 @@ import {
   queryByInstitution,
   readOperationLocation,
   scanTable,
+  sortRecordsByDateDesc,
 } from '../../../shared/list-params';
 import { handleApiError } from '../../../shared/api-errors';
 const client = new DynamoDBClient({});
@@ -112,6 +113,13 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       workOrderFilter
     );
 
+    const sortPurchaseOrders = (rows: Record<string, unknown>[]) =>
+      sortRecordsByDateDesc(
+        rows,
+        ['po_date', 'poDate', 'created_at', 'createdAt'],
+        (a, b) => String(b.po_number ?? '').localeCompare(String(a.po_number ?? '')),
+      );
+
     if (institutionId) {
       const result = await queryByInstitution(docClient, TABLE_NAME!, institutionId, list, {
         searchFields: SEARCH_FIELDS,
@@ -120,7 +128,11 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       return {
         statusCode: 200,
         headers: HEADERS,
-        body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list),
+        body: formatListResponse(
+          sortPurchaseOrders(result.Items ?? []),
+          result.LastEvaluatedKey,
+          list,
+        ),
       };
     }
 
@@ -131,7 +143,11 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     return {
       statusCode: 200,
       headers: HEADERS,
-      body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list),
+      body: formatListResponse(
+        sortPurchaseOrders(result.Items ?? []),
+        result.LastEvaluatedKey,
+        list,
+      ),
     };
   } catch (error) {
     return handleApiError(error, event, 'purchase-orders/get');

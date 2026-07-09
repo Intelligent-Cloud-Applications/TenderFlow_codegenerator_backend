@@ -9,8 +9,8 @@ import { BETA_REGION } from './beta-tables';
 import type { TableKeySpec } from './beta-tables';
 import { buildKey } from './beta-tables';
 
-export function createDocClient() {
-  const client = new DynamoDBClient({ region: BETA_REGION });
+export function createDocClient(region: string = BETA_REGION) {
+  const client = new DynamoDBClient({ region });
   return DynamoDBDocumentClient.from(client, {
     marshallOptions: { removeUndefinedValues: true },
   });

@@ -15,6 +15,7 @@ import {
   queryByInstitution,
   searchPrefersSubstringMatch,
 } from '../../../shared/list-params';
+import { getInstitutionItemCategoryFilterOptions } from '../../../shared/item-category-index';
 import { handleApiError } from '../../../shared/api-errors';
 const docClient = inventoryDocClient;
 
@@ -23,10 +24,10 @@ const TABLE_NAME = process.env.STAGE === 'prod'
   : process.env.BETA_ITEMS_TABLE;
 
 /** `item_id` is the table sort key — it cannot be used in a FilterExpression. Use `item_id_prefix` for id prefix search. */
-const SEARCH_FIELDS = ['category', 'unit', 'item_name', 'name'];
+const SEARCH_FIELDS = ['category', 'sub_category', 'unit', 'item_name', 'name'];
 
-/** Typeahead on `/search`: match start of display name fields (case-insensitive). GSI `item_name` is exact-key only; prefix uses base-table Query + filter. */
-const NAME_PREFIX_FIELDS = ['item_name', 'name'] as const;
+/** Typeahead on `/search`: match start of name, category, or sub-category fields (case-insensitive). */
+const NAME_PREFIX_FIELDS = ['item_name', 'name', 'category', 'sub_category'] as const;
 
 /** Avoid scanning the partition for single-character typeahead. */
 const ITEM_SEARCH_PREFIX_MIN_LEN = 2;
@@ -279,6 +280,41 @@ async function countItemsByInstitutionNamePrefix(
   return total;
 }
 
+async function loadCategoryFilterOptions(
+  institutionId: string,
+  include: boolean,
+): Promise<Record<string, unknown> | undefined> {
+  if (!include || !TABLE_NAME) return undefined;
+  try {
+    const options = await getInstitutionItemCategoryFilterOptions(
+      docClient,
+      TABLE_NAME,
+      institutionId,
+    );
+    return options as unknown as Record<string, unknown>;
+  } catch {
+    return undefined;
+  }
+}
+
+async function respondList(
+  institutionId: string,
+  items: unknown[],
+  lastEvaluatedKey: Record<string, unknown> | undefined,
+  list: ReturnType<typeof parseListQuery>,
+  total?: number,
+): Promise<APIGatewayProxyResult> {
+  const filterOptions = await loadCategoryFilterOptions(
+    institutionId,
+    !list.exclusiveStartKey,
+  );
+  return {
+    statusCode: 200,
+    headers: HEADERS_JSON,
+    body: formatListResponse(items, lastEvaluatedKey, list, total, filterOptions),
+  };
+}
+
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
     const institutionId = event.pathParameters?.institutionId || event.queryStringParameters?.institutionId;
@@ -377,11 +413,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
       const [{ collected, lastKey }, total] = await Promise.all([listPromise, totalPromise]);
 
-      return {
-        statusCode: 200,
-        headers: HEADERS_JSON,
-        body: formatListResponse(collected, lastKey, list, total),
-      };
+      return respondList(institutionId, collected, lastKey, list, total);
     }
 
     const itemNameFromParams =
@@ -396,22 +428,10 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     if (list.isSearchRoute) {
       const rawPrefix = (searchTrim || itemNameFromParams).trim();
       if (rawPrefix.length > 0 && rawPrefix.length < ITEM_SEARCH_PREFIX_MIN_LEN) {
-        return {
-          statusCode: 200,
-          headers: HEADERS_JSON,
-          body: formatListResponse([], undefined, list, 0),
-        };
+        return respondList(institutionId, [], undefined, list, 0);
       }
       if (rawPrefix.length >= ITEM_SEARCH_PREFIX_MIN_LEN) {
         if (searchPrefersSubstringMatch(rawPrefix)) {
-          const gsiHit = await queryItemsByItemNameGsi(institutionId, rawPrefix, list);
-          if ((gsiHit.Items ?? []).length > 0) {
-            return {
-              statusCode: 200,
-              headers: HEADERS_JSON,
-              body: formatListResponse(gsiHit.Items ?? [], gsiHit.LastEvaluatedKey, list, gsiHit.Items?.length ?? 0),
-            };
-          }
           const [result, total] = await Promise.all([
             queryByInstitution(docClient, TABLE_NAME!, institutionId, list, {
               searchFields: SEARCH_FIELDS,
@@ -420,21 +440,25 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
               searchFields: SEARCH_FIELDS,
             }),
           ]);
-          return {
-            statusCode: 200,
-            headers: HEADERS_JSON,
-            body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list, total),
-          };
+          return respondList(
+            institutionId,
+            result.Items ?? [],
+            result.LastEvaluatedKey,
+            list,
+            total,
+          );
         }
         const [result, total] = await Promise.all([
           queryItemsByInstitutionNamePrefix(institutionId, rawPrefix, list),
           countItemsByInstitutionNamePrefix(institutionId, rawPrefix, list),
         ]);
-        return {
-          statusCode: 200,
-          headers: HEADERS_JSON,
-          body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list, total),
-        };
+        return respondList(
+          institutionId,
+          result.Items ?? [],
+          result.LastEvaluatedKey,
+          list,
+          total,
+        );
       }
     }
 
@@ -443,41 +467,31 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         queryItemsByItemNameGsi(institutionId, itemNameFromParams, list),
         countItemsByItemNameGsi(institutionId, itemNameFromParams, list),
       ]);
-      return {
-        statusCode: 200,
-        headers: HEADERS_JSON,
-        body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list, total),
-      };
+      return respondList(
+        institutionId,
+        result.Items ?? [],
+        result.LastEvaluatedKey,
+        list,
+        total,
+      );
     }
 
-    if (searchTrim) {
-      const gsiHit = await queryItemsByItemNameGsi(institutionId, searchTrim, list);
-      if ((gsiHit.Items ?? []).length > 0) {
-        return {
-          statusCode: 200,
-          headers: HEADERS_JSON,
-          body: formatListResponse(gsiHit.Items ?? [], gsiHit.LastEvaluatedKey, list, gsiHit.Items?.length ?? 0),
-        };
-      }
-    }
-
-    const hasTextSearch = Boolean(searchTrim);
     const [result, total] = await Promise.all([
       queryByInstitution(docClient, TABLE_NAME!, institutionId, list, {
         searchFields: SEARCH_FIELDS,
       }),
-      hasTextSearch
-        ? Promise.resolve(undefined)
-        : countByInstitution(docClient, TABLE_NAME!, institutionId, list, {
-            searchFields: SEARCH_FIELDS,
-          }),
+      countByInstitution(docClient, TABLE_NAME!, institutionId, list, {
+        searchFields: SEARCH_FIELDS,
+      }),
     ]);
 
-    return {
-      statusCode: 200,
-      headers: HEADERS_JSON,
-      body: formatListResponse(result.Items ?? [], result.LastEvaluatedKey, list, total),
-    };
+    return respondList(
+      institutionId,
+      result.Items ?? [],
+      result.LastEvaluatedKey,
+      list,
+      total,
+    );
   } catch (error) {
     return handleApiError(error, event, 'items/get');
   }

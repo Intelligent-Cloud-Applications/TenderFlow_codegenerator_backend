@@ -66,6 +66,9 @@ provider:
           Resource: "*"
 
 custom:
+  dotenv:
+    exclude:
+      - STAGE
   regions:
     prod: us-east-1
     dev: us-east-2
@@ -131,6 +134,14 @@ functions:
     events:
       - http:
           path: /items/{institutionId}/store-catalog
+          method: get
+          cors: true
+
+  listItemFieldOptions:
+    handler: modules/inventory/functions/items/list-field-options.main
+    events:
+      - http:
+          path: /items/{institutionId}/field-options
           method: get
           cors: true
 
@@ -301,6 +312,14 @@ functions:
           method: post
           cors: true
 
+  listRequisitionFieldOptions:
+    handler: modules/inventory/functions/requisitions/list-field-options.main
+    events:
+      - http:
+          path: /requisitions/{institutionId}/field-options
+          method: get
+          cors: true
+
   getRequisitions:
     handler: modules/inventory/functions/requisitions/get.main
     events:
@@ -356,6 +375,14 @@ functions:
       - http:
           path: /reconciliations
           method: post
+          cors: true
+
+  getReconciliationReport:
+    handler: modules/inventory/functions/reconciliations/report.main
+    events:
+      - http:
+          path: /reconciliations/{institutionId}/report
+          method: get
           cors: true
 
   getReconciliations:
@@ -559,6 +586,30 @@ functions:
     events:
       - http:
           path: /dashboard/financial-summary
+          method: get
+          cors: true
+
+  getOverviewStatistics:
+    handler: modules/inventory/functions/dashboard/overview-statistics.main
+    events:
+      - http:
+          path: /overview/statistics
+          method: get
+          cors: true
+
+  getOverviewWorkOrders:
+    handler: modules/inventory/functions/dashboard/overview-work-orders.main
+    events:
+      - http:
+          path: /overview/work-orders
+          method: get
+          cors: true
+
+  getOverviewStockAlerts:
+    handler: modules/inventory/functions/dashboard/overview-stock-alerts.main
+    events:
+      - http:
+          path: /overview/stock-alerts
           method: get
           cors: true
 

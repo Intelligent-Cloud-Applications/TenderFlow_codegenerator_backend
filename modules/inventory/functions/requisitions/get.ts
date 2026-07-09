@@ -16,7 +16,7 @@ import {
   type ExtraFilter,
 } from '../../../shared/list-params';
 import { handleApiError } from '../../../shared/api-errors';
-import { enrichRequisitionDetail, wantsRequisitionDetail } from '../../../shared/requisition-detail';
+import { enrichRequisitionDetail } from '../../../shared/requisition-detail';
 import { resolveRequisitionKeys } from './params';
 
 const docClient = inventoryDocClient;
@@ -54,16 +54,42 @@ function isDraftRequisition(item: Record<string, unknown>): boolean {
 function requisitionSortTs(item: Record<string, unknown>): number {
   const created = Date.parse(String(item.created_at ?? ''));
   if (Number.isFinite(created)) return created;
-  const reqDate = Date.parse(String(item.requisition_date ?? ''));
+  const reqDate = Date.parse(String(item.requisition_date ?? item.requisitionDate ?? ''));
   if (Number.isFinite(reqDate)) return reqDate;
   return 0;
+}
+
+function requisitionDateTs(item: Record<string, unknown>): number {
+  const reqDate = Date.parse(String(item.requisition_date ?? item.requisitionDate ?? ''));
+  if (Number.isFinite(reqDate)) return reqDate;
+  return requisitionSortTs(item);
+}
+
+function requisitionSeq(item: Record<string, unknown>): number {
+  for (const field of ['requisition_id', 'requisition_number', 'requisition_no']) {
+    const parsed = String(item[field] ?? '').trim().match(/^REQ\/(\d{4})\/(\d+)$/i);
+    if (parsed) return parseInt(parsed[2], 10) || 0;
+  }
+  return 0;
+}
+
+function compareRequisitions(
+  a: Record<string, unknown>,
+  b: Record<string, unknown>,
+): number {
+  const dateDiff = requisitionDateTs(b) - requisitionDateTs(a);
+  if (dateDiff !== 0) return dateDiff;
+
+  const seqDiff = requisitionSeq(b) - requisitionSeq(a);
+  if (seqDiff !== 0) return seqDiff;
+
+  return requisitionSortTs(b) - requisitionSortTs(a);
 }
 
 function normalizeStatusFilter(status?: string): string | undefined {
   const raw = String(status ?? '').toLowerCase().replace(/_/g, ' ').trim();
   if (!raw || raw === 'all') return undefined;
-  if (raw.includes('verified')) return 'verified';
-  if (raw.includes('issued')) return 'issued';
+  if (raw.includes('verified') || raw.includes('issued')) return 'verified';
   if (raw.includes('pending')) return 'pending';
   return raw;
 }
@@ -71,8 +97,7 @@ function normalizeStatusFilter(status?: string): string | undefined {
 function matchesStatusFilter(item: Record<string, unknown>, statusFilter?: string): boolean {
   if (!statusFilter) return true;
   const raw = String(item.status ?? 'pending').toLowerCase().replace(/_/g, ' ');
-  if (statusFilter === 'verified') return raw.includes('verified');
-  if (statusFilter === 'issued') return raw.includes('issued');
+  if (statusFilter === 'verified') return raw.includes('verified') || raw.includes('issued');
   if (statusFilter === 'pending') {
     return !raw.includes('verified') && !raw.includes('issued');
   }
@@ -155,9 +180,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
       const item = result.Item as Record<string, unknown>;
 
-      const body = wantsRequisitionDetail(event)
-        ? await enrichRequisitionDetail(docClient, institutionId, item)
-        : item;
+      const body = await enrichRequisitionDetail(docClient, institutionId, item);
 
       return {
         statusCode: 200,
@@ -168,7 +191,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const list = parseListQuery(event);
     const q = event.queryStringParameters ?? {};
-    const locFilter = loc ? buildOperationLocationFilter(loc) : undefined;
+    const forNumbering = q.numbering === '1' || q.numbering === 'true';
+    const locFilter = forNumbering ? undefined : (loc ? buildOperationLocationFilter(loc) : undefined);
     const workOrderFilter = readQueryFilter(q, 'workOrder', 'linkedWorkOrder', 'linked_work_order');
     const groupFilter = readQueryFilter(q, 'groupName', 'group', 'group_name');
     const divisionFilter = readQueryFilter(q, 'division');
@@ -183,8 +207,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
       const scoped = allItems
         .filter((item) => {
-          if (!matchesOperationLocation(item, loc)) return false;
-          if (isDraftRequisition(item)) return false;
+          if (!forNumbering && !matchesOperationLocation(item, loc)) return false;
+          if (!forNumbering && isDraftRequisition(item)) return false;
           if (workOrderFilter && String(item.linked_work_order ?? '').trim() !== workOrderFilter) {
             return false;
           }
@@ -206,7 +230,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
           }
           return true;
         })
-        .sort((a, b) => requisitionSortTs(b) - requisitionSortTs(a));
+        .sort(compareRequisitions);
 
       return {
         statusCode: 200,
@@ -223,7 +247,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const items = (result.Items ?? [])
       .filter((item) => !isDraftRequisition(item))
-      .sort((a, b) => requisitionSortTs(b) - requisitionSortTs(a));
+      .sort(compareRequisitions);
 
     return {
       statusCode: 200,

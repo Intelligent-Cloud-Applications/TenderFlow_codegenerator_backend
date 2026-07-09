@@ -6,6 +6,15 @@ export function equalsStageLabel(a: string, b: string): boolean {
   return stageLabelKey(a) === stageLabelKey(b);
 }
 
+/** Match division labels exactly or when one contains the other (e.g. Bhawanipatna vs OLIC BHAWANIPATNA). */
+export function divisionsMatch(a: string, b: string): boolean {
+  if (equalsStageLabel(a, b)) return true;
+  const keyA = stageLabelKey(a);
+  const keyB = stageLabelKey(b);
+  if (!keyA || !keyB) return false;
+  return keyA.includes(keyB) || keyB.includes(keyA);
+}
+
 export function pickCanonicalStageLabel(labels: Iterable<string>): string {
   const counts = new Map<string, number>();
   for (const label of labels) {
@@ -35,6 +44,6 @@ export function resolveWorkOrderDepartment(wo: Record<string, unknown>): string 
 }
 
 export function resolveWorkOrderDivision(wo: Record<string, unknown>): string {
-  const division = String(wo.division ?? wo.division_name ?? '').trim();
+  const division = String(wo.division ?? wo.division_name ?? wo.divisionName ?? '').trim();
   return division || 'Unknown Division';
 }

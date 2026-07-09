@@ -41,6 +41,10 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       delete updateData.item_name;
     }
 
+    if (updateData.allowed_locations !== undefined) {
+      updateData.allowedLocations = updateData.allowed_locations;
+    }
+
     const { updateExpressions, expressionAttributeNames, expressionAttributeValues } =
       buildUpdateExpressionParts(updateData);
 

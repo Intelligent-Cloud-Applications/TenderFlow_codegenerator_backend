@@ -17,6 +17,7 @@ const BETA_TABLES: Record<string, string> = {
   boq_items: process.env.BETA_BOQ_ITEMS_TABLE!,
   purchase_orders: process.env.BETA_PURCHASE_ORDERS_TABLE!,
   vendors: process.env.BETA_VENDORS_TABLE!,
+  vendors_management: process.env.BETA_VENDORS_MANAGEMENT_TABLE!,
   items: process.env.BETA_ITEMS_TABLE!,
   items_group: process.env.BETA_ITEMS_GROUP_TABLE!,
   stocks: process.env.BETA_STOCKS_TABLE!,
@@ -28,6 +29,7 @@ const BETA_TABLES: Record<string, string> = {
   stock_return: process.env.BETA_STOCK_RETURN_TABLE!,
   stock_adjustment: process.env.BETA_STOCK_ADJUSTMENT_TABLE!,
   store_management: process.env.BETA_STORE_MANAGEMENT_TABLE!,
+  default_boq: process.env.BETA_DEFAULT_BOQ_TABLE!,
 };
 
 type ValueKind = 'string' | 'number' | 'boolean' | 'null' | 'array' | 'object' | 'mixed';

@@ -4,10 +4,10 @@ import { inventoryDocClient } from '../../dynamo-client';
 import { handleApiError } from '../../../shared/api-errors';
 import { prepareCreateRecord, validationErrorResponse } from '../../../shared/schemas';
 import {
-  isStructuredRequisitionNumber,
-  nextSequentialRequisitionNumberFromLatest,
   parseYearFromDate,
-} from '../../../shared/requisition-number';
+  resolveDocumentNumber,
+} from '../../../shared/document-number';
+import { resolveTemporaryDraftDocumentNumber } from '../../../shared/temp-draft-id';
 
 const docClient = inventoryDocClient;
 
@@ -44,24 +44,30 @@ async function resolveRequisitionId(
   institutionId: string,
   parsed: Record<string, unknown>,
 ): Promise<string> {
+  const statusRaw = String(parsed.status ?? '').trim().toLowerCase();
+  const isDraft = statusRaw === 'draft' || parsed.is_draft === true;
   const year = parseYearFromDate(String(parsed.requisition_date ?? parsed.requisitionDate ?? ''));
-  const requested = String(
-    parsed.requisition_id ?? parsed.requisitionId ?? parsed.requisition_number ?? '',
-  ).trim();
-
-  if (requested && requested.toUpperCase() !== 'AUTO') {
-    const existing = await queryAllRequisitionsForInstitution(institutionId);
-    const taken = new Set(
-      existing.map((row) => String(row.requisition_id ?? '').trim()).filter(Boolean),
-    );
-    if (!taken.has(requested)) return requested;
-    if (isStructuredRequisitionNumber(requested)) {
-      return nextSequentialRequisitionNumberFromLatest(existing, year);
-    }
-  }
-
   const existing = await queryAllRequisitionsForInstitution(institutionId);
-  return nextSequentialRequisitionNumberFromLatest(existing, year);
+  if (isDraft) {
+    return resolveTemporaryDraftDocumentNumber(
+      String(
+        parsed.requisition_id ?? parsed.requisitionId ?? parsed.requisition_number ?? '',
+      ),
+      existing,
+      ['requisition_id', 'requisition_number', 'requisition_no'],
+    );
+  }
+  return resolveDocumentNumber({
+    prefix: 'REQ',
+    institutionId,
+    requested: String(
+      parsed.requisition_id ?? parsed.requisitionId ?? parsed.requisition_number ?? '',
+    ),
+    year,
+    existing,
+    idFields: ['requisition_id', 'requisition_number', 'requisition_no'],
+    dateFields: ['created_at', 'requisition_date'],
+  });
 }
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {

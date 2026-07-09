@@ -2,6 +2,7 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import {
     BatchGetCommand,
     PutCommand,
+    QueryCommand,
     TransactWriteCommand,
     TransactWriteCommandInput,
 } from '@aws-sdk/lib-dynamodb';
@@ -10,6 +11,8 @@ import { inventoryDocClient } from '../../dynamo-client';
 import { randomUUID } from 'crypto';
 import { handleApiError } from '../../../shared/api-errors';
 import { coalesceToSnakeCase, pickCoalesced } from '../../../shared/field-schema';
+import { parseYearFromDate, resolveDocumentNumber } from '../../../shared/document-number';
+import { resolveTemporaryDraftDocumentNumber } from '../../../shared/temp-draft-id';
 import { buildStoreStockDeltaUpdate } from '../../store-stock-mutation';
 import { resolveStoreIdForInstitution } from '../../store-resolution';
 
@@ -35,6 +38,26 @@ const HEADERS = {
     'Content-Type': 'application/json',
     'Access-Control-Allow-Origin': '*',
 };
+
+async function queryAllIssuesForInstitution(institutionId: string): Promise<Record<string, unknown>[]> {
+    const items: Record<string, unknown>[] = [];
+    let key: Record<string, unknown> | undefined;
+
+    do {
+        const page = await docClient.send(
+            new QueryCommand({
+                TableName: ISSUE_TABLE!,
+                KeyConditionExpression: 'institutionId = :i',
+                ExpressionAttributeValues: { ':i': institutionId },
+                ExclusiveStartKey: key,
+            }),
+        );
+        items.push(...((page.Items ?? []) as Record<string, unknown>[]));
+        key = page.LastEvaluatedKey as Record<string, unknown> | undefined;
+    } while (key);
+
+    return items;
+}
 
 /** Aligns with frontend `resolveWarehouseField` / warehouse codes (bhu1 → Bhubaneswar stock field). */
 function resolveWarehouseStockField(warehouseId: string): 'bhubaneshwar' | 'bhwanipatna' {
@@ -295,18 +318,42 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         }
 
         const institutionId = String(data.institutionId).trim();
-        const issue_id = String(
-            data.issue_id
-            ?? `ISS-${randomUUID()}`,
-        );
-        const now = new Date().toISOString();
+        const year = parseYearFromDate(String(data.issue_date ?? data.date ?? ''));
+        const existingIssues = await queryAllIssuesForInstitution(institutionId);
         const statusRaw = String(data.status ?? 'pending').trim().toLowerCase();
         const isDraft = statusRaw === 'draft' || data.is_draft === true;
+        const issue_id = isDraft
+            ? resolveTemporaryDraftDocumentNumber(
+                String(
+                    data.issue_id
+                    ?? data.challan_id
+                    ?? data.challan_no
+                    ?? '',
+                ),
+                existingIssues,
+                ['issue_id', 'challan_id', 'challan_no'],
+            )
+            : await resolveDocumentNumber({
+                prefix: 'CHL',
+                institutionId,
+                requested: String(
+                    data.issue_id
+                    ?? data.challan_id
+                    ?? data.challan_no
+                    ?? '',
+                ),
+                year,
+                existing: existingIssues,
+                idFields: ['issue_id', 'challan_id', 'challan_no'],
+                dateFields: ['created_at', 'issue_date', 'date'],
+            });
+        const now = new Date().toISOString();
         const item = {
             ...data,
             institutionId,
             issue_id,
             challan_id: String(data.challan_id ?? issue_id),
+            challan_no: String(data.challan_no ?? issue_id),
             status: isDraft ? 'draft' : (data.status ?? 'pending'),
             is_draft: isDraft,
             created_at: data.created_at ?? now,

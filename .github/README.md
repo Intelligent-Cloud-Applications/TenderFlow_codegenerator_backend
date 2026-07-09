@@ -1,100 +1,74 @@
 # GitHub Actions Workflows
 
-This repository includes automated CI/CD workflows for deploying the TenderFlow backend.
+Automated CI/CD for the TenderFlow Codegenerator Backend.
 
 ## Workflows
 
-### 1. Deploy Workflow (`.github/workflows/deploy.yml`)
+### Deploy Backend (`.github/workflows/deploy.yml`)
 
-Automatically deploys to AWS Lambda based on branch:
-- **develop branch** → Deploys to `dev` stage (us-east-2)
-- **main branch** → Deploys to `prod` stage (us-east-1)
-- **Manual trigger** → Allows manual deployment to any stage
+Deploys the existing Serverless stacks **without renaming services or changing API endpoints**:
 
-### 2. PR Checks Workflow (`.github/workflows/pr-checks.yml`)
+| Branch / trigger | Serverless stage | AWS region | Deploy command |
+|------------------|------------------|------------|----------------|
+| `dev` | `dev` (beta) | `us-east-2` | `npm run deploy:dev` |
+| `prod` | `prod` | `us-east-1` | `npm run deploy:prod` |
+| Manual (`workflow_dispatch`) | chosen stage | per stage | same as above |
 
-Runs quality checks on pull requests:
-- TypeScript type checking
-- Serverless configuration validation
-- Security scanning (npm audit)
-- Secret detection
+Each deploy runs:
 
-## Setup
+1. `serverless deploy --config serverless-work-orders.yml --stage <stage>`
+2. `serverless deploy --config serverless-inventory.yml --stage <stage>`
 
-### Required GitHub Secrets
+Service names stay `tenderflow-work-orders-<stage>` and `tenderflow-inventory-<stage>`.
 
-Add the following secrets in your GitHub repository settings (Settings → Secrets and variables → Actions):
+### PR Checks (`.github/workflows/pr-checks.yml`)
 
-#### AWS Credentials
-- `AWS_ACCESS_KEY_ID` - AWS access key with deployment permissions
-- `AWS_SECRET_ACCESS_KEY` - AWS secret access key
+Runs on pull requests to `dev` and `prod`:
 
-#### Development Environment Variables
-- `DEV_TENDERFLOW_WORK_ORDERS_TABLE`
-- `DEV_TENDERFLOW_BOQS_TABLE`
-- `DEV_TENDERFLOW_PURCHASE_ORDERS_TABLE`
-- `DEV_TENDERFLOW_VENDORS_TABLE`
-- `DEV_TENDERFLOW_INVOICES_TABLE`
-- `DEV_TENDERFLOW_INVENTORY_TABLE`
-- `DEV_TENDERFLOW_STOCKS_TABLE`
-- `DEV_TENDERFLOW_CHALLANS_TABLE`
-- `DEV_TENDERFLOW_WAY_BILLS_TABLE`
-- `DEV_TENDERFLOW_TASKS_TABLE`
-- `DEV_TENDERFLOW_MATERIAL_CONSUMPTION_TABLE`
-- `DEV_TENDERFLOW_STOCK_RECONCILIATION_TABLE`
-- `DEV_TENDERFLOW_USERS_TABLE`
-- `DEV_TENDERFLOW_ROLES_TABLE`
-- `DEV_TENDERFLOW_AUDIT_LOGS_TABLE`
-- `DEV_COGNITO_USER_POOL_ID`
-- `DEV_COGNITO_CLIENT_ID`
-- `DEV_COGNITO_IDENTITY_POOL_ID`
+- TypeScript type check
+- Serverless config validation (`serverless print` for both stacks)
+- npm audit and basic secret scan
 
-#### Production Environment Variables
-- `PROD_TENDERFLOW_WORK_ORDERS_TABLE`
-- `PROD_TENDERFLOW_BOQS_TABLE`
-- `PROD_TENDERFLOW_PURCHASE_ORDERS_TABLE`
-- `PROD_TENDERFLOW_VENDORS_TABLE`
-- `PROD_TENDERFLOW_INVOICES_TABLE`
-- `PROD_TENDERFLOW_INVENTORY_TABLE`
-- `PROD_TENDERFLOW_STOCKS_TABLE`
-- `PROD_TENDERFLOW_CHALLANS_TABLE`
-- `PROD_TENDERFLOW_WAY_BILLS_TABLE`
-- `PROD_TENDERFLOW_TASKS_TABLE`
-- `PROD_TENDERFLOW_MATERIAL_CONSUMPTION_TABLE`
-- `PROD_TENDERFLOW_STOCK_RECONCILIATION_TABLE`
-- `PROD_TENDERFLOW_USERS_TABLE`
-- `PROD_TENDERFLOW_ROLES_TABLE`
-- `PROD_TENDERFLOW_AUDIT_LOGS_TABLE`
-- `PROD_COGNITO_USER_POOL_ID`
-- `PROD_COGNITO_CLIENT_ID`
-- `PROD_COGNITO_IDENTITY_POOL_ID`
+## GitHub setup
+
+### Environment
+
+Create a GitHub Actions environment named **`AWS`** (Settings → Environments).
+
+### Required secrets (in the `AWS` environment)
+
+| Secret | Description |
+|--------|-------------|
+| `AWS_ACCESS_KEY_ID` | IAM user/role access key with Lambda, API Gateway, CloudFormation, S3, IAM deploy permissions |
+| `AWS_SECRET_ACCESS_KEY` | Matching secret key |
+| `BACKEND_ENV` | Full contents of your local `.env` file (table names, Cognito IDs, buckets, etc.) |
+
+**Important:** Do **not** rely on `STAGE` inside `BACKEND_ENV`. The workflow sets the stage via `--stage dev` or `--stage prod`. Serverless is configured to ignore `STAGE` from dotenv so beta never accidentally uses prod Cognito/tables.
+
+Copy your `.env` into the `BACKEND_ENV` secret:
+
+```bash
+# From TenderFlow_codegenerator_backend/
+cat .env
+```
+
+Paste the output into the GitHub secret. Do not commit `.env` or `.env.local`.
 
 ## Usage
 
-### Automatic Deployment
+### Automatic
 
-1. **Development**: Push to `develop` branch → Auto-deploys to dev
-2. **Production**: Push to `main` branch → Auto-deploys to prod
+- Push to **`dev`** → deploys beta (`us-east-2`)
+- Push to **`prod`** → deploys production (`us-east-1`)
 
-### Manual Deployment
+### Manual
 
-1. Go to Actions tab in GitHub
-2. Select "Deploy to AWS" workflow
-3. Click "Run workflow"
-4. Choose the stage (dev/prod)
-5. Click "Run workflow"
+1. Actions → **Deploy Backend**
+2. **Run workflow**
+3. Choose `dev` or `prod`
 
-### Viewing Deployments
+## Notes
 
-- Check the Actions tab for deployment status
-- View logs for each deployment step
-- Monitor deployment URLs in the workflow summary
-
-## Workflow Features
-
-- ✅ Automatic linting and type checking
-- ✅ Parallel job execution for faster builds
-- ✅ Environment-specific deployments
-- ✅ Security scanning
-- ✅ Manual deployment option
-- ✅ Deployment status tracking
+- Beta API base URLs (unchanged): work-orders `va1k3623ik.execute-api.us-east-2.amazonaws.com/dev`, inventory `93mypoeqhb.execute-api.us-east-2.amazonaws.com/dev`
+- Production uses `us-east-1` with `--stage prod`
+- First-time setup: ensure the `AWS` environment exists and all three secrets are set before pushing

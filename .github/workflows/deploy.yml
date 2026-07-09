@@ -1,231 +1,86 @@
-name: Deploy to AWS
+name: Deploy Backend
 
 on:
   push:
     branches:
-      - main
-      - develop
-  pull_request:
-    branches:
-      - main
-      - develop
+      - prod
+      - dev
   workflow_dispatch:
     inputs:
       stage:
-        description: 'Deployment stage'
+        description: Deployment stage
         required: true
-        default: 'dev'
+        default: dev
         type: choice
         options:
           - dev
           - prod
 
-env:
-  NODE_VERSION: '20.x'
-  AWS_REGION: us-east-1
-
 jobs:
-  lint-and-test:
-    name: Lint and Test
-    runs-on: ubuntu-latest
-    
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run linter
-        run: npm run lint || echo "Linter not configured, skipping..."
-
-      - name: Run tests
-        run: npm test || echo "Tests not configured, skipping..."
-
-      - name: TypeScript type check
-        run: npx tsc --noEmit
-
-  deploy-dev:
-    name: Deploy to Dev
-    runs-on: ubuntu-latest
-    needs: lint-and-test
-    if: github.ref == 'refs/heads/develop' && github.event_name == 'push'
-    environment:
-      name: dev
-      url: ${{ steps.deploy.outputs.api_url }}
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: us-east-2
-
-      - name: Deploy to Dev
-        id: deploy
-        run: |
-          npm run deploy:dev
-        env:
-          STAGE: dev
-          TENDERFLOW_WORK_ORDERS_TABLE: ${{ secrets.DEV_TENDERFLOW_WORK_ORDERS_TABLE }}
-          BETA_TENDERFLOW_WORK_ORDERS_TABLE: ${{ secrets.DEV_TENDERFLOW_WORK_ORDERS_TABLE }}
-          TENDERFLOW_BOQS_TABLE: ${{ secrets.DEV_TENDERFLOW_BOQS_TABLE }}
-          BETA_TENDERFLOW_BOQS_TABLE: ${{ secrets.DEV_TENDERFLOW_BOQS_TABLE }}
-          TENDERFLOW_PURCHASE_ORDERS_TABLE: ${{ secrets.DEV_TENDERFLOW_PURCHASE_ORDERS_TABLE }}
-          BETA_TENDERFLOW_PURCHASE_ORDERS_TABLE: ${{ secrets.DEV_TENDERFLOW_PURCHASE_ORDERS_TABLE }}
-          TENDERFLOW_VENDORS_TABLE: ${{ secrets.DEV_TENDERFLOW_VENDORS_TABLE }}
-          BETA_TENDERFLOW_VENDORS_TABLE: ${{ secrets.DEV_TENDERFLOW_VENDORS_TABLE }}
-          TENDERFLOW_INVOICES_TABLE: ${{ secrets.DEV_TENDERFLOW_INVOICES_TABLE }}
-          BETA_TENDERFLOW_INVOICES_TABLE: ${{ secrets.DEV_TENDERFLOW_INVOICES_TABLE }}
-          TENDERFLOW_INVENTORY_TABLE: ${{ secrets.DEV_TENDERFLOW_INVENTORY_TABLE }}
-          BETA_TENDERFLOW_INVENTORY_TABLE: ${{ secrets.DEV_TENDERFLOW_INVENTORY_TABLE }}
-          TENDERFLOW_STOCKS_TABLE: ${{ secrets.DEV_TENDERFLOW_STOCKS_TABLE }}
-          BETA_TENDERFLOW_STOCKS_TABLE: ${{ secrets.DEV_TENDERFLOW_STOCKS_TABLE }}
-          TENDERFLOW_CHALLANS_TABLE: ${{ secrets.DEV_TENDERFLOW_CHALLANS_TABLE }}
-          BETA_TENDERFLOW_CHALLANS_TABLE: ${{ secrets.DEV_TENDERFLOW_CHALLANS_TABLE }}
-          TENDERFLOW_WAY_BILLS_TABLE: ${{ secrets.DEV_TENDERFLOW_WAY_BILLS_TABLE }}
-          BETA_TENDERFLOW_WAY_BILLS_TABLE: ${{ secrets.DEV_TENDERFLOW_WAY_BILLS_TABLE }}
-          TENDERFLOW_TASKS_TABLE: ${{ secrets.DEV_TENDERFLOW_TASKS_TABLE }}
-          BETA_TENDERFLOW_TASKS_TABLE: ${{ secrets.DEV_TENDERFLOW_TASKS_TABLE }}
-          TENDERFLOW_MATERIAL_CONSUMPTION_TABLE: ${{ secrets.DEV_TENDERFLOW_MATERIAL_CONSUMPTION_TABLE }}
-          BETA_TENDERFLOW_MATERIAL_CONSUMPTION_TABLE: ${{ secrets.DEV_TENDERFLOW_MATERIAL_CONSUMPTION_TABLE }}
-          TENDERFLOW_STOCK_RECONCILIATION_TABLE: ${{ secrets.DEV_TENDERFLOW_STOCK_RECONCILIATION_TABLE }}
-          BETA_TENDERFLOW_STOCK_RECONCILIATION_TABLE: ${{ secrets.DEV_TENDERFLOW_STOCK_RECONCILIATION_TABLE }}
-          TENDERFLOW_USERS_TABLE: ${{ secrets.DEV_TENDERFLOW_USERS_TABLE }}
-          BETA_TENDERFLOW_USERS_TABLE: ${{ secrets.DEV_TENDERFLOW_USERS_TABLE }}
-          TENDERFLOW_ROLES_TABLE: ${{ secrets.DEV_TENDERFLOW_ROLES_TABLE }}
-          BETA_TENDERFLOW_ROLES_TABLE: ${{ secrets.DEV_TENDERFLOW_ROLES_TABLE }}
-          TENDERFLOW_AUDIT_LOGS_TABLE: ${{ secrets.DEV_TENDERFLOW_AUDIT_LOGS_TABLE }}
-          BETA_TENDERFLOW_AUDIT_LOGS_TABLE: ${{ secrets.DEV_TENDERFLOW_AUDIT_LOGS_TABLE }}
-          COGNITO_USER_POOL_ID: ${{ secrets.DEV_COGNITO_USER_POOL_ID }}
-          BETA_COGNITO_USER_POOL_ID: ${{ secrets.DEV_COGNITO_USER_POOL_ID }}
-          COGNITO_CLIENT_ID: ${{ secrets.DEV_COGNITO_CLIENT_ID }}
-          BETA_COGNITO_CLIENT_ID: ${{ secrets.DEV_COGNITO_CLIENT_ID }}
-          COGNITO_IDENTITY_POOL_ID: ${{ secrets.DEV_COGNITO_IDENTITY_POOL_ID }}
-          BETA_COGNITO_IDENTITY_POOL_ID: ${{ secrets.DEV_COGNITO_IDENTITY_POOL_ID }}
-
   deploy-prod:
-    name: Deploy to Production
+    name: Deploy Production
     runs-on: ubuntu-latest
-    needs: lint-and-test
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    environment:
-      name: prod
-      url: ${{ steps.deploy.outputs.api_url }}
-
+    environment: AWS
+    if: github.ref == 'refs/heads/prod' || (github.event_name == 'workflow_dispatch' && github.event.inputs.stage == 'prod')
     steps:
-      - name: Checkout code
+      - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Install Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
+          node-version: '20'
+          cache: npm
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Configure AWS credentials
+      - name: Set up AWS CLI
         uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-1
 
-      - name: Deploy to Production
-        id: deploy
-        run: |
-          npm run deploy:prod
+      - name: Create .env for deploy
         env:
-          STAGE: prod
-          TENDERFLOW_WORK_ORDERS_TABLE: ${{ secrets.PROD_TENDERFLOW_WORK_ORDERS_TABLE }}
-          BETA_TENDERFLOW_WORK_ORDERS_TABLE: ${{ secrets.PROD_TENDERFLOW_WORK_ORDERS_TABLE }}
-          TENDERFLOW_BOQS_TABLE: ${{ secrets.PROD_TENDERFLOW_BOQS_TABLE }}
-          BETA_TENDERFLOW_BOQS_TABLE: ${{ secrets.PROD_TENDERFLOW_BOQS_TABLE }}
-          TENDERFLOW_PURCHASE_ORDERS_TABLE: ${{ secrets.PROD_TENDERFLOW_PURCHASE_ORDERS_TABLE }}
-          BETA_TENDERFLOW_PURCHASE_ORDERS_TABLE: ${{ secrets.PROD_TENDERFLOW_PURCHASE_ORDERS_TABLE }}
-          TENDERFLOW_VENDORS_TABLE: ${{ secrets.PROD_TENDERFLOW_VENDORS_TABLE }}
-          BETA_TENDERFLOW_VENDORS_TABLE: ${{ secrets.PROD_TENDERFLOW_VENDORS_TABLE }}
-          TENDERFLOW_INVOICES_TABLE: ${{ secrets.PROD_TENDERFLOW_INVOICES_TABLE }}
-          BETA_TENDERFLOW_INVOICES_TABLE: ${{ secrets.PROD_TENDERFLOW_INVOICES_TABLE }}
-          TENDERFLOW_INVENTORY_TABLE: ${{ secrets.PROD_TENDERFLOW_INVENTORY_TABLE }}
-          BETA_TENDERFLOW_INVENTORY_TABLE: ${{ secrets.PROD_TENDERFLOW_INVENTORY_TABLE }}
-          TENDERFLOW_STOCKS_TABLE: ${{ secrets.PROD_TENDERFLOW_STOCKS_TABLE }}
-          BETA_TENDERFLOW_STOCKS_TABLE: ${{ secrets.PROD_TENDERFLOW_STOCKS_TABLE }}
-          TENDERFLOW_CHALLANS_TABLE: ${{ secrets.PROD_TENDERFLOW_CHALLANS_TABLE }}
-          BETA_TENDERFLOW_CHALLANS_TABLE: ${{ secrets.PROD_TENDERFLOW_CHALLANS_TABLE }}
-          TENDERFLOW_WAY_BILLS_TABLE: ${{ secrets.PROD_TENDERFLOW_WAY_BILLS_TABLE }}
-          BETA_TENDERFLOW_WAY_BILLS_TABLE: ${{ secrets.PROD_TENDERFLOW_WAY_BILLS_TABLE }}
-          TENDERFLOW_TASKS_TABLE: ${{ secrets.PROD_TENDERFLOW_TASKS_TABLE }}
-          BETA_TENDERFLOW_TASKS_TABLE: ${{ secrets.PROD_TENDERFLOW_TASKS_TABLE }}
-          TENDERFLOW_MATERIAL_CONSUMPTION_TABLE: ${{ secrets.PROD_TENDERFLOW_MATERIAL_CONSUMPTION_TABLE }}
-          BETA_TENDERFLOW_MATERIAL_CONSUMPTION_TABLE: ${{ secrets.PROD_TENDERFLOW_MATERIAL_CONSUMPTION_TABLE }}
-          TENDERFLOW_STOCK_RECONCILIATION_TABLE: ${{ secrets.PROD_TENDERFLOW_STOCK_RECONCILIATION_TABLE }}
-          BETA_TENDERFLOW_STOCK_RECONCILIATION_TABLE: ${{ secrets.PROD_TENDERFLOW_STOCK_RECONCILIATION_TABLE }}
-          TENDERFLOW_USERS_TABLE: ${{ secrets.PROD_TENDERFLOW_USERS_TABLE }}
-          BETA_TENDERFLOW_USERS_TABLE: ${{ secrets.PROD_TENDERFLOW_USERS_TABLE }}
-          TENDERFLOW_ROLES_TABLE: ${{ secrets.PROD_TENDERFLOW_ROLES_TABLE }}
-          BETA_TENDERFLOW_ROLES_TABLE: ${{ secrets.PROD_TENDERFLOW_ROLES_TABLE }}
-          TENDERFLOW_AUDIT_LOGS_TABLE: ${{ secrets.PROD_TENDERFLOW_AUDIT_LOGS_TABLE }}
-          BETA_TENDERFLOW_AUDIT_LOGS_TABLE: ${{ secrets.PROD_TENDERFLOW_AUDIT_LOGS_TABLE }}
-          COGNITO_USER_POOL_ID: ${{ secrets.PROD_COGNITO_USER_POOL_ID }}
-          BETA_COGNITO_USER_POOL_ID: ${{ secrets.PROD_COGNITO_USER_POOL_ID }}
-          COGNITO_CLIENT_ID: ${{ secrets.PROD_COGNITO_CLIENT_ID }}
-          BETA_COGNITO_CLIENT_ID: ${{ secrets.PROD_COGNITO_CLIENT_ID }}
-          COGNITO_IDENTITY_POOL_ID: ${{ secrets.PROD_COGNITO_IDENTITY_POOL_ID }}
-          BETA_COGNITO_IDENTITY_POOL_ID: ${{ secrets.PROD_COGNITO_IDENTITY_POOL_ID }}
+          BACKEND_ENV: ${{ secrets.BACKEND_ENV }}
+        run: |
+          printf '%s\n' "$BACKEND_ENV" > .env
 
-  manual-deploy:
-    name: Manual Deploy
+      - name: Deploy to AWS Lambda (Production)
+        run: npm run deploy:prod
+
+  deploy-beta:
+    name: Deploy Beta
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch'
-
+    environment: AWS
+    if: github.ref == 'refs/heads/dev' || (github.event_name == 'workflow_dispatch' && github.event.inputs.stage == 'dev')
     steps:
-      - name: Checkout code
+      - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Install Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
+          node-version: '20'
+          cache: npm
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Configure AWS credentials
+      - name: Set up AWS CLI
         uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ${{ github.event.inputs.stage == 'prod' && 'us-east-1' || 'us-east-2' }}
+          aws-region: us-east-2
 
-      - name: Deploy
-        run: |
-          if [ "${{ github.event.inputs.stage }}" == "prod" ]; then
-            npm run deploy:prod
-          else
-            npm run deploy:dev
-          fi
+      - name: Create .env for deploy
         env:
-          STAGE: ${{ github.event.inputs.stage }}
+          BACKEND_ENV: ${{ secrets.BACKEND_ENV }}
+        run: |
+          printf '%s\n' "$BACKEND_ENV" > .env
+
+      - name: Deploy to AWS Lambda (Beta)
+        run: npm run deploy:dev

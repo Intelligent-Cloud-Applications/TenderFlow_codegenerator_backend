@@ -10,7 +10,7 @@ import {
 } from '../../../shared/list-params';
 import { handleApiError } from '../../../shared/api-errors';
 import { pickCoalesced } from '../../../shared/field-schema';
-import { equalsStageLabel, pickCanonicalStageLabel, resolveWorkOrderDepartment, resolveWorkOrderDivision, stageLabelKey } from '../../../shared/stage-labels';
+import { divisionsMatch, equalsStageLabel, pickCanonicalStageLabel, resolveWorkOrderDepartment, resolveWorkOrderDivision, stageLabelKey } from '../../../shared/stage-labels';
 import { isDivisionSheetRecord } from '../../../shared/division-sheet';
 const client = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(client);
@@ -143,11 +143,19 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       { labels: Set<string>; workOrderCount: number; contractors: Set<string>; totalValue: number }
     >();
 
+    const resolveDivisionGroupKey = (division: string): string => {
+      for (const [key, group] of byDivision.entries()) {
+        const canonical = pickCanonicalStageLabel(group.labels);
+        if (divisionsMatch(canonical, division)) return key;
+      }
+      return stageLabelKey(division);
+    };
+
     for (const wo of filtered) {
       const division = resolveWorkOrderDivision(wo as Record<string, unknown>);
       const contractor = String(pickCoalesced(wo as Record<string, unknown>, 'contractor_name') ?? '');
       const woValue = toNumber(pickCoalesced(wo as Record<string, unknown>, 'work_order_value'));
-      const divisionKey = stageLabelKey(division);
+      const divisionKey = resolveDivisionGroupKey(division);
 
       const existing =
         byDivision.get(divisionKey) ??
@@ -160,14 +168,24 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       byDivision.set(divisionKey, existing);
     }
 
+    const resolveSheetLinkForDivision = (division: string): string => {
+      for (const [key, link] of sheetLinksByDivisionKey.entries()) {
+        if (divisionsMatch(key, division)) return link;
+      }
+      return '';
+    };
+
     const rows = Array.from(byDivision.values())
-      .map((d) => ({
-        division: pickCanonicalStageLabel(d.labels),
-        workOrderCount: d.workOrderCount,
-        contractorCount: d.contractors.size,
-        totalValue: d.totalValue,
-        sheet_link: sheetLinksByDivisionKey.get(stageLabelKey(pickCanonicalStageLabel(d.labels))) || '',
-      }))
+      .map((d) => {
+        const division = pickCanonicalStageLabel(d.labels);
+        return {
+          division,
+          workOrderCount: d.workOrderCount,
+          contractorCount: d.contractors.size,
+          totalValue: d.totalValue,
+          sheet_link: resolveSheetLinkForDivision(division),
+        };
+      })
       .sort((a, b) => a.division.localeCompare(b.division));
 
     const payload = JSON.parse(formatOffsetListResponse(rows, list)) as Record<string, unknown>;

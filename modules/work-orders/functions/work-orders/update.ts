@@ -1,11 +1,8 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocumentClient, GetCommand, PutCommand } from '@aws-sdk/lib-dynamodb';
 import { handleApiError } from '../../../shared/api-errors';
-import {
-  buildUpdateExpressionParts,
-  prepareUpdatePayload,
-} from '../../../shared/field-schema';
+import { coalesceToSnakeCase } from '../../../shared/field-schema';
 import {
   normalizeWorkOrderStatus,
   workOrderStatusErrorMessage,
@@ -84,11 +81,44 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    const parsed = JSON.parse(event.body) as Record<string, unknown>;
-    const updateData = prepareUpdatePayload(parsed);
+    const existing = await docClient.send(
+      new GetCommand({
+        TableName: TABLE_NAME,
+        Key: { institutionId, work_order_number: workOrderNumber },
+      }),
+    );
 
-    if (updateData.status) {
-      const normalizedStatus = normalizeWorkOrderStatus(updateData.status as WorkOrderStatus);
+    if (!existing.Item) {
+      return {
+        statusCode: 404,
+        headers: HEADERS,
+        body: JSON.stringify({ error: 'Work order not found' }),
+      };
+    }
+
+    const parsed = JSON.parse(event.body) as Record<string, unknown>;
+    // Merge existing + incoming, then persist snake_case only so legacy camelCase
+    // duplicates (woNumber, blockName, deptName, …) are stripped on every update.
+    const merged = {
+      ...(existing.Item as Record<string, unknown>),
+      ...parsed,
+      institutionId,
+      work_order_number: workOrderNumber,
+      updated_at: new Date().toISOString(),
+    };
+
+    const workOrder = coalesceToSnakeCase(merged, { deep: true });
+    workOrder.institutionId = institutionId;
+    workOrder.work_order_number = workOrderNumber;
+
+    // Preserve created_at from the existing row when present
+    const existingCreatedAt = (existing.Item as Record<string, unknown>).created_at;
+    if (existingCreatedAt != null && workOrder.created_at == null) {
+      workOrder.created_at = existingCreatedAt;
+    }
+
+    if (workOrder.status) {
+      const normalizedStatus = normalizeWorkOrderStatus(workOrder.status as WorkOrderStatus);
       if (!normalizedStatus) {
         return {
           statusCode: 400,
@@ -96,27 +126,13 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
           body: JSON.stringify({ error: workOrderStatusErrorMessage() }),
         };
       }
-      updateData.status = normalizedStatus;
+      workOrder.status = normalizedStatus;
     }
 
-    const { updateExpressions, expressionAttributeNames, expressionAttributeValues } =
-      buildUpdateExpressionParts(updateData);
-
-    updateExpressions.push('#updated_at = :updated_at');
-    expressionAttributeNames['#updated_at'] = 'updated_at';
-    expressionAttributeValues[':updated_at'] = new Date().toISOString();
-
-    const result = await docClient.send(
-      new UpdateCommand({
+    await docClient.send(
+      new PutCommand({
         TableName: TABLE_NAME,
-        Key: {
-          institutionId,
-          work_order_number: workOrderNumber,
-        },
-        UpdateExpression: `SET ${updateExpressions.join(', ')}`,
-        ExpressionAttributeNames: expressionAttributeNames,
-        ExpressionAttributeValues: expressionAttributeValues,
-        ReturnValues: 'ALL_NEW',
+        Item: workOrder,
       }),
     );
 
@@ -127,7 +143,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         message: 'Work Order updated successfully',
         data: {
           work_order_number: workOrderNumber,
-          wo_date: (result.Attributes as Record<string, unknown>)?.wo_date,
+          wo_date: workOrder.wo_date,
         },
       }),
     };

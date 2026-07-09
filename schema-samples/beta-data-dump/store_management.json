@@ -1,7 +1,7 @@
 {
   "tableName": "beta_tenderflow_store_management",
-  "totalCount": 3,
-  "institutionCount": 3,
+  "totalCount": 5,
+  "institutionCount": 5,
   "fieldNames": [
     "active",
     "address",
@@ -17,68 +17,91 @@
   "duplicateFields": [],
   "sampleItems": [
     {
-      "updated_at": "2026-06-24T01:19:21.424Z",
+      "updated_at": "2026-07-04T14:52:30.530Z",
       "active": true,
-      "created_at": "2026-06-24T01:19:21.424Z",
+      "created_at": "2026-07-04T14:52:30.530Z",
       "store_id": "BHU1ZR4",
       "institutionId": "PABITRA001",
       "status": "active",
       "name": "BHU1ZR4",
       "operation_location": "bhu1",
-      "store_name": "Bhubaneswar Store"
+      "store_name": "Bhubaneswar Main Store"
     },
     {
-      "updated_at": "2026-06-24T01:19:21.424Z",
+      "updated_at": "2026-07-04T14:52:30.530Z",
       "active": true,
-      "created_at": "2026-06-24T01:19:21.424Z",
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "store_id": "BHU2ZR5",
+      "institutionId": "PABITRA001",
+      "status": "active",
+      "name": "BHU2ZR5",
+      "operation_location": "bhu1",
+      "store_name": "Bhubaneswar Grid Store"
+    },
+    {
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "active": true,
+      "created_at": "2026-07-04T14:52:30.530Z",
       "store_id": "BWP20LU",
       "institutionId": "PABITRA001",
       "status": "active",
-      "address": "Bhawanipatna, Odisha",
+      "address": "Bhawanipatna",
       "name": "BWP20LU",
       "operation_location": "bwp1",
       "store_name": "Bhawanipatna Main Store"
-    },
-    {
-      "updated_at": "2026-06-24T01:19:21.424Z",
-      "active": true,
-      "created_at": "2026-06-24T01:19:21.424Z",
-      "store_id": "BWPOTHH",
-      "institutionId": "PABITRA001",
-      "status": "active",
-      "name": "BWPOTHH",
-      "operation_location": "bwp1",
-      "store_name": "Bhawanipatna Other Store"
     }
   ],
   "items": [
     {
-      "updated_at": "2026-06-24T01:19:21.424Z",
+      "updated_at": "2026-07-04T14:52:30.530Z",
       "active": true,
-      "created_at": "2026-06-24T01:19:21.424Z",
+      "created_at": "2026-07-04T14:52:30.530Z",
       "store_id": "BHU1ZR4",
       "institutionId": "PABITRA001",
       "status": "active",
       "name": "BHU1ZR4",
       "operation_location": "bhu1",
-      "store_name": "Bhubaneswar Store"
+      "store_name": "Bhubaneswar Main Store"
     },
     {
-      "updated_at": "2026-06-24T01:19:21.424Z",
+      "updated_at": "2026-07-04T14:52:30.530Z",
       "active": true,
-      "created_at": "2026-06-24T01:19:21.424Z",
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "store_id": "BHU2ZR5",
+      "institutionId": "PABITRA001",
+      "status": "active",
+      "name": "BHU2ZR5",
+      "operation_location": "bhu1",
+      "store_name": "Bhubaneswar Grid Store"
+    },
+    {
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "active": true,
+      "created_at": "2026-07-04T14:52:30.530Z",
       "store_id": "BWP20LU",
       "institutionId": "PABITRA001",
       "status": "active",
-      "address": "Bhawanipatna, Odisha",
+      "address": "Bhawanipatna",
       "name": "BWP20LU",
       "operation_location": "bwp1",
       "store_name": "Bhawanipatna Main Store"
     },
     {
-      "updated_at": "2026-06-24T01:19:21.424Z",
+      "updated_at": "2026-07-04T14:52:30.530Z",
       "active": true,
-      "created_at": "2026-06-24T01:19:21.424Z",
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "store_id": "BWP6YVH",
+      "institutionId": "PABITRA001",
+      "status": "active",
+      "address": "Bhawanipatna",
+      "name": "BWP6YVH",
+      "operation_location": "bwp1",
+      "store_name": "Pabitra Store"
+    },
+    {
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "active": true,
+      "created_at": "2026-07-04T14:52:30.530Z",
       "store_id": "BWPOTHH",
       "institutionId": "PABITRA001",
       "status": "active",

@@ -41,7 +41,10 @@ export const OPERATION_LOCATION_SNAKE_ATTR = 'operation_location';
 
 /** Read warehouse/site id from a persisted row (snake_case or legacy camelCase). */
 export function readOperationLocation(item: Record<string, unknown>): string | undefined {
-  const value = item[OPERATION_LOCATION_SNAKE_ATTR] ?? item[OPERATION_LOCATION_ATTR];
+  const value = item[OPERATION_LOCATION_SNAKE_ATTR]
+    ?? item[OPERATION_LOCATION_ATTR]
+    ?? item.warehouse_location
+    ?? item.warehouseLocation;
   if (value === undefined || value === null) return undefined;
   const normalized = String(value).trim();
   return normalized || undefined;
@@ -308,6 +311,7 @@ export function formatListResponse(
   list: ParsedListQuery,
   /** Total rows matching the same filters (not just this page). Omit when unknown. */
   total?: number,
+  filterOptions?: Record<string, unknown>,
 ): string {
   return JSON.stringify({
     items,
@@ -316,6 +320,7 @@ export function formatListResponse(
     nextToken: encodeNextToken(lastEvaluatedKey),
     hasMore: !!lastEvaluatedKey,
     ...(typeof total === 'number' ? { total } : {}),
+    ...(filterOptions ? { filter_options: filterOptions } : {}),
     filters: {
       ...(list.isSearchRoute && { searchRoute: true }),
       ...(list.fromDate && { fromDate: list.fromDate }),
@@ -1113,4 +1118,29 @@ export async function scanTable(
     Items: (res.Items ?? []) as Record<string, unknown>[],
     LastEvaluatedKey: res.LastEvaluatedKey,
   };
+}
+
+/** Parse the first valid date field on a record (ms since epoch, 0 if none). */
+export function parseDocumentDateTs(
+  item: Record<string, unknown>,
+  ...dateFields: string[]
+): number {
+  for (const field of dateFields) {
+    const ts = Date.parse(String(item[field] ?? ''));
+    if (Number.isFinite(ts)) return ts;
+  }
+  return 0;
+}
+
+/** Sort list rows newest-first by document date fields, then optional tie-breaker. */
+export function sortRecordsByDateDesc<T extends Record<string, unknown>>(
+  items: T[],
+  dateFields: string[],
+  tieBreaker?: (a: T, b: T) => number,
+): T[] {
+  return [...items].sort((a, b) => {
+    const dateDiff = parseDocumentDateTs(b, ...dateFields) - parseDocumentDateTs(a, ...dateFields);
+    if (dateDiff !== 0) return dateDiff;
+    return tieBreaker ? tieBreaker(a, b) : 0;
+  });
 }

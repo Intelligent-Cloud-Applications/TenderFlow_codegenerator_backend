@@ -12,9 +12,10 @@ import {
   queryByInstitution,
   readOperationLocation,
   scanTable,
+  sortRecordsByDateDesc,
 } from '../../../shared/list-params';
 import { handleApiError } from '../../../shared/api-errors';
-import { equalsStageLabel } from '../../../shared/stage-labels';
+import { divisionsMatch, equalsStageLabel } from '../../../shared/stage-labels';
 import { isDivisionSheetRecord } from '../../../shared/division-sheet';
 import { resolveWorkOrdersTable, workOrdersDocClient } from '../../dynamo-client';
 
@@ -205,9 +206,9 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         if (isDivisionSheetRecord(item.work_order_number ?? item.woNumber)) return false;
         if (!matchesOperationLocation(item, loc)) return false;
         const itemDept = String(item.deptName ?? item.department_name ?? '').trim();
-        const itemDivision = String(item.division ?? '').trim();
+        const itemDivision = String(item.division ?? item.division_name ?? item.divisionName ?? '').trim();
         if (decodedDept && !equalsStageLabel(itemDept, decodedDept)) return false;
-        if (decodedDivision && !equalsStageLabel(itemDivision, decodedDivision)) return false;
+        if (decodedDivision && !equalsStageLabel(itemDivision, decodedDivision) && !divisionsMatch(itemDivision, decodedDivision)) return false;
         return true;
       });
 
@@ -217,11 +218,19 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         division: decodedDivision,
       });
 
+      const sortedScopedItems = sortRecordsByDateDesc(
+        scopedItems,
+        ['wo_date', 'woDate', 'created_at', 'createdAt'],
+        (a, b) => String(b.work_order_number ?? b.woNumber ?? '').localeCompare(
+          String(a.work_order_number ?? a.woNumber ?? ''),
+        ),
+      );
+
       return {
         statusCode: 200,
         headers: HEADERS_JSON,
         body: (() => {
-          const payload = JSON.parse(formatOffsetListResponse(scopedItems, list)) as Record<string, unknown>;
+          const payload = JSON.parse(formatOffsetListResponse(sortedScopedItems, list)) as Record<string, unknown>;
           payload.message = 'Work Orders fetched successfully';
           return JSON.stringify(payload);
         })(),
@@ -251,8 +260,14 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         });
 
     const rawItems = result.Items ?? [];
-    const items = rawItems.filter(
-      (item: Record<string, unknown>) => !isDivisionSheetRecord(item.work_order_number ?? item.woNumber),
+    const items = sortRecordsByDateDesc(
+      rawItems.filter(
+        (item: Record<string, unknown>) => !isDivisionSheetRecord(item.work_order_number ?? item.woNumber),
+      ),
+      ['wo_date', 'woDate', 'created_at', 'createdAt'],
+      (a, b) => String(b.work_order_number ?? b.woNumber ?? '').localeCompare(
+        String(a.work_order_number ?? a.woNumber ?? ''),
+      ),
     );
     console.log(LOG, 'dynamo list result', {
       mode: institutionFilter ? 'queryByInstitution' : 'scanTable',

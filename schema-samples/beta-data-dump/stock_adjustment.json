@@ -1,7 +1,7 @@
 {
   "tableName": "beta_tenderflow_stock_adjustment",
-  "totalCount": 2,
-  "institutionCount": 2,
+  "totalCount": 8,
+  "institutionCount": 8,
   "fieldNames": [
     "address",
     "adjustment_date",
@@ -22,49 +22,72 @@
   "duplicateFields": [],
   "sampleItems": [
     {
-      "created_at": "2026-06-24T01:19:21.424Z",
-      "store_id": "BWP20LU",
-      "institutionId": "PABITRA001",
-      "status": "completed",
-      "entry_type": "purchase",
-      "address": "Plot 12, Industrial Area",
-      "items": [
-        {
-          "item_name": "Solvent Cement",
-          "unit": "LTR",
-          "amount": 1250,
-          "item_id": "c502de2d-49df-48de-aa1e-3cd04fc49c6f",
-          "rate": 250,
-          "qty": 5
-        }
-      ],
-      "updated_at": "2026-06-24T01:19:21.424Z",
-      "invoice_date": "2026-06-19",
-      "receive_date": "2026-06-19",
-      "adjustment_id": "SEED-ADJ-001",
-      "vendor_name": "Seed Electricals Pvt Ltd",
-      "invoice_number": "INV-SEED-001",
-      "operation_location": "bwp1"
-    },
-    {
-      "updated_at": "2026-06-24T01:19:21.424Z",
+      "updated_at": "2026-07-04T14:52:30.530Z",
       "adjustment_date": "2026-06-18",
-      "created_at": "2026-06-24T01:19:21.424Z",
-      "store_id": "BWP20LU",
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "store_id": "BWP6YVH",
       "institutionId": "PABITRA001",
       "status": "draft",
       "entry_type": "adjustment",
-      "adjustment_id": "SEED-ADJ-DRAFT-001",
+      "adjustment_id": "ADJ/2026/2701-01",
       "items": [
         {
-          "reason": "Seed draft adjustment",
+          "reason": "Stock correction",
           "unit": "NOS.",
           "adjusted_qty": 5,
-          "item_id": "0c29a2d9-f3ae-4ddd-8280-b76b2363351e",
+          "item_id": "0146bac6-829d-4b06-974e-360f501eb587",
           "new_qty": 25,
-          "item_name": "Coil Earthing",
+          "item_name": "Suspension clamp",
           "current_qty": 20,
           "category": "ELECTRICAL",
+          "direction": "Inward"
+        }
+      ],
+      "operation_location": "bwp1"
+    },
+    {
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "adjustment_date": "2026-06-18",
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "store_id": "BWP20LU",
+      "institutionId": "PABITRA001",
+      "status": "pending",
+      "entry_type": "adjustment",
+      "adjustment_id": "ADJ/2026/2701-02",
+      "items": [
+        {
+          "reason": "Damaged stock",
+          "unit": "NO.",
+          "adjusted_qty": 2,
+          "item_id": "01633fe0-9eea-4a81-baf0-5c25ed40c5c7",
+          "new_qty": 28,
+          "item_name": "6.AMP SOCKET(ANCHOR)",
+          "current_qty": 30,
+          "category": "RWED & STREET LIGHT",
+          "direction": "Outward"
+        }
+      ],
+      "operation_location": "bwp1"
+    },
+    {
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "adjustment_date": "2026-06-19",
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "store_id": "BWP6YVH",
+      "institutionId": "PABITRA001",
+      "status": "completed",
+      "entry_type": "adjustment",
+      "adjustment_id": "ADJ/2026/2701-03",
+      "items": [
+        {
+          "reason": "Physical verification",
+          "unit": "NO",
+          "adjusted_qty": 5,
+          "item_id": "00024f70-2492-4c72-b4fb-2f600278eb8c",
+          "new_qty": 40,
+          "item_name": "18  WATT  LED TUBE LIGHT(Bajaj)",
+          "current_qty": 35,
+          "category": "RWED & STREET LIGHT",
           "direction": "Inward"
         }
       ],
@@ -73,52 +96,197 @@
   ],
   "items": [
     {
-      "created_at": "2026-06-24T01:19:21.424Z",
-      "store_id": "BWP20LU",
-      "institutionId": "PABITRA001",
-      "status": "completed",
-      "entry_type": "purchase",
-      "address": "Plot 12, Industrial Area",
-      "items": [
-        {
-          "item_name": "Solvent Cement",
-          "unit": "LTR",
-          "amount": 1250,
-          "item_id": "c502de2d-49df-48de-aa1e-3cd04fc49c6f",
-          "rate": 250,
-          "qty": 5
-        }
-      ],
-      "updated_at": "2026-06-24T01:19:21.424Z",
-      "invoice_date": "2026-06-19",
-      "receive_date": "2026-06-19",
-      "adjustment_id": "SEED-ADJ-001",
-      "vendor_name": "Seed Electricals Pvt Ltd",
-      "invoice_number": "INV-SEED-001",
-      "operation_location": "bwp1"
-    },
-    {
-      "updated_at": "2026-06-24T01:19:21.424Z",
+      "updated_at": "2026-07-04T14:52:30.530Z",
       "adjustment_date": "2026-06-18",
-      "created_at": "2026-06-24T01:19:21.424Z",
-      "store_id": "BWP20LU",
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "store_id": "BWP6YVH",
       "institutionId": "PABITRA001",
       "status": "draft",
       "entry_type": "adjustment",
-      "adjustment_id": "SEED-ADJ-DRAFT-001",
+      "adjustment_id": "ADJ/2026/2701-01",
       "items": [
         {
-          "reason": "Seed draft adjustment",
+          "reason": "Stock correction",
           "unit": "NOS.",
           "adjusted_qty": 5,
-          "item_id": "0c29a2d9-f3ae-4ddd-8280-b76b2363351e",
+          "item_id": "0146bac6-829d-4b06-974e-360f501eb587",
           "new_qty": 25,
-          "item_name": "Coil Earthing",
+          "item_name": "Suspension clamp",
           "current_qty": 20,
           "category": "ELECTRICAL",
           "direction": "Inward"
         }
       ],
+      "operation_location": "bwp1"
+    },
+    {
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "adjustment_date": "2026-06-18",
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "store_id": "BWP20LU",
+      "institutionId": "PABITRA001",
+      "status": "pending",
+      "entry_type": "adjustment",
+      "adjustment_id": "ADJ/2026/2701-02",
+      "items": [
+        {
+          "reason": "Damaged stock",
+          "unit": "NO.",
+          "adjusted_qty": 2,
+          "item_id": "01633fe0-9eea-4a81-baf0-5c25ed40c5c7",
+          "new_qty": 28,
+          "item_name": "6.AMP SOCKET(ANCHOR)",
+          "current_qty": 30,
+          "category": "RWED & STREET LIGHT",
+          "direction": "Outward"
+        }
+      ],
+      "operation_location": "bwp1"
+    },
+    {
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "adjustment_date": "2026-06-19",
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "store_id": "BWP6YVH",
+      "institutionId": "PABITRA001",
+      "status": "completed",
+      "entry_type": "adjustment",
+      "adjustment_id": "ADJ/2026/2701-03",
+      "items": [
+        {
+          "reason": "Physical verification",
+          "unit": "NO",
+          "adjusted_qty": 5,
+          "item_id": "00024f70-2492-4c72-b4fb-2f600278eb8c",
+          "new_qty": 40,
+          "item_name": "18  WATT  LED TUBE LIGHT(Bajaj)",
+          "current_qty": 35,
+          "category": "RWED & STREET LIGHT",
+          "direction": "Inward"
+        }
+      ],
+      "operation_location": "bwp1"
+    },
+    {
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "store_id": "BWP6YVH",
+      "institutionId": "PABITRA001",
+      "status": "completed",
+      "entry_type": "purchase",
+      "address": "KALAHANDI DISTRICT",
+      "items": [
+        {
+          "item_name": "PVC TAPE",
+          "unit": "NO.",
+          "amount": 50,
+          "item_id": "0242ac41-6266-4cab-aed6-31e2be0538ab",
+          "rate": 10,
+          "qty": 5
+        }
+      ],
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "invoice_date": "2026-06-19",
+      "receive_date": "2026-06-19",
+      "adjustment_id": "ADJ/2026/2701-04",
+      "vendor_name": "GCEK TRADERS",
+      "invoice_number": "INV/27/01/2026",
+      "operation_location": "bwp1"
+    },
+    {
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "adjustment_date": "2026-06-18",
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "store_id": "BWP6YVH",
+      "institutionId": "PABITRA001",
+      "status": "draft",
+      "entry_type": "adjustment",
+      "adjustment_id": "ADJ/2026/2801-01",
+      "items": [
+        {
+          "reason": "Stock correction",
+          "unit": "NO",
+          "adjusted_qty": 5,
+          "item_id": "06f7a5d5-cc97-4fd6-b401-543b45b8be2d",
+          "new_qty": 25,
+          "item_name": "M.S Tee (160X160X110) mm (1 mtr long)",
+          "current_qty": 20,
+          "category": "OLIC_RL",
+          "direction": "Inward"
+        }
+      ],
+      "operation_location": "bwp1"
+    },
+    {
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "adjustment_date": "2026-06-18",
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "store_id": "BWPOTHH",
+      "institutionId": "PABITRA001",
+      "status": "pending",
+      "entry_type": "adjustment",
+      "adjustment_id": "ADJ/2026/2801-02",
+      "items": [
+        {
+          "reason": "Damaged stock",
+          "unit": "NO",
+          "adjusted_qty": 2,
+          "item_id": "0787e27e-e2d7-4320-b349-5ca9ca287c95",
+          "new_qty": 28,
+          "item_name": "40 mm G.I Bend",
+          "current_qty": 30,
+          "category": "OLIC_BW",
+          "direction": "Outward"
+        }
+      ],
+      "operation_location": "bwp1"
+    },
+    {
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "adjustment_date": "2026-06-19",
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "store_id": "BWP6YVH",
+      "institutionId": "PABITRA001",
+      "status": "completed",
+      "entry_type": "adjustment",
+      "adjustment_id": "ADJ/2026/2801-03",
+      "items": [
+        {
+          "reason": "Physical verification",
+          "unit": "MTR",
+          "adjusted_qty": 5,
+          "item_id": "0496f9c3-4104-4338-897b-7298b1758d14",
+          "new_qty": 40,
+          "item_name": "MS Pipe (100 mm -20 Ft. long)",
+          "current_qty": 35,
+          "category": "OLIC_RL",
+          "direction": "Inward"
+        }
+      ],
+      "operation_location": "bwp1"
+    },
+    {
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "store_id": "BWP6YVH",
+      "institutionId": "PABITRA001",
+      "status": "completed",
+      "entry_type": "purchase",
+      "address": "KALAHANDI DISTRICT",
+      "items": [
+        {
+          "item_name": "4  mmsq. Copper Flat cable",
+          "unit": "MTR",
+          "amount": 500,
+          "item_id": "07971173-17b1-4e36-a5e6-9cadbec1f5e7",
+          "rate": 100,
+          "qty": 5
+        }
+      ],
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "invoice_date": "2026-06-19",
+      "receive_date": "2026-06-19",
+      "adjustment_id": "ADJ/2026/2801-04",
+      "vendor_name": "KALAHANDI HARDWARE MART",
+      "invoice_number": "INV/28/01/2026",
       "operation_location": "bwp1"
     }
   ]

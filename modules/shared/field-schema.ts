@@ -67,6 +67,9 @@ export const SNAKE_FIELD_ALIASES: Record<string, readonly string[]> = {
   site_name: ['siteName', 'requesting_location', 'requestingLocation'],
   store_id: ['storeId', 'store', 'vendor', 'vendorId'],
   supervisor_name: ['supervisorName'],
+  driver_name: ['driverName'],
+  way_bill_no: ['wayBillNo'],
+  requisition_no: ['requisitionNo', 'requisition_number'],
   qty_issued: ['qtyIssued'],
   qty_returned: ['qtyReturned'],
 

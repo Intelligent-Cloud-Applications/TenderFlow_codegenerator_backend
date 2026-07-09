@@ -52,6 +52,11 @@ async function queryAllByInstitution(
   docClient: DynamoDBDocumentClient,
   tableName: string,
   institutionId: string,
+  filter?: {
+    FilterExpression: string;
+    ExpressionAttributeValues?: Record<string, unknown>;
+    ExpressionAttributeNames?: Record<string, string>;
+  },
 ): Promise<Record<string, unknown>[]> {
   if (!tableName) return [];
   const collected: Record<string, unknown>[] = [];
@@ -63,12 +68,89 @@ async function queryAllByInstitution(
       new QueryCommand({
         TableName: tableName,
         KeyConditionExpression: 'institutionId = :inst',
-        ExpressionAttributeValues: { ':inst': institutionId },
+        ...(filter?.FilterExpression ? { FilterExpression: filter.FilterExpression } : {}),
+        ExpressionAttributeValues: {
+          ':inst': institutionId,
+          ...filter?.ExpressionAttributeValues,
+        },
+        ...(filter?.ExpressionAttributeNames && Object.keys(filter.ExpressionAttributeNames).length > 0
+          ? { ExpressionAttributeNames: filter.ExpressionAttributeNames }
+          : {}),
         Limit: QUERY_PAGE_SIZE,
         ExclusiveStartKey: lastKey,
       }),
     );
     collected.push(...((res.Items ?? []) as Record<string, unknown>[]));
+    lastKey = res.LastEvaluatedKey;
+    pages += 1;
+    if (!lastKey) break;
+  }
+
+  return collected;
+}
+
+function itemHasStoredBoqQty(item: Record<string, unknown>): boolean {
+  const saved = item.boq_qty ?? item.boqQty;
+  return saved !== undefined && saved !== null && String(saved).trim() !== '';
+}
+
+function itemHasStoredRate(item: Record<string, unknown>): boolean {
+  const saved = item.rate;
+  return saved !== undefined && saved !== null && String(saved).trim() !== '';
+}
+
+function itemHasStoredDescription(item: Record<string, unknown>): boolean {
+  return Boolean(
+    String(item.item_description ?? item.description ?? item.item_name ?? '').trim(),
+  );
+}
+
+function itemHasStoredUnit(item: Record<string, unknown>): boolean {
+  return Boolean(String(item.unit ?? item.uom ?? '').trim());
+}
+
+export type RequisitionPickerItem = {
+  item_id: string;
+  item_name: string;
+  item_unit: string;
+  rate: number;
+};
+
+async function queryAllPickerItems(
+  docClient: DynamoDBDocumentClient,
+  tableName: string,
+  institutionId: string,
+): Promise<RequisitionPickerItem[]> {
+  if (!tableName) return [];
+  const collected: RequisitionPickerItem[] = [];
+  let lastKey: Record<string, unknown> | undefined;
+  let pages = 0;
+
+  while (pages < MAX_QUERY_PAGES) {
+    const res = await docClient.send(
+      new QueryCommand({
+        TableName: tableName,
+        KeyConditionExpression: 'institutionId = :inst',
+        ExpressionAttributeValues: { ':inst': institutionId },
+        ProjectionExpression: 'item_id, item_name, #nm, item_unit, itemUnit, item_rate, rate',
+        ExpressionAttributeNames: { '#nm': 'name' },
+        Limit: QUERY_PAGE_SIZE,
+        ExclusiveStartKey: lastKey,
+      }),
+    );
+
+    for (const raw of (res.Items ?? []) as Record<string, unknown>[]) {
+      const item_id = String(raw.item_id ?? '').trim();
+      if (!item_id) continue;
+      const item_name = String(raw.item_name ?? raw.name ?? item_id).trim();
+      collected.push({
+        item_id,
+        item_name,
+        item_unit: String(raw.item_unit ?? raw.itemUnit ?? 'Nos').trim() || 'Nos',
+        rate: toNonNegativeNumber(raw.item_rate ?? raw.rate),
+      });
+    }
+
     lastKey = res.LastEvaluatedKey;
     pages += 1;
     if (!lastKey) break;
@@ -332,6 +414,54 @@ function resolveRate(
   return toNonNegativeNumber(maps.rateMap[descKey] ?? maps.rateMap[idKey] ?? 0);
 }
 
+function readQtyFromStoreMap(map: unknown): number {
+  if (!map || typeof map !== 'object' || Array.isArray(map)) return 0;
+  return Object.values(map as Record<string, unknown>).reduce(
+    (sum, value) => sum + toNonNegativeNumber(value),
+    0,
+  );
+}
+
+function resolveTotalStockQty(catalog?: Record<string, unknown>): number {
+  if (!catalog) return 0;
+
+  const fromLocation = readQtyFromStoreMap(catalog.location);
+  if (fromLocation > 0) return fromLocation;
+
+  let legacyTotal = 0;
+  for (const field of ['bhubaneshwarMap', 'bhwanipatnaMap', 'bhubaneshwar', 'bhwanipatna']) {
+    legacyTotal += readQtyFromStoreMap(catalog[field]);
+  }
+  if (legacyTotal > 0) return legacyTotal;
+
+  if (Array.isArray(catalog.locations)) {
+    const fromLocations = catalog.locations.reduce((sum: number, raw) => {
+      const row = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+      return sum + toNonNegativeNumber(row.qty);
+    }, 0);
+    if (fromLocations > 0) return fromLocations;
+  }
+
+  if (catalog.storeStocks && typeof catalog.storeStocks === 'object') {
+    let fromStores = 0;
+    for (const entry of Object.values(catalog.storeStocks as Record<string, unknown>)) {
+      if (entry && typeof entry === 'object') {
+        const storeRow = entry as Record<string, unknown>;
+        if (storeRow.qty !== undefined) {
+          fromStores += toNonNegativeNumber(storeRow.qty);
+        } else {
+          fromStores += toNonNegativeNumber(storeRow.bhubaneshwar) + toNonNegativeNumber(storeRow.bhwanipatna);
+        }
+      } else {
+        fromStores += toNonNegativeNumber(entry);
+      }
+    }
+    if (fromStores > 0) return fromStores;
+  }
+
+  return toNonNegativeNumber(catalog.item_qty ?? catalog.itemQty ?? catalog.qty);
+}
+
 /** Attach item names, BOQ qty, already requested/issued, and current req qty in one payload. */
 export async function enrichRequisitionDetail(
   docClient: DynamoDBDocumentClient,
@@ -345,26 +475,54 @@ export async function enrichRequisitionDetail(
   const requisitionId = String(requisition.requisition_id ?? '').trim();
   const rawItems = Array.isArray(requisition.items) ? requisition.items : [];
 
+  const normalizedRawItems = rawItems.map(
+    (raw) => (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>,
+  );
+
   const itemIds = [
     ...new Set(
-      rawItems
-        .map((raw) => String((raw as Record<string, unknown>).item_id ?? '').trim())
+      normalizedRawItems
+        .map((item) => String(item.item_id ?? '').trim())
         .filter(Boolean),
     ),
   ];
 
+  const needsCatalogMeta = normalizedRawItems.some(
+    (item) => !itemHasStoredDescription(item) || !itemHasStoredUnit(item),
+  );
+  const needsCatalogStock = itemIds.length > 0;
+  const needsBoq = Boolean(workOrder)
+    && normalizedRawItems.some((item) => !itemHasStoredBoqQty(item) || !itemHasStoredRate(item));
   const needsRequisitions = Boolean(workOrder);
-  const needsIssues = Boolean(groupName);
+  const needsIssues = Boolean(workOrder || groupName);
 
-  const [catalogById, boqItems, scopedRequisitions, issueChallans] = await Promise.all([
-    batchGetItems(docClient, tables.items, institutionId, itemIds),
-    workOrder ? queryBoqForWorkOrder(docClient, tables.boq, institutionId, workOrder) : Promise.resolve([]),
+  const [catalogById, boqItems, scopedRequisitions, issueChallans, pickerItems] = await Promise.all([
+    (needsCatalogMeta || needsCatalogStock) && itemIds.length > 0
+      ? batchGetItems(docClient, tables.items, institutionId, itemIds)
+      : Promise.resolve(new Map<string, Record<string, unknown>>()),
+    needsBoq
+      ? queryBoqForWorkOrder(docClient, tables.boq, institutionId, workOrder)
+      : Promise.resolve([]),
     needsRequisitions
-      ? queryAllByInstitution(docClient, tables.requisitions, institutionId)
+      ? queryAllByInstitution(docClient, tables.requisitions, institutionId, {
+        FilterExpression: 'linked_work_order = :wo',
+        ExpressionAttributeValues: { ':wo': workOrder },
+      })
       : Promise.resolve([]),
     needsIssues
-      ? queryAllByInstitution(docClient, tables.issues, institutionId)
+      ? queryAllByInstitution(
+        docClient,
+        tables.issues,
+        institutionId,
+        workOrder
+          ? {
+            FilterExpression: 'work_order_number = :wo OR woNumber = :wo',
+            ExpressionAttributeValues: { ':wo': workOrder },
+          }
+          : undefined,
+      )
       : Promise.resolve([]),
+    queryAllPickerItems(docClient, tables.items, institutionId),
   ]);
 
   const boqMaps = buildBoqMaps(boqItems);
@@ -376,8 +534,7 @@ export async function enrichRequisitionDetail(
     requisitionId,
   );
 
-  const enrichedItems = rawItems.map((raw) => {
-    const item = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const enrichedItems = normalizedRawItems.map((item) => {
     const item_id = String(item.item_id ?? '').trim();
     const catalog = item_id ? catalogById.get(item_id) : undefined;
     const description = String(
@@ -420,13 +577,16 @@ export async function enrichRequisitionDetail(
       req_qty,
       rate,
       amount,
-      stock_avail: toNonNegativeNumber(item.stock_avail ?? item.stockAvail),
+      stock_avail: catalog
+        ? resolveTotalStockQty(catalog)
+        : toNonNegativeNumber(item.stock_avail ?? item.stockAvail),
     };
   });
 
   return {
     ...requisition,
     items: enrichedItems,
+    picker_items: pickerItems,
     detail_enriched: true,
   };
 }

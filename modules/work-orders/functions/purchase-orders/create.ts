@@ -1,15 +1,14 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
-import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, PutCommand } from '@aws-sdk/lib-dynamodb';
+import { PutCommand } from '@aws-sdk/lib-dynamodb';
 import { handleApiError } from '../../../shared/api-errors';
+import { queryAllByInstitution } from '../../../shared/institution-query';
 import { prepareCreateRecord, validationErrorResponse } from '../../../shared/schemas';
+import { resolveDocumentNumber, parseYearFromDate } from '../../../shared/document-number';
+import { resolveTemporaryDraftDocumentNumber } from '../../../shared/temp-draft-id';
+import { resolveWorkOrdersTable, workOrdersDocClient } from '../../dynamo-client';
 
-const client = new DynamoDBClient({});
-const docClient = DynamoDBDocumentClient.from(client);
-
-const TABLE_NAME = process.env.STAGE === 'prod'
-  ? process.env.PURCHASE_ORDERS_TABLE
-  : process.env.BETA_PURCHASE_ORDERS_TABLE;
+const docClient = workOrdersDocClient;
+const TABLE_NAME = resolveWorkOrdersTable(process.env.PURCHASE_ORDERS_TABLE, process.env.BETA_PURCHASE_ORDERS_TABLE);
 
 const HEADERS = {
   'Content-Type': 'application/json',
@@ -27,7 +26,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
 
     const parsed = JSON.parse(event.body) as Record<string, unknown>;
-    const institutionId = parsed.institutionId;
+    const institutionId = String(parsed.institutionId ?? '').trim();
     if (!institutionId) {
       return {
         statusCode: 400,
@@ -36,9 +35,25 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    const po_number =
-      String(parsed.po_number ?? parsed.poNumber ?? '').trim()
-      || `PO-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    const year = parseYearFromDate(String(parsed.po_date ?? parsed.poDate ?? ''));
+    const existing = await queryAllByInstitution(docClient, TABLE_NAME, institutionId);
+    const statusRaw = String(parsed.status ?? '').trim().toLowerCase();
+    const isDraft = statusRaw === 'draft' || parsed.is_draft === true;
+    const po_number = isDraft
+      ? resolveTemporaryDraftDocumentNumber(
+        String(parsed.po_number ?? parsed.poNumber ?? ''),
+        existing,
+        ['po_number'],
+      )
+      : await resolveDocumentNumber({
+        prefix: 'PO',
+        institutionId,
+        requested: String(parsed.po_number ?? parsed.poNumber ?? ''),
+        year,
+        existing,
+        idFields: ['po_number'],
+        dateFields: ['created_at', 'po_date'],
+      });
 
     const now = new Date().toISOString();
     const prep = prepareCreateRecord('purchase_orders', {

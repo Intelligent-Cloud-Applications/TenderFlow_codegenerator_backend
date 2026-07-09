@@ -75,6 +75,7 @@ provider:
             - "cognito-idp:ListUsers"
             - "cognito-idp:InitiateAuth"
             - "cognito-idp:SignUp"
+            - "cognito-idp:AdminDeleteUser"
             - "cognito-identity:GetId"
             - "textract:AnalyzeDocument"
             - "textract:DetectDocumentText"
@@ -85,6 +86,10 @@ provider:
           Resource: "*"
 
 custom:
+  dotenv:
+    # STAGE must come from `--stage` / provider.stage, not .env or .env.local
+    exclude:
+      - STAGE
   regions:
     prod: us-east-1
     dev: us-east-2
@@ -189,6 +194,14 @@ functions:
     events:
       - http:
           path: /work-orders/picker
+          method: get
+          cors: true
+
+  listWorkOrderFieldOptions:
+    handler: modules/work-orders/functions/work-orders/list-field-options.main
+    events:
+      - http:
+          path: /work-orders/field-options
           method: get
           cors: true
 
@@ -439,6 +452,14 @@ functions:
           method: get
           cors: true
 
+  getItemPassbook:
+    handler: modules/work-orders/functions/actions/item-passbook.main
+    events:
+      - http:
+          path: /actions/{institutionId}/items/{itemId}/passbook
+          method: get
+          cors: true
+
   updateAction:
     handler: modules/work-orders/functions/actions/update.main
     events:
@@ -532,6 +553,14 @@ functions:
       - http:
           path: /profile/staff/{institutionId}/{cognitoId}
           method: put
+          cors: true
+
+  deleteStaff:
+    handler: functions/profile/delete-staff.main
+    events:
+      - http:
+          path: /profile/staff/{institutionId}/{cognitoId}
+          method: delete
           cors: true
 
   createProfile:

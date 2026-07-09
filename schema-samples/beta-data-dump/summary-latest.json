@@ -1,11 +1,11 @@
 {
-  "collectedAt": "2026-06-24T01:21:50.143Z",
+  "collectedAt": "2026-07-04T14:53:21.870Z",
   "institutionFilter": "PABITRA001",
   "tables": {
     "work_orders": {
       "tableName": "beta_tenderflow_work_orders",
-      "totalCount": 1,
-      "institutionCount": 1,
+      "totalCount": 78,
+      "institutionCount": 78,
       "duplicateFields": [],
       "fieldNames": [
         "block_name",
@@ -36,8 +36,8 @@
     },
     "boq_items": {
       "tableName": "beta_tenderflow_boq_items",
-      "totalCount": 3,
-      "institutionCount": 3,
+      "totalCount": 180,
+      "institutionCount": 180,
       "duplicateFields": [],
       "fieldNames": [
         "amount",
@@ -59,17 +59,15 @@
     },
     "purchase_orders": {
       "tableName": "beta_tenderflow_purchase_orders",
-      "totalCount": 1,
-      "institutionCount": 1,
+      "totalCount": 8,
+      "institutionCount": 8,
       "duplicateFields": [],
       "fieldNames": [
-        "address",
-        "contact_number",
+        "approved_at",
+        "approved_by",
         "created_at",
         "created_by",
-        "email",
         "expected_delivery_date",
-        "gst_number",
         "institutionId",
         "items",
         "operation_location",
@@ -85,8 +83,8 @@
     },
     "vendors": {
       "tableName": "beta_tenderflow_vendors",
-      "totalCount": 1,
-      "institutionCount": 1,
+      "totalCount": 6,
+      "institutionCount": 6,
       "duplicateFields": [],
       "fieldNames": [
         "address",
@@ -100,12 +98,20 @@
         "vendor_name"
       ]
     },
+    "vendors_management": {
+      "tableName": "beta_vendors_management",
+      "totalCount": 0,
+      "institutionCount": 0,
+      "duplicateFields": [],
+      "fieldNames": []
+    },
     "items": {
       "tableName": "beta_tenderflow_items",
       "totalCount": 590,
       "institutionCount": 590,
       "duplicateFields": [],
       "fieldNames": [
+        "bhubaneshwar",
         "bhwanipatna",
         "category",
         "created_at",
@@ -118,6 +124,7 @@
         "item_unit",
         "location",
         "locations",
+        "operation_location",
         "qty",
         "rate",
         "sub_category",
@@ -127,8 +134,8 @@
     },
     "items_group": {
       "tableName": "beta_tenderflow_items_group",
-      "totalCount": 1,
-      "institutionCount": 1,
+      "totalCount": 2,
+      "institutionCount": 2,
       "duplicateFields": [],
       "fieldNames": [
         "created_at",
@@ -151,12 +158,11 @@
     },
     "actions": {
       "tableName": "beta_tenderflow_actions",
-      "totalCount": 2,
-      "institutionCount": 2,
+      "totalCount": 4,
+      "institutionCount": 4,
       "duplicateFields": [],
       "fieldNames": [
         "action_by",
-        "action_details",
         "action_id",
         "action_status",
         "action_type",
@@ -170,8 +176,8 @@
     },
     "profile": {
       "tableName": "beta_user_profile",
-      "totalCount": 1985,
-      "institutionCount": 6,
+      "totalCount": 1991,
+      "institutionCount": 9,
       "duplicateFields": [],
       "fieldNames": [
         "Level",
@@ -212,6 +218,7 @@
         "dob",
         "email",
         "emailId",
+        "email_id",
         "employeeId",
         "experience",
         "familyId",
@@ -235,6 +242,7 @@
         "isDelivered",
         "isVerified",
         "is_active",
+        "item_name",
         "jobRole",
         "joiningDate",
         "lastBalanceUpdate",
@@ -272,6 +280,7 @@
         "permissions",
         "phone",
         "phoneNumber",
+        "phone_number",
         "portfolioUrl",
         "position",
         "product",
@@ -329,8 +338,8 @@
     },
     "stock_requisition": {
       "tableName": "beta_tenderflow_stock_requitision",
-      "totalCount": 1,
-      "institutionCount": 1,
+      "totalCount": 60,
+      "institutionCount": 60,
       "duplicateFields": [],
       "fieldNames": [
         "block_name",
@@ -342,6 +351,8 @@
         "items",
         "linked_work_order",
         "operation_location",
+        "project_manager_name",
+        "project_task_scope",
         "requesting_location",
         "required_by_date",
         "requisition_date",
@@ -362,22 +373,53 @@
     },
     "stock_issue": {
       "tableName": "beta_tenderflow_stock_issue",
-      "totalCount": 1,
-      "institutionCount": 1,
+      "totalCount": 60,
+      "institutionCount": 60,
       "duplicateFields": [],
       "fieldNames": [
         "block_name",
         "challan_id",
+        "challan_no",
         "created_at",
         "date",
+        "driver_name",
+        "group_name",
+        "group_work_order_no",
         "institutionId",
         "is_draft",
         "issue_id",
+        "location",
         "materials",
         "operation_location",
+        "requisition_id",
         "requisition_no",
         "scheme_name",
         "site_name",
+        "status",
+        "store_id",
+        "supervisor_name",
+        "updated_at",
+        "vehicle_no",
+        "warehouse_location",
+        "work_order_number"
+      ]
+    },
+    "stock_return": {
+      "tableName": "beta_tenderflow_stock_return",
+      "totalCount": 58,
+      "institutionCount": 58,
+      "duplicateFields": [],
+      "fieldNames": [
+        "block_name",
+        "created_at",
+        "general_remarks",
+        "group_name",
+        "institutionId",
+        "materials",
+        "return_date",
+        "return_id",
+        "returned_from",
+        "scheme_name",
         "status",
         "store_id",
         "supervisor_name",
@@ -386,30 +428,10 @@
         "work_order_number"
       ]
     },
-    "stock_return": {
-      "tableName": "beta_tenderflow_stock_return",
-      "totalCount": 1,
-      "institutionCount": 1,
-      "duplicateFields": [],
-      "fieldNames": [
-        "created_at",
-        "group_name",
-        "institutionId",
-        "materials",
-        "return_date",
-        "return_id",
-        "returned_from",
-        "status",
-        "store_id",
-        "updated_at",
-        "warehouse_location",
-        "work_order_number"
-      ]
-    },
     "stock_adjustment": {
       "tableName": "beta_tenderflow_stock_adjustment",
-      "totalCount": 2,
-      "institutionCount": 2,
+      "totalCount": 8,
+      "institutionCount": 8,
       "duplicateFields": [],
       "fieldNames": [
         "address",
@@ -431,8 +453,8 @@
     },
     "store_management": {
       "tableName": "beta_tenderflow_store_management",
-      "totalCount": 3,
-      "institutionCount": 3,
+      "totalCount": 5,
+      "institutionCount": 5,
       "duplicateFields": [],
       "fieldNames": [
         "active",
@@ -446,6 +468,13 @@
         "store_name",
         "updated_at"
       ]
+    },
+    "default_boq": {
+      "tableName": "beta_tenderflow_default_boq",
+      "totalCount": 0,
+      "institutionCount": 0,
+      "duplicateFields": [],
+      "fieldNames": []
     }
   }
 }

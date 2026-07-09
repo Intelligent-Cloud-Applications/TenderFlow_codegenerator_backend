@@ -1,17 +1,21 @@
 {
   "tableName": "beta_tenderflow_stock_return",
-  "totalCount": 1,
-  "institutionCount": 1,
+  "totalCount": 58,
+  "institutionCount": 58,
   "fieldNames": [
+    "block_name",
     "created_at",
+    "general_remarks",
     "group_name",
     "institutionId",
     "materials",
     "return_date",
     "return_id",
     "returned_from",
+    "scheme_name",
     "status",
     "store_id",
+    "supervisor_name",
     "updated_at",
     "warehouse_location",
     "work_order_number"
@@ -19,56 +23,1767 @@
   "duplicateFields": [],
   "sampleItems": [
     {
-      "updated_at": "2026-06-24T01:19:21.424Z",
-      "warehouse_location": "bwp1",
-      "created_at": "2026-06-24T01:19:21.424Z",
+      "created_at": "2026-01-20T10:00:00.000Z",
+      "scheme_name": "RDSS PHASE-II SCHEME",
       "store_id": "BWP20LU",
-      "return_id": "SEED-RET-001",
+      "return_id": "RET/2026/001",
       "institutionId": "PABITRA001",
-      "returned_from": "Bhawanipatna Site",
+      "returned_from": "MATIABHATA-II OLIC/BW SITE (BLOCK-KHAPRAKHOL)",
       "status": "Returned",
       "materials": [
         {
-          "reason": "Excess material",
-          "unit": "BAG.",
-          "qty_returned": 2,
+          "reason": "",
+          "unit": "SET.",
+          "qty_returned": 0,
           "condition": "Good",
-          "amount": 100,
-          "item_id": "1cf02779-c0b9-418d-8293-0863d56db52b",
-          "rate": 50,
-          "item_name": "Sand"
+          "amount": 0,
+          "item_id": "00778114-05eb-4888-8d1c-3b9f265ba67f",
+          "rate": 220,
+          "item_name": "Pole Clamp for FacedHook (G.I) 9\""
         }
       ],
-      "work_order_number": "SEED/WO-001",
-      "group_name": "SEED Street Light Kit",
-      "return_date": "2026-06-17"
+      "work_order_number": "PABITRA/RE/2026/WO-001",
+      "block_name": "KHAPRAKHOL BLOCK",
+      "return_date": "2026-01-20",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-01-20T10:00:00.000Z",
+      "supervisor_name": "SIBA PRADHAN",
+      "group_name": "MANORANJAN NAYAK",
+      "general_remarks": ""
+    },
+    {
+      "created_at": "2026-01-23T16:58:46.530Z",
+      "scheme_name": "SMART CITY ROADS SCHEME",
+      "store_id": "BHU1ZR4",
+      "return_id": "RET/2026/002",
+      "institutionId": "PABITRA001",
+      "returned_from": "PATIA IT PARK FEEDER SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NOS.",
+          "qty_returned": 2,
+          "condition": "Good",
+          "amount": 200,
+          "item_id": "00b5a8a1-9445-453f-a8fd-24a1ed133176",
+          "rate": 100,
+          "item_name": "H T Stay plate"
+        }
+      ],
+      "work_order_number": "PABITRA/UI/2026/WO-002",
+      "block_name": "BHUBANESWAR SOUTH BLOCK",
+      "return_date": "2026-01-23",
+      "warehouse_location": "bhu1",
+      "updated_at": "2026-01-23T16:58:46.530Z",
+      "supervisor_name": "MANOJ KUMAR SAHOO",
+      "group_name": "TRILOCHAN SAHOO",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-01-26T23:57:33.061Z",
+      "scheme_name": "FEEDER AUGMENTATION SCHEME",
+      "store_id": "BWPOTHH",
+      "return_id": "RET/2026/003",
+      "institutionId": "PABITRA001",
+      "returned_from": "PAL-LAHARA MINING SITE",
+      "status": "Pending",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NOS.",
+          "qty_returned": 3,
+          "condition": "Good",
+          "amount": 1800,
+          "item_id": "011b6467-040e-4e15-9c68-0730f3f4259c",
+          "rate": 600,
+          "item_name": "11 KV ''T'' Channel"
+        }
+      ],
+      "work_order_number": "PABITRA/PD/2026/WO-003",
+      "block_name": "ANGUL BLOCK",
+      "return_date": "2026-01-26",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-01-26T23:57:33.061Z",
+      "supervisor_name": "RUPESH MOHAPATRA",
+      "group_name": "BASANTA KUMAR",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
     }
   ],
   "items": [
     {
-      "updated_at": "2026-06-24T01:19:21.424Z",
-      "warehouse_location": "bwp1",
-      "created_at": "2026-06-24T01:19:21.424Z",
+      "created_at": "2026-01-20T10:00:00.000Z",
+      "scheme_name": "RDSS PHASE-II SCHEME",
       "store_id": "BWP20LU",
-      "return_id": "SEED-RET-001",
+      "return_id": "RET/2026/001",
       "institutionId": "PABITRA001",
-      "returned_from": "Bhawanipatna Site",
+      "returned_from": "MATIABHATA-II OLIC/BW SITE (BLOCK-KHAPRAKHOL)",
       "status": "Returned",
       "materials": [
         {
-          "reason": "Excess material",
-          "unit": "BAG.",
-          "qty_returned": 2,
+          "reason": "",
+          "unit": "SET.",
+          "qty_returned": 0,
           "condition": "Good",
-          "amount": 100,
-          "item_id": "1cf02779-c0b9-418d-8293-0863d56db52b",
-          "rate": 50,
-          "item_name": "Sand"
+          "amount": 0,
+          "item_id": "00778114-05eb-4888-8d1c-3b9f265ba67f",
+          "rate": 220,
+          "item_name": "Pole Clamp for FacedHook (G.I) 9\""
         }
       ],
-      "work_order_number": "SEED/WO-001",
-      "group_name": "SEED Street Light Kit",
-      "return_date": "2026-06-17"
+      "work_order_number": "PABITRA/RE/2026/WO-001",
+      "block_name": "KHAPRAKHOL BLOCK",
+      "return_date": "2026-01-20",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-01-20T10:00:00.000Z",
+      "supervisor_name": "SIBA PRADHAN",
+      "group_name": "MANORANJAN NAYAK",
+      "general_remarks": ""
+    },
+    {
+      "created_at": "2026-01-23T16:58:46.530Z",
+      "scheme_name": "SMART CITY ROADS SCHEME",
+      "store_id": "BHU1ZR4",
+      "return_id": "RET/2026/002",
+      "institutionId": "PABITRA001",
+      "returned_from": "PATIA IT PARK FEEDER SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NOS.",
+          "qty_returned": 2,
+          "condition": "Good",
+          "amount": 200,
+          "item_id": "00b5a8a1-9445-453f-a8fd-24a1ed133176",
+          "rate": 100,
+          "item_name": "H T Stay plate"
+        }
+      ],
+      "work_order_number": "PABITRA/UI/2026/WO-002",
+      "block_name": "BHUBANESWAR SOUTH BLOCK",
+      "return_date": "2026-01-23",
+      "warehouse_location": "bhu1",
+      "updated_at": "2026-01-23T16:58:46.530Z",
+      "supervisor_name": "MANOJ KUMAR SAHOO",
+      "group_name": "TRILOCHAN SAHOO",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-01-26T23:57:33.061Z",
+      "scheme_name": "FEEDER AUGMENTATION SCHEME",
+      "store_id": "BWPOTHH",
+      "return_id": "RET/2026/003",
+      "institutionId": "PABITRA001",
+      "returned_from": "PAL-LAHARA MINING SITE",
+      "status": "Pending",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NOS.",
+          "qty_returned": 3,
+          "condition": "Good",
+          "amount": 1800,
+          "item_id": "011b6467-040e-4e15-9c68-0730f3f4259c",
+          "rate": 600,
+          "item_name": "11 KV ''T'' Channel"
+        }
+      ],
+      "work_order_number": "PABITRA/PD/2026/WO-003",
+      "block_name": "ANGUL BLOCK",
+      "return_date": "2026-01-26",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-01-26T23:57:33.061Z",
+      "supervisor_name": "RUPESH MOHAPATRA",
+      "group_name": "BASANTA KUMAR",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-01-30T06:56:19.591Z",
+      "scheme_name": "GRID STRENGTHENING SCHEME",
+      "store_id": "BHU2ZR5",
+      "return_id": "RET/2026/004",
+      "institutionId": "PABITRA001",
+      "returned_from": "DEBAGARH LINE TERMINATION SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NOS.",
+          "qty_returned": 4,
+          "condition": "Good",
+          "amount": 440,
+          "item_id": "0146bac6-829d-4b06-974e-360f501eb587",
+          "rate": 110,
+          "item_name": "Suspension clamp"
+        }
+      ],
+      "work_order_number": "PABITRA/TG/2026/WO-004",
+      "block_name": "SAMBALPUR BLOCK",
+      "return_date": "2026-01-29",
+      "warehouse_location": "bhu1",
+      "updated_at": "2026-01-30T06:56:19.591Z",
+      "supervisor_name": "BISWAJIT DASH",
+      "group_name": "DINABANDHU SAHOO",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-02-02T13:55:06.122Z",
+      "scheme_name": "RDSS PHASE-II SCHEME",
+      "store_id": "BWP20LU",
+      "return_id": "RET/2026/005",
+      "institutionId": "PABITRA001",
+      "returned_from": "NARLA STREET LIGHT CLUSTER SITE",
+      "status": "Draft",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NO.",
+          "qty_returned": 5,
+          "condition": "Good",
+          "amount": 500,
+          "item_id": "01633fe0-9eea-4a81-baf0-5c25ed40c5c7",
+          "rate": 100,
+          "item_name": "6.AMP SOCKET(ANCHOR)"
+        }
+      ],
+      "work_order_number": "PABITRA/RE/2026/WO-005",
+      "block_name": "KHAPRAKHOL BLOCK",
+      "return_date": "2026-02-02",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-02-02T13:55:06.122Z",
+      "supervisor_name": "NIRANJAN PATRA",
+      "group_name": "RAJESH MOHANTY",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-02-05T20:53:52.653Z",
+      "scheme_name": "SMART CITY ROADS SCHEME",
+      "store_id": "BHU1ZR4",
+      "return_id": "RET/2026/006",
+      "institutionId": "PABITRA001",
+      "returned_from": "JAGAMARA SQUARE SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "",
+          "unit": "NO.",
+          "qty_returned": 0,
+          "condition": "Good",
+          "amount": 0,
+          "item_id": "0242ac41-6266-4cab-aed6-31e2be0538ab",
+          "rate": 10,
+          "item_name": "PVC TAPE"
+        }
+      ],
+      "work_order_number": "PABITRA/UI/2026/WO-006",
+      "block_name": "BHUBANESWAR SOUTH BLOCK",
+      "return_date": "2026-02-05",
+      "warehouse_location": "bhu1",
+      "updated_at": "2026-02-05T20:53:52.653Z",
+      "supervisor_name": "SUBASH CHANDRA SAHOO",
+      "group_name": "PURNIMA DAS",
+      "general_remarks": ""
+    },
+    {
+      "created_at": "2026-02-09T03:52:39.183Z",
+      "scheme_name": "FEEDER AUGMENTATION SCHEME",
+      "store_id": "BWPOTHH",
+      "return_id": "RET/2026/007",
+      "institutionId": "PABITRA001",
+      "returned_from": "KANIHA GRID SUBSTATION SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NO.",
+          "qty_returned": 1,
+          "condition": "Good",
+          "amount": 140,
+          "item_id": "024e0d4f-93e2-4a87-8efd-2158fdf992fb",
+          "rate": 140,
+          "item_name": "6. AMP MCB (ANCHOR)"
+        }
+      ],
+      "work_order_number": "PABITRA/PD/2026/WO-007",
+      "block_name": "ANGUL BLOCK",
+      "return_date": "2026-02-08",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-02-09T03:52:39.183Z",
+      "supervisor_name": "SANJAYA MAHANTY",
+      "group_name": "SARAT CHANDRA",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-02-12T10:51:25.714Z",
+      "scheme_name": "GRID STRENGTHENING SCHEME",
+      "store_id": "BHU2ZR5",
+      "return_id": "RET/2026/008",
+      "institutionId": "PABITRA001",
+      "returned_from": "PADMAPUR EAST GRID SITE",
+      "status": "Pending",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NO.",
+          "qty_returned": 2,
+          "condition": "Good",
+          "amount": 24,
+          "item_id": "0299016f-460e-4ec0-a2af-6ff2974cee02",
+          "rate": 12,
+          "item_name": "6 MODULAR BOX"
+        }
+      ],
+      "work_order_number": "PABITRA/TG/2026/WO-008",
+      "block_name": "SAMBALPUR BLOCK",
+      "return_date": "2026-02-12",
+      "warehouse_location": "bhu1",
+      "updated_at": "2026-02-12T10:51:25.714Z",
+      "supervisor_name": "PRADEEP MAJHI",
+      "group_name": "GAYA GOPAL",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-02-15T17:50:12.244Z",
+      "scheme_name": "RDSS PHASE-II SCHEME",
+      "store_id": "BWP20LU",
+      "return_id": "RET/2026/009",
+      "institutionId": "PABITRA001",
+      "returned_from": "KOKSARA AGGREGATION SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NOS.",
+          "qty_returned": 3,
+          "condition": "Good",
+          "amount": 600,
+          "item_id": "03def83d-c545-4912-93b7-ed41ca4b77b2",
+          "rate": 200,
+          "item_name": "63 Amp Kit Kat fuse"
+        }
+      ],
+      "work_order_number": "PABITRA/RE/2026/WO-009",
+      "block_name": "KHAPRAKHOL BLOCK",
+      "return_date": "2026-02-15",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-02-15T17:50:12.244Z",
+      "supervisor_name": "KRUPA SABAR",
+      "group_name": "BENUDHARA",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-02-19T00:48:58.775Z",
+      "scheme_name": "SMART CITY ROADS SCHEME",
+      "store_id": "BHU1ZR4",
+      "return_id": "RET/2026/010",
+      "institutionId": "PABITRA001",
+      "returned_from": "BARANG CANAL ROAD SITE",
+      "status": "Draft",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NOS.",
+          "qty_returned": 4,
+          "condition": "Good",
+          "amount": 1400,
+          "item_id": "041c18d2-bc8c-4a61-97ca-67b0f768fcd9",
+          "rate": 350,
+          "item_name": "33 kv polymer pin"
+        }
+      ],
+      "work_order_number": "PABITRA/UI/2026/WO-010",
+      "block_name": "BHUBANESWAR SOUTH BLOCK",
+      "return_date": "2026-02-18",
+      "warehouse_location": "bhu1",
+      "updated_at": "2026-02-19T00:48:58.775Z",
+      "supervisor_name": "AMIT SHARMA",
+      "group_name": "UPENDRA NAIK",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-02-22T07:47:45.306Z",
+      "scheme_name": "FEEDER AUGMENTATION SCHEME",
+      "store_id": "BWPOTHH",
+      "return_id": "RET/2026/011",
+      "institutionId": "PABITRA001",
+      "returned_from": "ANGUL STEEL TOWN FEEDER SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "",
+          "unit": "MTR",
+          "qty_returned": 0,
+          "condition": "Good",
+          "amount": 0,
+          "item_id": "0496f9c3-4104-4338-897b-7298b1758d14",
+          "rate": 1000,
+          "item_name": "MS Pipe (100 mm -20 Ft. long)"
+        }
+      ],
+      "work_order_number": "PABITRA/PD/2026/WO-011",
+      "block_name": "ANGUL BLOCK",
+      "return_date": "2026-02-21",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-02-22T07:47:45.306Z",
+      "supervisor_name": "SIBA PRADHAN",
+      "group_name": "MANORANJAN NAYAK",
+      "general_remarks": ""
+    },
+    {
+      "created_at": "2026-02-25T14:46:31.836Z",
+      "scheme_name": "GRID STRENGTHENING SCHEME",
+      "store_id": "BHU2ZR5",
+      "return_id": "RET/2026/012",
+      "institutionId": "PABITRA001",
+      "returned_from": "BARGARH TRANSMISSION CORRIDOR SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NOS.",
+          "qty_returned": 6,
+          "condition": "Good",
+          "amount": 480,
+          "item_id": "05922acf-92bb-4757-8db1-111cd16e0f37",
+          "rate": 80,
+          "item_name": "Danger Board (33000 Volt)"
+        }
+      ],
+      "work_order_number": "PABITRA/TG/2026/WO-012",
+      "block_name": "SAMBALPUR BLOCK",
+      "return_date": "2026-02-25",
+      "warehouse_location": "bhu1",
+      "updated_at": "2026-02-25T14:46:31.836Z",
+      "supervisor_name": "MANOJ KUMAR SAHOO",
+      "group_name": "TRILOCHAN SAHOO",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-02-28T21:45:18.367Z",
+      "scheme_name": "RDSS PHASE-II SCHEME",
+      "store_id": "BWP20LU",
+      "return_id": "RET/2026/013",
+      "institutionId": "PABITRA001",
+      "returned_from": "KESINGA DISTRIBUTION FEEDER SITE",
+      "status": "Pending",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NOS.",
+          "qty_returned": 1,
+          "condition": "Good",
+          "amount": 3500,
+          "item_id": "05b83411-3a47-4203-ae2b-644b0bd26ba4",
+          "rate": 3500,
+          "item_name": "Jointing Kit (95 mmsq outdoor) 33 KV"
+        }
+      ],
+      "work_order_number": "PABITRA/RE/2026/WO-013",
+      "block_name": "KHAPRAKHOL BLOCK",
+      "return_date": "2026-02-28",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-02-28T21:45:18.367Z",
+      "supervisor_name": "RUPESH MOHAPATRA",
+      "group_name": "BASANTA KUMAR",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-03-04T04:44:04.897Z",
+      "scheme_name": "SMART CITY ROADS SCHEME",
+      "store_id": "BHU1ZR4",
+      "return_id": "RET/2026/014",
+      "institutionId": "PABITRA001",
+      "returned_from": "NANDANKANAN APPROACH ROAD SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "KG.",
+          "qty_returned": 2,
+          "condition": "Good",
+          "amount": 240,
+          "item_id": "05ba9fa0-0cbe-409d-8371-113b70a57721",
+          "rate": 120,
+          "item_name": "G I Flat (40 x6) mm"
+        }
+      ],
+      "work_order_number": "PABITRA/UI/2026/WO-014",
+      "block_name": "BHUBANESWAR SOUTH BLOCK",
+      "return_date": "2026-03-03",
+      "warehouse_location": "bhu1",
+      "updated_at": "2026-03-04T04:44:04.897Z",
+      "supervisor_name": "BISWAJIT DASH",
+      "group_name": "DINABANDHU SAHOO",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-03-07T11:42:51.428Z",
+      "scheme_name": "FEEDER AUGMENTATION SCHEME",
+      "store_id": "BWPOTHH",
+      "return_id": "RET/2026/015",
+      "institutionId": "PABITRA001",
+      "returned_from": "BANARPAL INDUSTRIAL SITE",
+      "status": "Draft",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "MTR",
+          "qty_returned": 3,
+          "condition": "Good",
+          "amount": 240,
+          "item_id": "06bd8178-f2c4-48f6-b3ae-3d89bed0bb2e",
+          "rate": 80,
+          "item_name": "2.5 mmsq.  COPPER FLAT Borewel cable"
+        }
+      ],
+      "work_order_number": "PABITRA/PD/2026/WO-015",
+      "block_name": "ANGUL BLOCK",
+      "return_date": "2026-03-07",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-03-07T11:42:51.428Z",
+      "supervisor_name": "NIRANJAN PATRA",
+      "group_name": "RAJESH MOHANTY",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-03-10T18:41:37.959Z",
+      "scheme_name": "GRID STRENGTHENING SCHEME",
+      "store_id": "BHU2ZR5",
+      "return_id": "RET/2026/016",
+      "institutionId": "PABITRA001",
+      "returned_from": "BURLA HIRAKUD DAM SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "",
+          "unit": "NO",
+          "qty_returned": 0,
+          "condition": "Good",
+          "amount": 0,
+          "item_id": "06f7a5d5-cc97-4fd6-b401-543b45b8be2d",
+          "rate": 2800,
+          "item_name": "M.S Tee (160X160X110) mm (1 mtr long)"
+        }
+      ],
+      "work_order_number": "PABITRA/TG/2026/WO-016",
+      "block_name": "SAMBALPUR BLOCK",
+      "return_date": "2026-03-10",
+      "warehouse_location": "bhu1",
+      "updated_at": "2026-03-10T18:41:37.959Z",
+      "supervisor_name": "SUBASH CHANDRA SAHOO",
+      "group_name": "PURNIMA DAS",
+      "general_remarks": ""
+    },
+    {
+      "created_at": "2026-03-14T01:40:24.489Z",
+      "scheme_name": "RDSS PHASE-II SCHEME",
+      "store_id": "BWP20LU",
+      "return_id": "RET/2026/017",
+      "institutionId": "PABITRA001",
+      "returned_from": "LANJIGARH INDUSTRIAL FEEDER SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NO",
+          "qty_returned": 5,
+          "condition": "Good",
+          "amount": 300,
+          "item_id": "0787e27e-e2d7-4320-b349-5ca9ca287c95",
+          "rate": 60,
+          "item_name": "40 mm G.I Bend"
+        }
+      ],
+      "work_order_number": "PABITRA/RE/2026/WO-017",
+      "block_name": "KHAPRAKHOL BLOCK",
+      "return_date": "2026-03-13",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-03-14T01:40:24.489Z",
+      "supervisor_name": "SANJAYA MAHANTY",
+      "group_name": "SARAT CHANDRA",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-03-17T08:39:11.020Z",
+      "scheme_name": "SMART CITY ROADS SCHEME",
+      "store_id": "BHU1ZR4",
+      "return_id": "RET/2026/018",
+      "institutionId": "PABITRA001",
+      "returned_from": "RASULGARH INDUSTRIAL SITE",
+      "status": "Pending",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "MTR",
+          "qty_returned": 6,
+          "condition": "Good",
+          "amount": 600,
+          "item_id": "07971173-17b1-4e36-a5e6-9cadbec1f5e7",
+          "rate": 100,
+          "item_name": "4  mmsq. Copper Flat cable"
+        }
+      ],
+      "work_order_number": "PABITRA/UI/2026/WO-018",
+      "block_name": "BHUBANESWAR SOUTH BLOCK",
+      "return_date": "2026-03-16",
+      "warehouse_location": "bhu1",
+      "updated_at": "2026-03-17T08:39:11.020Z",
+      "supervisor_name": "PRADEEP MAJHI",
+      "group_name": "GAYA GOPAL",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-03-20T15:37:57.551Z",
+      "scheme_name": "FEEDER AUGMENTATION SCHEME",
+      "store_id": "BWPOTHH",
+      "return_id": "RET/2026/019",
+      "institutionId": "PABITRA001",
+      "returned_from": "BOINDA TOWN LT SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NO",
+          "qty_returned": 1,
+          "condition": "Good",
+          "amount": 1160,
+          "item_id": "07a7401f-9b77-4adc-98ac-1cd1056c9673",
+          "rate": 1160,
+          "item_name": "PVC Tee(200X200X200)MM"
+        }
+      ],
+      "work_order_number": "PABITRA/PD/2026/WO-019",
+      "block_name": "ANGUL BLOCK",
+      "return_date": "2026-03-20",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-03-20T15:37:57.551Z",
+      "supervisor_name": "KRUPA SABAR",
+      "group_name": "BENUDHARA",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-03-23T22:36:44.081Z",
+      "scheme_name": "GRID STRENGTHENING SCHEME",
+      "store_id": "BHU2ZR5",
+      "return_id": "RET/2026/020",
+      "institutionId": "PABITRA001",
+      "returned_from": "LAHUNIPARA FOREST GRID SITE",
+      "status": "Draft",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NO",
+          "qty_returned": 2,
+          "condition": "Good",
+          "amount": 1000,
+          "item_id": "089c9601-e905-47a0-bb05-5db3c55b2cfe",
+          "rate": 500,
+          "item_name": "Base frame for Pannel"
+        }
+      ],
+      "work_order_number": "PABITRA/TG/2026/WO-020",
+      "block_name": "SAMBALPUR BLOCK",
+      "return_date": "2026-03-23",
+      "warehouse_location": "bhu1",
+      "updated_at": "2026-03-23T22:36:44.081Z",
+      "supervisor_name": "AMIT SHARMA",
+      "group_name": "UPENDRA NAIK",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-03-27T05:35:30.612Z",
+      "scheme_name": "RDSS PHASE-II SCHEME",
+      "store_id": "BWP20LU",
+      "return_id": "RET/2026/021",
+      "institutionId": "PABITRA001",
+      "returned_from": "MATIABHATA-II OLIC/BW SITE (BLOCK-KHAPRAKHOL)",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "",
+          "unit": "PAIR.",
+          "qty_returned": 0,
+          "condition": "Good",
+          "amount": 0,
+          "item_id": "08bbd582-ec5a-4620-bfc9-555cbac35ac9",
+          "rate": 40,
+          "item_name": "Shackle Bolt"
+        }
+      ],
+      "work_order_number": "PABITRA/RE/2026/WO-021",
+      "block_name": "KHAPRAKHOL BLOCK",
+      "return_date": "2026-03-26",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-03-27T05:35:30.612Z",
+      "supervisor_name": "SIBA PRADHAN",
+      "group_name": "MANORANJAN NAYAK",
+      "general_remarks": ""
+    },
+    {
+      "created_at": "2026-03-30T12:34:17.142Z",
+      "scheme_name": "SMART CITY ROADS SCHEME",
+      "store_id": "BHU1ZR4",
+      "return_id": "RET/2026/022",
+      "institutionId": "PABITRA001",
+      "returned_from": "PATIA IT PARK FEEDER SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "MTR.",
+          "qty_returned": 4,
+          "condition": "Good",
+          "amount": 11200,
+          "item_id": "0917357f-aa85-49ad-b60c-ad01ef2a3eb2",
+          "rate": 2800,
+          "item_name": "400 mmsq. 33 kv 3cr.XLPE Cable"
+        }
+      ],
+      "work_order_number": "PABITRA/UI/2026/WO-022",
+      "block_name": "BHUBANESWAR SOUTH BLOCK",
+      "return_date": "2026-03-30",
+      "warehouse_location": "bhu1",
+      "updated_at": "2026-03-30T12:34:17.142Z",
+      "supervisor_name": "MANOJ KUMAR SAHOO",
+      "group_name": "TRILOCHAN SAHOO",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-04-02T19:33:03.673Z",
+      "scheme_name": "FEEDER AUGMENTATION SCHEME",
+      "store_id": "BWPOTHH",
+      "return_id": "RET/2026/023",
+      "institutionId": "PABITRA001",
+      "returned_from": "PAL-LAHARA MINING SITE",
+      "status": "Pending",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NO",
+          "qty_returned": 5,
+          "condition": "Good",
+          "amount": 600,
+          "item_id": "00024f70-2492-4c72-b4fb-2f600278eb8c",
+          "rate": 120,
+          "item_name": "18  WATT  LED TUBE LIGHT(Bajaj)"
+        }
+      ],
+      "work_order_number": "PABITRA/PD/2026/WO-023",
+      "block_name": "ANGUL BLOCK",
+      "return_date": "2026-04-02",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-04-02T19:33:03.673Z",
+      "supervisor_name": "RUPESH MOHAPATRA",
+      "group_name": "BASANTA KUMAR",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-04-06T02:31:50.204Z",
+      "scheme_name": "GRID STRENGTHENING SCHEME",
+      "store_id": "BHU2ZR5",
+      "return_id": "RET/2026/024",
+      "institutionId": "PABITRA001",
+      "returned_from": "DEBAGARH LINE TERMINATION SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NO",
+          "qty_returned": 6,
+          "condition": "Good",
+          "amount": 74400,
+          "item_id": "00479385-91d6-48fd-84ab-871ffd1dc691",
+          "rate": 12400,
+          "item_name": "9 Mtr Long Octagonal Pole(Bajaj) with fitting with double sword type arm arrangement"
+        }
+      ],
+      "work_order_number": "PABITRA/TG/2026/WO-024",
+      "block_name": "SAMBALPUR BLOCK",
+      "return_date": "2026-04-05",
+      "warehouse_location": "bhu1",
+      "updated_at": "2026-04-06T02:31:50.204Z",
+      "supervisor_name": "BISWAJIT DASH",
+      "group_name": "DINABANDHU SAHOO",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-04-09T09:30:36.734Z",
+      "scheme_name": "RDSS PHASE-II SCHEME",
+      "store_id": "BWP20LU",
+      "return_id": "RET/2026/025",
+      "institutionId": "PABITRA001",
+      "returned_from": "NARLA STREET LIGHT CLUSTER SITE",
+      "status": "Draft",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "SET.",
+          "qty_returned": 1,
+          "condition": "Good",
+          "amount": 220,
+          "item_id": "00778114-05eb-4888-8d1c-3b9f265ba67f",
+          "rate": 220,
+          "item_name": "Pole Clamp for FacedHook (G.I) 9\""
+        }
+      ],
+      "work_order_number": "PABITRA/RE/2026/WO-025",
+      "block_name": "KHAPRAKHOL BLOCK",
+      "return_date": "2026-04-08",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-04-09T09:30:36.734Z",
+      "supervisor_name": "NIRANJAN PATRA",
+      "group_name": "RAJESH MOHANTY",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-04-12T16:29:23.265Z",
+      "scheme_name": "SMART CITY ROADS SCHEME",
+      "store_id": "BHU1ZR4",
+      "return_id": "RET/2026/026",
+      "institutionId": "PABITRA001",
+      "returned_from": "JAGAMARA SQUARE SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "",
+          "unit": "NOS.",
+          "qty_returned": 0,
+          "condition": "Good",
+          "amount": 0,
+          "item_id": "00b5a8a1-9445-453f-a8fd-24a1ed133176",
+          "rate": 100,
+          "item_name": "H T Stay plate"
+        }
+      ],
+      "work_order_number": "PABITRA/UI/2026/WO-026",
+      "block_name": "BHUBANESWAR SOUTH BLOCK",
+      "return_date": "2026-04-12",
+      "warehouse_location": "bhu1",
+      "updated_at": "2026-04-12T16:29:23.265Z",
+      "supervisor_name": "SUBASH CHANDRA SAHOO",
+      "group_name": "PURNIMA DAS",
+      "general_remarks": ""
+    },
+    {
+      "created_at": "2026-04-15T23:28:09.795Z",
+      "scheme_name": "FEEDER AUGMENTATION SCHEME",
+      "store_id": "BWPOTHH",
+      "return_id": "RET/2026/027",
+      "institutionId": "PABITRA001",
+      "returned_from": "KANIHA GRID SUBSTATION SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NOS.",
+          "qty_returned": 3,
+          "condition": "Good",
+          "amount": 1800,
+          "item_id": "011b6467-040e-4e15-9c68-0730f3f4259c",
+          "rate": 600,
+          "item_name": "11 KV ''T'' Channel"
+        }
+      ],
+      "work_order_number": "PABITRA/PD/2026/WO-027",
+      "block_name": "ANGUL BLOCK",
+      "return_date": "2026-04-15",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-04-15T23:28:09.795Z",
+      "supervisor_name": "SANJAYA MAHANTY",
+      "group_name": "SARAT CHANDRA",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-04-19T06:26:56.326Z",
+      "scheme_name": "GRID STRENGTHENING SCHEME",
+      "store_id": "BHU2ZR5",
+      "return_id": "RET/2026/028",
+      "institutionId": "PABITRA001",
+      "returned_from": "PADMAPUR EAST GRID SITE",
+      "status": "Pending",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NOS.",
+          "qty_returned": 4,
+          "condition": "Good",
+          "amount": 440,
+          "item_id": "0146bac6-829d-4b06-974e-360f501eb587",
+          "rate": 110,
+          "item_name": "Suspension clamp"
+        }
+      ],
+      "work_order_number": "PABITRA/TG/2026/WO-028",
+      "block_name": "SAMBALPUR BLOCK",
+      "return_date": "2026-04-18",
+      "warehouse_location": "bhu1",
+      "updated_at": "2026-04-19T06:26:56.326Z",
+      "supervisor_name": "PRADEEP MAJHI",
+      "group_name": "GAYA GOPAL",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-04-22T13:25:42.857Z",
+      "scheme_name": "RDSS PHASE-II SCHEME",
+      "store_id": "BWP20LU",
+      "return_id": "RET/2026/029",
+      "institutionId": "PABITRA001",
+      "returned_from": "KOKSARA AGGREGATION SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NO.",
+          "qty_returned": 5,
+          "condition": "Good",
+          "amount": 500,
+          "item_id": "01633fe0-9eea-4a81-baf0-5c25ed40c5c7",
+          "rate": 100,
+          "item_name": "6.AMP SOCKET(ANCHOR)"
+        }
+      ],
+      "work_order_number": "PABITRA/RE/2026/WO-029",
+      "block_name": "KHAPRAKHOL BLOCK",
+      "return_date": "2026-04-22",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-04-22T13:25:42.857Z",
+      "supervisor_name": "KRUPA SABAR",
+      "group_name": "BENUDHARA",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-04-25T20:24:29.387Z",
+      "scheme_name": "SMART CITY ROADS SCHEME",
+      "store_id": "BHU1ZR4",
+      "return_id": "RET/2026/030",
+      "institutionId": "PABITRA001",
+      "returned_from": "BARANG CANAL ROAD SITE",
+      "status": "Draft",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NO.",
+          "qty_returned": 6,
+          "condition": "Good",
+          "amount": 60,
+          "item_id": "0242ac41-6266-4cab-aed6-31e2be0538ab",
+          "rate": 10,
+          "item_name": "PVC TAPE"
+        }
+      ],
+      "work_order_number": "PABITRA/UI/2026/WO-030",
+      "block_name": "BHUBANESWAR SOUTH BLOCK",
+      "return_date": "2026-04-25",
+      "warehouse_location": "bhu1",
+      "updated_at": "2026-04-25T20:24:29.387Z",
+      "supervisor_name": "AMIT SHARMA",
+      "group_name": "UPENDRA NAIK",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-04-29T03:23:15.918Z",
+      "scheme_name": "FEEDER AUGMENTATION SCHEME",
+      "store_id": "BWPOTHH",
+      "return_id": "RET/2026/031",
+      "institutionId": "PABITRA001",
+      "returned_from": "ANGUL STEEL TOWN FEEDER SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "",
+          "unit": "NO.",
+          "qty_returned": 0,
+          "condition": "Good",
+          "amount": 0,
+          "item_id": "024e0d4f-93e2-4a87-8efd-2158fdf992fb",
+          "rate": 140,
+          "item_name": "6. AMP MCB (ANCHOR)"
+        }
+      ],
+      "work_order_number": "PABITRA/PD/2026/WO-031",
+      "block_name": "ANGUL BLOCK",
+      "return_date": "2026-04-28",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-04-29T03:23:15.918Z",
+      "supervisor_name": "SIBA PRADHAN",
+      "group_name": "MANORANJAN NAYAK",
+      "general_remarks": ""
+    },
+    {
+      "created_at": "2026-05-02T10:22:02.448Z",
+      "scheme_name": "GRID STRENGTHENING SCHEME",
+      "store_id": "BHU2ZR5",
+      "return_id": "RET/2026/032",
+      "institutionId": "PABITRA001",
+      "returned_from": "BARGARH TRANSMISSION CORRIDOR SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NO.",
+          "qty_returned": 2,
+          "condition": "Good",
+          "amount": 24,
+          "item_id": "0299016f-460e-4ec0-a2af-6ff2974cee02",
+          "rate": 12,
+          "item_name": "6 MODULAR BOX"
+        }
+      ],
+      "work_order_number": "PABITRA/TG/2026/WO-032",
+      "block_name": "SAMBALPUR BLOCK",
+      "return_date": "2026-05-01",
+      "warehouse_location": "bhu1",
+      "updated_at": "2026-05-02T10:22:02.448Z",
+      "supervisor_name": "MANOJ KUMAR SAHOO",
+      "group_name": "TRILOCHAN SAHOO",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-05-05T17:20:48.979Z",
+      "scheme_name": "RDSS PHASE-II SCHEME",
+      "store_id": "BWP20LU",
+      "return_id": "RET/2026/033",
+      "institutionId": "PABITRA001",
+      "returned_from": "KESINGA DISTRIBUTION FEEDER SITE",
+      "status": "Pending",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NOS.",
+          "qty_returned": 3,
+          "condition": "Good",
+          "amount": 600,
+          "item_id": "03def83d-c545-4912-93b7-ed41ca4b77b2",
+          "rate": 200,
+          "item_name": "63 Amp Kit Kat fuse"
+        }
+      ],
+      "work_order_number": "PABITRA/RE/2026/WO-033",
+      "block_name": "KHAPRAKHOL BLOCK",
+      "return_date": "2026-05-05",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-05-05T17:20:48.979Z",
+      "supervisor_name": "RUPESH MOHAPATRA",
+      "group_name": "BASANTA KUMAR",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-05-09T00:19:35.510Z",
+      "scheme_name": "SMART CITY ROADS SCHEME",
+      "store_id": "BHU1ZR4",
+      "return_id": "RET/2026/034",
+      "institutionId": "PABITRA001",
+      "returned_from": "NANDANKANAN APPROACH ROAD SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NOS.",
+          "qty_returned": 4,
+          "condition": "Good",
+          "amount": 1400,
+          "item_id": "041c18d2-bc8c-4a61-97ca-67b0f768fcd9",
+          "rate": 350,
+          "item_name": "33 kv polymer pin"
+        }
+      ],
+      "work_order_number": "PABITRA/UI/2026/WO-034",
+      "block_name": "BHUBANESWAR SOUTH BLOCK",
+      "return_date": "2026-05-08",
+      "warehouse_location": "bhu1",
+      "updated_at": "2026-05-09T00:19:35.510Z",
+      "supervisor_name": "BISWAJIT DASH",
+      "group_name": "DINABANDHU SAHOO",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-05-12T07:18:22.040Z",
+      "scheme_name": "FEEDER AUGMENTATION SCHEME",
+      "store_id": "BWPOTHH",
+      "return_id": "RET/2026/035",
+      "institutionId": "PABITRA001",
+      "returned_from": "BANARPAL INDUSTRIAL SITE",
+      "status": "Draft",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "MTR",
+          "qty_returned": 5,
+          "condition": "Good",
+          "amount": 5000,
+          "item_id": "0496f9c3-4104-4338-897b-7298b1758d14",
+          "rate": 1000,
+          "item_name": "MS Pipe (100 mm -20 Ft. long)"
+        }
+      ],
+      "work_order_number": "PABITRA/PD/2026/WO-035",
+      "block_name": "ANGUL BLOCK",
+      "return_date": "2026-05-11",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-05-12T07:18:22.040Z",
+      "supervisor_name": "NIRANJAN PATRA",
+      "group_name": "RAJESH MOHANTY",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-05-15T14:17:08.571Z",
+      "scheme_name": "GRID STRENGTHENING SCHEME",
+      "store_id": "BHU2ZR5",
+      "return_id": "RET/2026/036",
+      "institutionId": "PABITRA001",
+      "returned_from": "BURLA HIRAKUD DAM SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "",
+          "unit": "NOS.",
+          "qty_returned": 0,
+          "condition": "Good",
+          "amount": 0,
+          "item_id": "05922acf-92bb-4757-8db1-111cd16e0f37",
+          "rate": 80,
+          "item_name": "Danger Board (33000 Volt)"
+        }
+      ],
+      "work_order_number": "PABITRA/TG/2026/WO-036",
+      "block_name": "SAMBALPUR BLOCK",
+      "return_date": "2026-05-15",
+      "warehouse_location": "bhu1",
+      "updated_at": "2026-05-15T14:17:08.571Z",
+      "supervisor_name": "SUBASH CHANDRA SAHOO",
+      "group_name": "PURNIMA DAS",
+      "general_remarks": ""
+    },
+    {
+      "created_at": "2026-05-18T21:15:55.102Z",
+      "scheme_name": "RDSS PHASE-II SCHEME",
+      "store_id": "BWP20LU",
+      "return_id": "RET/2026/037",
+      "institutionId": "PABITRA001",
+      "returned_from": "LANJIGARH INDUSTRIAL FEEDER SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NOS.",
+          "qty_returned": 1,
+          "condition": "Good",
+          "amount": 3500,
+          "item_id": "05b83411-3a47-4203-ae2b-644b0bd26ba4",
+          "rate": 3500,
+          "item_name": "Jointing Kit (95 mmsq outdoor) 33 KV"
+        }
+      ],
+      "work_order_number": "PABITRA/RE/2026/WO-037",
+      "block_name": "KHAPRAKHOL BLOCK",
+      "return_date": "2026-05-18",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-05-18T21:15:55.102Z",
+      "supervisor_name": "SANJAYA MAHANTY",
+      "group_name": "SARAT CHANDRA",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-05-22T04:14:41.632Z",
+      "scheme_name": "SMART CITY ROADS SCHEME",
+      "store_id": "BHU1ZR4",
+      "return_id": "RET/2026/038",
+      "institutionId": "PABITRA001",
+      "returned_from": "RASULGARH INDUSTRIAL SITE",
+      "status": "Pending",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "KG.",
+          "qty_returned": 2,
+          "condition": "Good",
+          "amount": 240,
+          "item_id": "05ba9fa0-0cbe-409d-8371-113b70a57721",
+          "rate": 120,
+          "item_name": "G I Flat (40 x6) mm"
+        }
+      ],
+      "work_order_number": "PABITRA/UI/2026/WO-038",
+      "block_name": "BHUBANESWAR SOUTH BLOCK",
+      "return_date": "2026-05-21",
+      "warehouse_location": "bhu1",
+      "updated_at": "2026-05-22T04:14:41.632Z",
+      "supervisor_name": "PRADEEP MAJHI",
+      "group_name": "GAYA GOPAL",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-05-25T11:13:28.163Z",
+      "scheme_name": "FEEDER AUGMENTATION SCHEME",
+      "store_id": "BWPOTHH",
+      "return_id": "RET/2026/039",
+      "institutionId": "PABITRA001",
+      "returned_from": "BOINDA TOWN LT SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "MTR",
+          "qty_returned": 3,
+          "condition": "Good",
+          "amount": 240,
+          "item_id": "06bd8178-f2c4-48f6-b3ae-3d89bed0bb2e",
+          "rate": 80,
+          "item_name": "2.5 mmsq.  COPPER FLAT Borewel cable"
+        }
+      ],
+      "work_order_number": "PABITRA/PD/2026/WO-039",
+      "block_name": "ANGUL BLOCK",
+      "return_date": "2026-05-24",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-05-25T11:13:28.163Z",
+      "supervisor_name": "KRUPA SABAR",
+      "group_name": "BENUDHARA",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-05-28T18:12:14.693Z",
+      "scheme_name": "GRID STRENGTHENING SCHEME",
+      "store_id": "BHU2ZR5",
+      "return_id": "RET/2026/040",
+      "institutionId": "PABITRA001",
+      "returned_from": "LAHUNIPARA FOREST GRID SITE",
+      "status": "Draft",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NO",
+          "qty_returned": 4,
+          "condition": "Good",
+          "amount": 11200,
+          "item_id": "06f7a5d5-cc97-4fd6-b401-543b45b8be2d",
+          "rate": 2800,
+          "item_name": "M.S Tee (160X160X110) mm (1 mtr long)"
+        }
+      ],
+      "work_order_number": "PABITRA/TG/2026/WO-040",
+      "block_name": "SAMBALPUR BLOCK",
+      "return_date": "2026-05-28",
+      "warehouse_location": "bhu1",
+      "updated_at": "2026-05-28T18:12:14.693Z",
+      "supervisor_name": "AMIT SHARMA",
+      "group_name": "UPENDRA NAIK",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-06-01T01:11:01.224Z",
+      "scheme_name": "RDSS PHASE-II SCHEME",
+      "store_id": "BWP20LU",
+      "return_id": "RET/2026/041",
+      "institutionId": "PABITRA001",
+      "returned_from": "MATIABHATA-II OLIC/BW SITE (BLOCK-KHAPRAKHOL)",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "",
+          "unit": "NO",
+          "qty_returned": 0,
+          "condition": "Good",
+          "amount": 0,
+          "item_id": "0787e27e-e2d7-4320-b349-5ca9ca287c95",
+          "rate": 60,
+          "item_name": "40 mm G.I Bend"
+        }
+      ],
+      "work_order_number": "PABITRA/RE/2026/WO-041",
+      "block_name": "KHAPRAKHOL BLOCK",
+      "return_date": "2026-05-31",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-06-01T01:11:01.224Z",
+      "supervisor_name": "SIBA PRADHAN",
+      "group_name": "MANORANJAN NAYAK",
+      "general_remarks": ""
+    },
+    {
+      "created_at": "2026-06-04T08:09:47.755Z",
+      "scheme_name": "SMART CITY ROADS SCHEME",
+      "store_id": "BHU1ZR4",
+      "return_id": "RET/2026/042",
+      "institutionId": "PABITRA001",
+      "returned_from": "PATIA IT PARK FEEDER SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "MTR",
+          "qty_returned": 6,
+          "condition": "Good",
+          "amount": 600,
+          "item_id": "07971173-17b1-4e36-a5e6-9cadbec1f5e7",
+          "rate": 100,
+          "item_name": "4  mmsq. Copper Flat cable"
+        }
+      ],
+      "work_order_number": "PABITRA/UI/2026/WO-042",
+      "block_name": "BHUBANESWAR SOUTH BLOCK",
+      "return_date": "2026-06-03",
+      "warehouse_location": "bhu1",
+      "updated_at": "2026-06-04T08:09:47.755Z",
+      "supervisor_name": "MANOJ KUMAR SAHOO",
+      "group_name": "TRILOCHAN SAHOO",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-06-07T15:08:34.285Z",
+      "scheme_name": "FEEDER AUGMENTATION SCHEME",
+      "store_id": "BWPOTHH",
+      "return_id": "RET/2026/043",
+      "institutionId": "PABITRA001",
+      "returned_from": "PAL-LAHARA MINING SITE",
+      "status": "Pending",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NO",
+          "qty_returned": 1,
+          "condition": "Good",
+          "amount": 1160,
+          "item_id": "07a7401f-9b77-4adc-98ac-1cd1056c9673",
+          "rate": 1160,
+          "item_name": "PVC Tee(200X200X200)MM"
+        }
+      ],
+      "work_order_number": "PABITRA/PD/2026/WO-043",
+      "block_name": "ANGUL BLOCK",
+      "return_date": "2026-06-07",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-06-07T15:08:34.285Z",
+      "supervisor_name": "RUPESH MOHAPATRA",
+      "group_name": "BASANTA KUMAR",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-06-10T22:07:20.816Z",
+      "scheme_name": "GRID STRENGTHENING SCHEME",
+      "store_id": "BHU2ZR5",
+      "return_id": "RET/2026/044",
+      "institutionId": "PABITRA001",
+      "returned_from": "DEBAGARH LINE TERMINATION SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NO",
+          "qty_returned": 2,
+          "condition": "Good",
+          "amount": 1000,
+          "item_id": "089c9601-e905-47a0-bb05-5db3c55b2cfe",
+          "rate": 500,
+          "item_name": "Base frame for Pannel"
+        }
+      ],
+      "work_order_number": "PABITRA/TG/2026/WO-044",
+      "block_name": "SAMBALPUR BLOCK",
+      "return_date": "2026-06-10",
+      "warehouse_location": "bhu1",
+      "updated_at": "2026-06-10T22:07:20.816Z",
+      "supervisor_name": "BISWAJIT DASH",
+      "group_name": "DINABANDHU SAHOO",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-06-14T05:06:07.346Z",
+      "scheme_name": "RDSS PHASE-II SCHEME",
+      "store_id": "BWP20LU",
+      "return_id": "RET/2026/045",
+      "institutionId": "PABITRA001",
+      "returned_from": "NARLA STREET LIGHT CLUSTER SITE",
+      "status": "Draft",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "PAIR.",
+          "qty_returned": 3,
+          "condition": "Good",
+          "amount": 120,
+          "item_id": "08bbd582-ec5a-4620-bfc9-555cbac35ac9",
+          "rate": 40,
+          "item_name": "Shackle Bolt"
+        }
+      ],
+      "work_order_number": "PABITRA/RE/2026/WO-045",
+      "block_name": "KHAPRAKHOL BLOCK",
+      "return_date": "2026-06-13",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-06-14T05:06:07.346Z",
+      "supervisor_name": "NIRANJAN PATRA",
+      "group_name": "RAJESH MOHANTY",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-06-17T12:04:53.877Z",
+      "scheme_name": "SMART CITY ROADS SCHEME",
+      "store_id": "BHU1ZR4",
+      "return_id": "RET/2026/046",
+      "institutionId": "PABITRA001",
+      "returned_from": "JAGAMARA SQUARE SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "",
+          "unit": "MTR.",
+          "qty_returned": 0,
+          "condition": "Good",
+          "amount": 0,
+          "item_id": "0917357f-aa85-49ad-b60c-ad01ef2a3eb2",
+          "rate": 2800,
+          "item_name": "400 mmsq. 33 kv 3cr.XLPE Cable"
+        }
+      ],
+      "work_order_number": "PABITRA/UI/2026/WO-046",
+      "block_name": "BHUBANESWAR SOUTH BLOCK",
+      "return_date": "2026-06-16",
+      "warehouse_location": "bhu1",
+      "updated_at": "2026-06-17T12:04:53.877Z",
+      "supervisor_name": "SUBASH CHANDRA SAHOO",
+      "group_name": "PURNIMA DAS",
+      "general_remarks": ""
+    },
+    {
+      "created_at": "2026-06-20T19:03:40.408Z",
+      "scheme_name": "FEEDER AUGMENTATION SCHEME",
+      "store_id": "BWPOTHH",
+      "return_id": "RET/2026/047",
+      "institutionId": "PABITRA001",
+      "returned_from": "KANIHA GRID SUBSTATION SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NO",
+          "qty_returned": 5,
+          "condition": "Good",
+          "amount": 600,
+          "item_id": "00024f70-2492-4c72-b4fb-2f600278eb8c",
+          "rate": 120,
+          "item_name": "18  WATT  LED TUBE LIGHT(Bajaj)"
+        }
+      ],
+      "work_order_number": "PABITRA/PD/2026/WO-047",
+      "block_name": "ANGUL BLOCK",
+      "return_date": "2026-06-20",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-06-20T19:03:40.408Z",
+      "supervisor_name": "SANJAYA MAHANTY",
+      "group_name": "SARAT CHANDRA",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-06-24T02:02:26.938Z",
+      "scheme_name": "GRID STRENGTHENING SCHEME",
+      "store_id": "BHU2ZR5",
+      "return_id": "RET/2026/048",
+      "institutionId": "PABITRA001",
+      "returned_from": "PADMAPUR EAST GRID SITE",
+      "status": "Pending",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NO",
+          "qty_returned": 6,
+          "condition": "Good",
+          "amount": 74400,
+          "item_id": "00479385-91d6-48fd-84ab-871ffd1dc691",
+          "rate": 12400,
+          "item_name": "9 Mtr Long Octagonal Pole(Bajaj) with fitting with double sword type arm arrangement"
+        }
+      ],
+      "work_order_number": "PABITRA/TG/2026/WO-048",
+      "block_name": "SAMBALPUR BLOCK",
+      "return_date": "2026-06-23",
+      "warehouse_location": "bhu1",
+      "updated_at": "2026-06-24T02:02:26.938Z",
+      "supervisor_name": "PRADEEP MAJHI",
+      "group_name": "GAYA GOPAL",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-06-27T09:01:13.469Z",
+      "scheme_name": "RDSS PHASE-II SCHEME",
+      "store_id": "BWP20LU",
+      "return_id": "RET/2026/049",
+      "institutionId": "PABITRA001",
+      "returned_from": "KOKSARA AGGREGATION SITE",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "SET.",
+          "qty_returned": 1,
+          "condition": "Good",
+          "amount": 220,
+          "item_id": "00778114-05eb-4888-8d1c-3b9f265ba67f",
+          "rate": 220,
+          "item_name": "Pole Clamp for FacedHook (G.I) 9\""
+        }
+      ],
+      "work_order_number": "PABITRA/RE/2026/WO-049",
+      "block_name": "KHAPRAKHOL BLOCK",
+      "return_date": "2026-06-26",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-06-27T09:01:13.469Z",
+      "supervisor_name": "KRUPA SABAR",
+      "group_name": "BENUDHARA",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-06-30T16:00:00.000Z",
+      "scheme_name": "SMART CITY ROADS SCHEME",
+      "store_id": "BHU1ZR4",
+      "return_id": "RET/2026/050",
+      "institutionId": "PABITRA001",
+      "returned_from": "BARANG CANAL ROAD SITE",
+      "status": "Draft",
+      "materials": [
+        {
+          "reason": "EXCESS MATERIAL AT SITE",
+          "unit": "NOS.",
+          "qty_returned": 2,
+          "condition": "Good",
+          "amount": 200,
+          "item_id": "00b5a8a1-9445-453f-a8fd-24a1ed133176",
+          "rate": 100,
+          "item_name": "H T Stay plate"
+        }
+      ],
+      "work_order_number": "PABITRA/UI/2026/WO-050",
+      "block_name": "BHUBANESWAR SOUTH BLOCK",
+      "return_date": "2026-06-30",
+      "warehouse_location": "bhu1",
+      "updated_at": "2026-06-30T16:00:00.000Z",
+      "supervisor_name": "AMIT SHARMA",
+      "group_name": "UPENDRA NAIK",
+      "general_remarks": "RETURNED EXCESS STOCK FROM SITE"
+    },
+    {
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "scheme_name": "OLIC BOREWELL",
+      "store_id": "BWP6YVH",
+      "return_id": "RET/2026/2701-01",
+      "institutionId": "PABITRA001",
+      "returned_from": "BALANGIR",
+      "status": "draft",
+      "materials": [
+        {
+          "reason": "",
+          "unit": "SET.",
+          "qty_returned": 0,
+          "condition": "Good",
+          "amount": 0,
+          "item_id": "00778114-05eb-4888-8d1c-3b9f265ba67f",
+          "rate": 220,
+          "item_name": "Pole Clamp for FacedHook (G.I) 9\""
+        }
+      ],
+      "work_order_number": "3084",
+      "block_name": "BELPADA,KHAPRAKHOL,PATNAGARH",
+      "return_date": "2026-06-17",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "supervisor_name": "SANJAYA MAHANTY",
+      "group_name": "GAYA GOPAL"
+    },
+    {
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "scheme_name": "OLIC BOREWELL",
+      "store_id": "BWP6YVH",
+      "return_id": "RET/2026/2701-02",
+      "institutionId": "PABITRA001",
+      "returned_from": "BALANGIR",
+      "status": "pending",
+      "materials": [
+        {
+          "reason": "",
+          "unit": "NOS.",
+          "qty_returned": 0,
+          "condition": "Good",
+          "amount": 0,
+          "item_id": "00b5a8a1-9445-453f-a8fd-24a1ed133176",
+          "rate": 100,
+          "item_name": "H T Stay plate"
+        }
+      ],
+      "work_order_number": "3084",
+      "block_name": "BELPADA,KHAPRAKHOL,PATNAGARH",
+      "return_date": "2026-06-17",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "supervisor_name": "SANJAYA MAHANTY",
+      "group_name": "GAYA GOPAL"
+    },
+    {
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "scheme_name": "OLIC BOREWELL",
+      "store_id": "BWP6YVH",
+      "return_id": "RET/2026/2701-03",
+      "institutionId": "PABITRA001",
+      "returned_from": "BALANGIR",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "Excess material at site",
+          "unit": "SET.",
+          "qty_returned": 2,
+          "condition": "Good",
+          "amount": 440,
+          "item_id": "00778114-05eb-4888-8d1c-3b9f265ba67f",
+          "rate": 220,
+          "item_name": "Pole Clamp for FacedHook (G.I) 9\""
+        }
+      ],
+      "work_order_number": "3084",
+      "block_name": "BELPADA,KHAPRAKHOL,PATNAGARH",
+      "return_date": "2026-06-17",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "supervisor_name": "SANJAYA MAHANTY",
+      "group_name": "GAYA GOPAL"
+    },
+    {
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "scheme_name": "OLIC BOREWELL",
+      "store_id": "BWP6YVH",
+      "return_id": "RET/2026/2701-04",
+      "institutionId": "PABITRA001",
+      "returned_from": "BALANGIR",
+      "status": "Cancelled",
+      "materials": [
+        {
+          "reason": "",
+          "unit": "NOS.",
+          "qty_returned": 0,
+          "condition": "Good",
+          "amount": 0,
+          "item_id": "011b6467-040e-4e15-9c68-0730f3f4259c",
+          "rate": 600,
+          "item_name": "11 KV ''T'' Channel"
+        }
+      ],
+      "work_order_number": "3084",
+      "block_name": "BELPADA,KHAPRAKHOL,PATNAGARH",
+      "return_date": "2026-06-17",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "supervisor_name": "SANJAYA MAHANTY",
+      "group_name": "GAYA GOPAL"
+    },
+    {
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "scheme_name": "OLIC/RL",
+      "store_id": "BWP6YVH",
+      "return_id": "RET/2026/2801-01",
+      "institutionId": "PABITRA001",
+      "returned_from": "ADRI",
+      "status": "draft",
+      "materials": [
+        {
+          "reason": "",
+          "unit": "NOS.",
+          "qty_returned": 0,
+          "condition": "Good",
+          "amount": 0,
+          "item_id": "05b83411-3a47-4203-ae2b-644b0bd26ba4",
+          "rate": 3500,
+          "item_name": "Jointing Kit (95 mmsq outdoor) 33 KV"
+        }
+      ],
+      "work_order_number": "3164",
+      "block_name": "TH.RAMPUR KALAHANDI",
+      "return_date": "2026-06-17",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "supervisor_name": "AMIT SHARMA",
+      "group_name": "MANORANJAN NAYAK"
+    },
+    {
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "scheme_name": "OLIC/RL",
+      "store_id": "BWP6YVH",
+      "return_id": "RET/2026/2801-02",
+      "institutionId": "PABITRA001",
+      "returned_from": "ADRI",
+      "status": "pending",
+      "materials": [
+        {
+          "reason": "",
+          "unit": "KG.",
+          "qty_returned": 0,
+          "condition": "Good",
+          "amount": 0,
+          "item_id": "05ba9fa0-0cbe-409d-8371-113b70a57721",
+          "rate": 120,
+          "item_name": "G I Flat (40 x6) mm"
+        }
+      ],
+      "work_order_number": "3164",
+      "block_name": "TH.RAMPUR KALAHANDI",
+      "return_date": "2026-06-17",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "supervisor_name": "AMIT SHARMA",
+      "group_name": "MANORANJAN NAYAK"
+    },
+    {
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "scheme_name": "OLIC/RL",
+      "store_id": "BWP6YVH",
+      "return_id": "RET/2026/2801-03",
+      "institutionId": "PABITRA001",
+      "returned_from": "ADRI",
+      "status": "Returned",
+      "materials": [
+        {
+          "reason": "Excess material at site",
+          "unit": "NOS.",
+          "qty_returned": 2,
+          "condition": "Good",
+          "amount": 7000,
+          "item_id": "05b83411-3a47-4203-ae2b-644b0bd26ba4",
+          "rate": 3500,
+          "item_name": "Jointing Kit (95 mmsq outdoor) 33 KV"
+        }
+      ],
+      "work_order_number": "3164",
+      "block_name": "TH.RAMPUR KALAHANDI",
+      "return_date": "2026-06-17",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "supervisor_name": "AMIT SHARMA",
+      "group_name": "MANORANJAN NAYAK"
+    },
+    {
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "scheme_name": "OLIC/RL",
+      "store_id": "BWP6YVH",
+      "return_id": "RET/2026/2801-04",
+      "institutionId": "PABITRA001",
+      "returned_from": "ADRI",
+      "status": "Cancelled",
+      "materials": [
+        {
+          "reason": "",
+          "unit": "MTR",
+          "qty_returned": 0,
+          "condition": "Good",
+          "amount": 0,
+          "item_id": "06bd8178-f2c4-48f6-b3ae-3d89bed0bb2e",
+          "rate": 80,
+          "item_name": "2.5 mmsq.  COPPER FLAT Borewel cable"
+        }
+      ],
+      "work_order_number": "3164",
+      "block_name": "TH.RAMPUR KALAHANDI",
+      "return_date": "2026-06-17",
+      "warehouse_location": "bwp1",
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "supervisor_name": "AMIT SHARMA",
+      "group_name": "MANORANJAN NAYAK"
     }
   ]
 }

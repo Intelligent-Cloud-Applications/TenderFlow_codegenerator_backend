@@ -82,6 +82,14 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const profilePicture =
       typeof body.profile_picture === 'string' ? body.profile_picture.trim() : undefined;
     const access = Array.isArray(body.access) ? body.access : [];
+    const allowedLocationsRaw = Array.isArray(parsed.allowedLocations)
+      ? parsed.allowedLocations
+      : Array.isArray(body.allowed_locations)
+        ? body.allowed_locations
+        : [];
+    const allowedLocations = allowedLocationsRaw
+      .filter((entry): entry is string => typeof entry === 'string' && entry.trim().length > 0)
+      .map((entry) => entry.trim());
     // Reference flow uses `password`; keep backward compat with `temporaryPassword`.
     const providedPassword =
       (typeof body.password === 'string' ? body.password.trim() : undefined) ??
@@ -240,6 +248,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       profile_picture: profilePicture,
       profilePicture,
       access,
+      allowedLocations,
+      allowed_locations: allowedLocations,
       role,
       created_at: typeof body.created_at === 'string' ? body.created_at : now,
       updated_at: now,

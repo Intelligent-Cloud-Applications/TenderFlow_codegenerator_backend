@@ -1,7 +1,7 @@
 {
   "tableName": "beta_tenderflow_vendors",
-  "totalCount": 1,
-  "institutionCount": 1,
+  "totalCount": 6,
+  "institutionCount": 6,
   "fieldNames": [
     "address",
     "contact_number",
@@ -16,28 +16,105 @@
   "duplicateFields": [],
   "sampleItems": [
     {
-      "updated_at": "2026-06-24T01:19:21.424Z",
-      "gst_number": "21AAAAA0000A1Z5",
-      "created_at": "2026-06-24T01:19:21.424Z",
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "gst_number": "2127AAA0000A1Z5",
+      "created_at": "2026-07-04T14:52:30.530Z",
       "institutionId": "PABITRA001",
-      "address": "Plot 12, Industrial Area, Bhawanipatna",
+      "address": "KALAHANDI DISTRICT",
       "contact_number": "9876543210",
-      "vendor_name": "Seed Electricals Pvt Ltd",
-      "email": "vendor@seed-test.local",
-      "vendor_id": "SEED-VENDOR-001"
+      "vendor_name": "GCEK TRADERS",
+      "email": "accounts@gcektraders.in",
+      "vendor_id": "VENDOR-1774681581619-GU341BC8"
+    },
+    {
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "gst_number": "2127AAA0000A1Z5",
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "institutionId": "PABITRA001",
+      "address": "KALAHANDI DISTRICT",
+      "contact_number": "9876543210",
+      "vendor_name": "CHHAYA SUPPLIERS",
+      "email": "accounts@chhayasuppliers.in",
+      "vendor_id": "VENDOR-1774683596255-LE10ZP53"
+    },
+    {
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "gst_number": "2127AAA0000A1Z5",
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "institutionId": "PABITRA001",
+      "address": "KALAHANDI DISTRICT",
+      "contact_number": "9876543210",
+      "vendor_name": "ODISHA ELECTRICALS",
+      "email": "accounts@odishaelectricals.in",
+      "vendor_id": "VENDOR-1774684001000-AB12CD34"
     }
   ],
   "items": [
     {
-      "updated_at": "2026-06-24T01:19:21.424Z",
-      "gst_number": "21AAAAA0000A1Z5",
-      "created_at": "2026-06-24T01:19:21.424Z",
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "gst_number": "2127AAA0000A1Z5",
+      "created_at": "2026-07-04T14:52:30.530Z",
       "institutionId": "PABITRA001",
-      "address": "Plot 12, Industrial Area, Bhawanipatna",
+      "address": "KALAHANDI DISTRICT",
       "contact_number": "9876543210",
-      "vendor_name": "Seed Electricals Pvt Ltd",
-      "email": "vendor@seed-test.local",
-      "vendor_id": "SEED-VENDOR-001"
+      "vendor_name": "GCEK TRADERS",
+      "email": "accounts@gcektraders.in",
+      "vendor_id": "VENDOR-1774681581619-GU341BC8"
+    },
+    {
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "gst_number": "2127AAA0000A1Z5",
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "institutionId": "PABITRA001",
+      "address": "KALAHANDI DISTRICT",
+      "contact_number": "9876543210",
+      "vendor_name": "CHHAYA SUPPLIERS",
+      "email": "accounts@chhayasuppliers.in",
+      "vendor_id": "VENDOR-1774683596255-LE10ZP53"
+    },
+    {
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "gst_number": "2127AAA0000A1Z5",
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "institutionId": "PABITRA001",
+      "address": "KALAHANDI DISTRICT",
+      "contact_number": "9876543210",
+      "vendor_name": "ODISHA ELECTRICALS",
+      "email": "accounts@odishaelectricals.in",
+      "vendor_id": "VENDOR-1774684001000-AB12CD34"
+    },
+    {
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "gst_number": "2128AAA0000A1Z5",
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "institutionId": "PABITRA001",
+      "address": "KALAHANDI DISTRICT",
+      "contact_number": "9876543210",
+      "vendor_name": "KALAHANDI HARDWARE MART",
+      "email": "accounts@kalahandihardwaremart.in",
+      "vendor_id": "VENDOR-1774685002000-EF56GH78"
+    },
+    {
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "gst_number": "2128AAA0000A1Z5",
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "institutionId": "PABITRA001",
+      "address": "KALAHANDI DISTRICT",
+      "contact_number": "9876543210",
+      "vendor_name": "BHUBANESWAR CIVIL STORES",
+      "email": "accounts@bhubaneswarcivilstores.in",
+      "vendor_id": "VENDOR-1774686003000-IJ90KL12"
+    },
+    {
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "gst_number": "2128AAA0000A1Z5",
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "institutionId": "PABITRA001",
+      "address": "KALAHANDI DISTRICT",
+      "contact_number": "9876543210",
+      "vendor_name": "SAMBALPUR GRID SUPPLIES",
+      "email": "accounts@sambalpurgridsupplies.in",
+      "vendor_id": "VENDOR-1774687004000-MN34OP56"
     }
   ]
 }

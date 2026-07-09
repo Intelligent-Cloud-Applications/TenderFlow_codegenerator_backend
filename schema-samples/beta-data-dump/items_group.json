@@ -1,7 +1,7 @@
 {
   "tableName": "beta_tenderflow_items_group",
-  "totalCount": 1,
-  "institutionCount": 1,
+  "totalCount": 2,
+  "institutionCount": 2,
   "fieldNames": [
     "created_at",
     "default_size",
@@ -17,27 +17,49 @@
   "sampleItems": [
     {
       "default_size": "1 NOS",
-      "updated_at": "2026-06-24T01:19:21.424Z",
-      "created_at": "2026-06-24T01:19:21.424Z",
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "created_at": "2026-07-04T14:52:30.530Z",
       "institutionId": "PABITRA001",
       "sort_order": 0,
-      "description": "Test group for requisition/challan flows",
-      "name": "SEED Street Light Kit",
-      "group_id": "SEED-GRP-001",
-      "group_name": "SEED Street Light Kit"
+      "description": "OLIC material group",
+      "name": "BENUDHARA",
+      "group_id": "GRP-OLIC-001",
+      "group_name": "BENUDHARA"
+    },
+    {
+      "default_size": "1 NOS",
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "institutionId": "PABITRA001",
+      "sort_order": 0,
+      "description": "OLIC/RL material group",
+      "name": "UPENDRA NAIK",
+      "group_id": "GRP-OLICRL-001",
+      "group_name": "UPENDRA NAIK"
     }
   ],
   "items": [
     {
       "default_size": "1 NOS",
-      "updated_at": "2026-06-24T01:19:21.424Z",
-      "created_at": "2026-06-24T01:19:21.424Z",
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "created_at": "2026-07-04T14:52:30.530Z",
       "institutionId": "PABITRA001",
       "sort_order": 0,
-      "description": "Test group for requisition/challan flows",
-      "name": "SEED Street Light Kit",
-      "group_id": "SEED-GRP-001",
-      "group_name": "SEED Street Light Kit"
+      "description": "OLIC material group",
+      "name": "BENUDHARA",
+      "group_id": "GRP-OLIC-001",
+      "group_name": "BENUDHARA"
+    },
+    {
+      "default_size": "1 NOS",
+      "updated_at": "2026-07-04T14:52:30.530Z",
+      "created_at": "2026-07-04T14:52:30.530Z",
+      "institutionId": "PABITRA001",
+      "sort_order": 0,
+      "description": "OLIC/RL material group",
+      "name": "UPENDRA NAIK",
+      "group_id": "GRP-OLICRL-001",
+      "group_name": "UPENDRA NAIK"
     }
   ]
 }
