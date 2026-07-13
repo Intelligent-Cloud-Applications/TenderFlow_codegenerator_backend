@@ -133,6 +133,14 @@ Ensure-Table 'tenderflow_items' @'
       "IndexName": "item_name",
       "KeySchema": [ { "AttributeName": "item_name", "KeyType": "HASH" } ],
       "Projection": { "ProjectionType": "ALL" }
+    },
+    {
+      "IndexName": "institutionId-item_name",
+      "KeySchema": [
+        { "AttributeName": "institutionId", "KeyType": "HASH" },
+        { "AttributeName": "item_name", "KeyType": "RANGE" }
+      ],
+      "Projection": { "ProjectionType": "ALL" }
     }
   ]
 }

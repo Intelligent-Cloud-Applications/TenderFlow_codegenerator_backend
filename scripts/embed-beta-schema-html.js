@@ -16,7 +16,7 @@ const meta = {
     fks: ['item_id', 'work_order_number', 'work_order_id', 'store_id', 'requisition_id', 'po_number', 'adjustment_id', 'challan_id'],
     note: 'Central audit log',
   },
-  items: { id: 'ITEMS', pk: 'institutionId', sk: 'item_id', gsi: [{ name: 'item_name', pk: 'item_name' }], fks: [] },
+  items: { id: 'ITEMS', pk: 'institutionId', sk: 'item_id', gsi: [{ name: 'item_name', pk: 'item_name' }, { name: 'institutionId-item_name', pk: 'institutionId', sk: 'item_name' }], fks: [] },
   items_group: { id: 'ITEMS_GROUP', pk: 'institutionId', sk: 'group_id', gsi: [], fks: [] },
   stocks: { id: 'STOCKS', pk: 'institutionId', sk: 'stock_id', gsi: [], fks: ['product_id'] },
   store_management: { id: 'STORE_MANAGEMENT', pk: 'institutionId', sk: 'store_id', gsi: [], fks: [] },

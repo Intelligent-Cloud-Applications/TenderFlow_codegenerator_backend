@@ -334,6 +334,7 @@ export function formatListResponse(
 export function formatOffsetListResponse(
   allRows: unknown[],
   list: ParsedListQuery,
+  filterOptions?: Record<string, unknown>,
 ): string {
   const start = list.offset ?? 0;
   const page = allRows.slice(start, start + list.limit);
@@ -346,6 +347,7 @@ export function formatOffsetListResponse(
     nextToken: hasMore ? encodeNextToken({ offset: nextOffset }) : undefined,
     hasMore,
     total: allRows.length,
+    ...(filterOptions ? { filter_options: filterOptions } : {}),
     filters: {
       ...(list.isSearchRoute && { searchRoute: true }),
       ...(list.fromDate && { fromDate: list.fromDate }),
@@ -501,6 +503,90 @@ function uniqueIndexNames(names: Array<string | undefined>): string[] {
 
 /** GSI on the items table: partition key `item_name` (must match DynamoDB index name). */
 export const ITEM_NAME_INDEX_NAME = 'item_name';
+
+/**
+ * GSI on the items table for fast A–Z paging within an institution:
+ * HASH `institutionId`, RANGE `item_name` (must match DynamoDB index name).
+ */
+export const INSTITUTION_ITEM_NAME_INDEX_NAME = 'institutionId-item_name';
+
+/**
+ * Query items for an institution in `item_name` order via {@link INSTITUTION_ITEM_NAME_INDEX_NAME}.
+ * Uses DynamoDB cursors (`ExclusiveStartKey`) — O(page size), not O(catalog size).
+ */
+export async function queryItemsAlphabeticalByInstitution(
+  docClient: DynamoDBDocumentClient,
+  tableName: string,
+  institutionId: string,
+  list: ParsedListQuery,
+  options?: {
+    indexName?: string;
+    category?: string;
+    searchFields?: string[];
+    extra?: ExtraFilter;
+    /** Extra in-memory filter (forces a fill loop until `list.limit` matches or the index is exhausted). */
+    itemMatches?: (item: Record<string, unknown>) => boolean;
+  },
+): Promise<ListQueryResult> {
+  const indexName = options?.indexName ?? INSTITUTION_ITEM_NAME_INDEX_NAME;
+  const dateF = buildCreatedAtFilter(list.fromDate, list.toDate, 'created_at');
+  const merged = mergeFilterExpressions(dateF, options?.extra);
+  const fields = options?.searchFields ?? [];
+  const searchTrim = list.search?.trim();
+  const useCiSearch = Boolean(searchTrim && fields.length > 0);
+  const itemMatches = options?.itemMatches;
+  const needsFillLoop = useCiSearch || Boolean(merged.FilterExpression) || Boolean(itemMatches);
+
+  const collected: Record<string, unknown>[] = [];
+  let lastKey: Record<string, unknown> | undefined = list.exclusiveStartKey;
+  let iterations = 0;
+  const maxIterations = needsFillLoop ? 50 : 1;
+  const batchLimit = needsFillLoop ? 500 : list.limit;
+
+  while (collected.length < list.limit && iterations < maxIterations) {
+    const base: ConstructorParameters<typeof QueryCommand>[0] = {
+      TableName: tableName,
+      IndexName: indexName,
+      KeyConditionExpression: 'institutionId = :i',
+      ExpressionAttributeValues: {
+        ':i': institutionId,
+        ...merged.ExpressionAttributeValues,
+      },
+      Limit: batchLimit,
+      ExclusiveStartKey: lastKey,
+      ScanIndexForward: true,
+    };
+    if (merged.FilterExpression) {
+      base.FilterExpression = merged.FilterExpression;
+      if (merged.ExpressionAttributeNames && Object.keys(merged.ExpressionAttributeNames).length > 0) {
+        base.ExpressionAttributeNames = merged.ExpressionAttributeNames;
+      }
+    }
+
+    const res = await docClient.send(new QueryCommand(base));
+    const batch = (res.Items ?? []) as Record<string, unknown>[];
+    for (const it of batch) {
+      if (useCiSearch && !itemMatchesCaseInsensitiveSearch(it, searchTrim, fields)) {
+        continue;
+      }
+      if (itemMatches && !itemMatches(it)) {
+        continue;
+      }
+      collected.push(it);
+      if (collected.length >= list.limit) break;
+    }
+    lastKey = res.LastEvaluatedKey;
+    iterations++;
+    if (!lastKey) break;
+    if (!needsFillLoop) break;
+    if (collected.length >= list.limit) break;
+  }
+
+  return {
+    Items: collected.slice(0, list.limit),
+    LastEvaluatedKey: lastKey,
+  };
+}
 
 /**
  * Query actions by `action_type` via the global secondary index (replaces Scan / main-table Query

@@ -518,19 +518,28 @@ export type SiteReconciliationReturn = {
   date: string;
 };
 
+export type SiteReconciliationRequisition = {
+  requisition_id: string;
+  requisition_no: string;
+  date: string;
+};
+
 export type SiteReconciliationItemRow = {
   sl_no: number;
   item_id: string;
   material_name: string;
   unit: string;
+  /** W/O (BOQ) quantity */
+  boq_qty: number;
+  req_qty: Record<string, number>;
   challan_qty: Record<string, number>;
   return_qty: Record<string, number>;
   total_issue_qty: number;
   total_req: number;
   total_return: number;
   balance_qty: number;
-  boq_qty: number;
   final_measurement: number;
+  /** Dif Qty Site: balance − final measurement when final > 0, else W/O − balance */
   diff_qty: number;
   unit_rate: number;
   total_amount: number;
@@ -553,6 +562,7 @@ type SiteMaterialBucket = {
   item_id: string;
   material_name: string;
   unit: string;
+  req_qty: Record<string, number>;
   challan_qty: Record<string, number>;
   return_qty: Record<string, number>;
   total_issue_qty: number;
@@ -611,6 +621,36 @@ function readReturnNo(ret: Record<string, unknown>): string {
   return parts.length > 0 ? parts[parts.length - 1] : returnId;
 }
 
+function readRequisitionId(req: Record<string, unknown>): string {
+  return String(req.requisition_id ?? req.requisitionId ?? req.id ?? '').trim();
+}
+
+function readRequisitionNo(req: Record<string, unknown>): string {
+  const requisitionId = readRequisitionId(req);
+  const explicit = String(
+    req.requisition_number
+    ?? req.requisitionNumber
+    ?? req.requisition_no
+    ?? req.requisitionNo
+    ?? '',
+  ).trim();
+  if (explicit) return explicit;
+  if (!requisitionId) return '';
+  const parts = requisitionId.split(/[/-]/).filter(Boolean);
+  return parts.length > 0 ? parts[parts.length - 1] : requisitionId;
+}
+
+function readRequisitionDate(req: Record<string, unknown>): string {
+  return String(
+    req.requisition_date
+    ?? req.requisitionDate
+    ?? req.date
+    ?? req.created_at
+    ?? req.createdAt
+    ?? '',
+  ).trim();
+}
+
 function matchesSite(record: Record<string, unknown>, siteName: string): boolean {
   return normalizeText(readSite(record)) === normalizeText(siteName);
 }
@@ -618,6 +658,30 @@ function matchesSite(record: Record<string, unknown>, siteName: string): boolean
 function matchesWorkOrder(record: Record<string, unknown>, workOrder?: string): boolean {
   if (!workOrder) return true;
   return readWorkOrder(record) === workOrder;
+}
+
+function readGroupName(record: Record<string, unknown>): string {
+  return String(record.group_name ?? record.groupName ?? '').trim();
+}
+
+function readGroupWorkOrderNo(record: Record<string, unknown>): string {
+  return String(
+    record.group_work_order_no
+    ?? record.groupWorkOrderNo
+    ?? record.group_work_order_number
+    ?? record.groupWorkOrderNumber
+    ?? '',
+  ).trim();
+}
+
+function matchesGroupName(record: Record<string, unknown>, groupName?: string): boolean {
+  if (!groupName) return true;
+  return normalizeText(readGroupName(record)) === normalizeText(groupName);
+}
+
+function matchesGroupWorkOrderNo(record: Record<string, unknown>, groupWorkOrderNo?: string): boolean {
+  if (!groupWorkOrderNo) return true;
+  return normalizeText(readGroupWorkOrderNo(record)) === normalizeText(groupWorkOrderNo);
 }
 
 function isCancelledStatus(status: unknown): boolean {
@@ -707,6 +771,9 @@ function mergeSiteMaterialBucket(target: SiteMaterialBucket, source: SiteMateria
   target.total_req += source.total_req;
   target.total_issue_qty += source.total_issue_qty;
   target.total_return += source.total_return;
+  for (const [key, qty] of Object.entries(source.req_qty)) {
+    target.req_qty[key] = (target.req_qty[key] || 0) + qty;
+  }
   for (const [key, qty] of Object.entries(source.challan_qty)) {
     target.challan_qty[key] = (target.challan_qty[key] || 0) + qty;
   }
@@ -772,7 +839,12 @@ function dedupeSiteReconciliationItems(items: SiteReconciliationItemRow[]): Site
 
     const existing = merged.get(nameKey);
     if (!existing) {
-      merged.set(nameKey, { ...row });
+      merged.set(nameKey, {
+        ...row,
+        req_qty: { ...(row.req_qty ?? {}) },
+        challan_qty: { ...(row.challan_qty ?? {}) },
+        return_qty: { ...(row.return_qty ?? {}) },
+      });
       continue;
     }
 
@@ -781,13 +853,19 @@ function dedupeSiteReconciliationItems(items: SiteReconciliationItemRow[]): Site
     existing.total_return = roundQty(existing.total_return + row.total_return);
     existing.balance_qty = roundQty(existing.total_issue_qty - existing.total_return);
     existing.boq_qty = roundQty(Math.max(existing.boq_qty, row.boq_qty));
+    existing.final_measurement = roundQty(Math.max(existing.final_measurement, row.final_measurement));
     existing.unit_rate = existing.unit_rate > 0 ? existing.unit_rate : row.unit_rate;
     existing.total_amount = roundQty(existing.balance_qty * existing.unit_rate);
-    existing.diff_qty = existing.boq_qty > 0
-      ? roundQty(existing.boq_qty - existing.balance_qty)
-      : roundQty(-existing.balance_qty);
+    existing.diff_qty = existing.final_measurement > 0
+      ? roundQty(existing.balance_qty - existing.final_measurement)
+      : (existing.boq_qty > 0
+        ? roundQty(existing.boq_qty - existing.balance_qty)
+        : 0);
     if (!existing.remark && row.remark) existing.remark = row.remark;
 
+    for (const [key, qty] of Object.entries(row.req_qty ?? {})) {
+      existing.req_qty[key] = roundQty((existing.req_qty[key] || 0) + qty);
+    }
     for (const [key, qty] of Object.entries(row.challan_qty ?? {})) {
       existing.challan_qty[key] = roundQty((existing.challan_qty[key] || 0) + qty);
     }
@@ -826,6 +904,8 @@ function dedupeSiteNames(sites: string[]): string[] {
 export function buildSiteReconciliationReport(input: {
   siteName: string;
   workOrder?: string;
+  groupName?: string;
+  groupWorkOrderNo?: string;
   requisitions: Record<string, unknown>[];
   issues: Record<string, unknown>[];
   returns: Record<string, unknown>[];
@@ -835,30 +915,42 @@ export function buildSiteReconciliationReport(input: {
   search?: string;
 }): {
   meta: SiteReconciliationMeta;
+  requisitions: SiteReconciliationRequisition[];
   challans: SiteReconciliationChallan[];
   returns: SiteReconciliationReturn[];
   items: SiteReconciliationItemRow[];
 } {
   const siteName = String(input.siteName || '').trim();
   const workOrderFilter = String(input.workOrder || '').trim();
+  const groupNameFilter = String(input.groupName || '').trim();
+  const groupWorkOrderFilter = String(input.groupWorkOrderNo || '').trim();
   const search = normalizeText(input.search);
 
   const scopedIssues = input.issues.filter((issue) => {
     if (isDraftStatus(issue.status) || isCancelledStatus(issue.status)) return false;
     if (!matchesSite(issue, siteName)) return false;
-    return matchesWorkOrder(issue, workOrderFilter || undefined);
+    if (!matchesWorkOrder(issue, workOrderFilter || undefined)) return false;
+    if (!matchesGroupName(issue, groupNameFilter || undefined)) return false;
+    if (!matchesGroupWorkOrderNo(issue, groupWorkOrderFilter || undefined)) return false;
+    return true;
   });
 
   const scopedReturns = input.returns.filter((ret) => {
     if (isDraftStatus(ret.status) || isCancelledStatus(ret.status)) return false;
     if (!matchesSite(ret, siteName)) return false;
-    return matchesWorkOrder(ret, workOrderFilter || undefined);
+    if (!matchesWorkOrder(ret, workOrderFilter || undefined)) return false;
+    if (!matchesGroupName(ret, groupNameFilter || undefined)) return false;
+    if (!matchesGroupWorkOrderNo(ret, groupWorkOrderFilter || undefined)) return false;
+    return true;
   });
 
   const scopedRequisitions = input.requisitions.filter((req) => {
     if (isDraftStatus(req.status) || isCancelledStatus(req.status)) return false;
     if (!matchesSite(req, siteName)) return false;
-    return matchesWorkOrder(req, workOrderFilter || undefined);
+    if (!matchesWorkOrder(req, workOrderFilter || undefined)) return false;
+    if (!matchesGroupName(req, groupNameFilter || undefined)) return false;
+    if (!matchesGroupWorkOrderNo(req, groupWorkOrderFilter || undefined)) return false;
+    return true;
   });
 
   const workOrderCounts = new Map<string, number>();
@@ -945,6 +1037,7 @@ export function buildSiteReconciliationReport(input: {
       item_id: isUuidLikeItemKey(canonicalKey) ? canonicalKey : itemKey,
       material_name: materialName,
       unit,
+      req_qty: {},
       challan_qty: {},
       return_qty: {},
       total_issue_qty: 0,
@@ -1025,7 +1118,34 @@ export function buildSiteReconciliationReport(input: {
     });
   });
 
+  const requisitionMap = new Map<string, SiteReconciliationRequisition>();
   scopedRequisitions.forEach((req) => {
+    const requisitionId = readRequisitionId(req);
+    if (!requisitionId) return;
+    const date = readRequisitionDate(req);
+    const existing = requisitionMap.get(requisitionId);
+    if (!existing) {
+      requisitionMap.set(requisitionId, {
+        requisition_id: requisitionId,
+        requisition_no: readRequisitionNo(req),
+        date,
+      });
+      return;
+    }
+    if (date && (!existing.date || Date.parse(date) < Date.parse(existing.date))) {
+      existing.date = date;
+    }
+  });
+
+  const requisitions = Array.from(requisitionMap.values()).sort((a, b) => {
+    const aMs = Date.parse(a.date);
+    const bMs = Date.parse(b.date);
+    if (Number.isFinite(aMs) && Number.isFinite(bMs) && aMs !== bMs) return aMs - bMs;
+    return a.requisition_no.localeCompare(b.requisition_no);
+  });
+
+  scopedRequisitions.forEach((req) => {
+    const requisitionId = readRequisitionId(req);
     const activityMs = readActivityMs(req);
     const items = Array.isArray(req.items) ? req.items : Array.isArray(req.materials) ? req.materials : [];
     items.forEach((raw) => {
@@ -1038,7 +1158,11 @@ export function buildSiteReconciliationReport(input: {
         readUnit(material),
         activityMs,
       );
-      bucket.total_req += toQty(material.req_qty ?? material.reqQty ?? material.quantity);
+      const qty = toQty(material.req_qty ?? material.reqQty ?? material.quantity);
+      if (requisitionId) {
+        bucket.req_qty[requisitionId] = (bucket.req_qty[requisitionId] || 0) + qty;
+      }
+      bucket.total_req += qty;
     });
   });
 
@@ -1078,15 +1202,20 @@ export function buildSiteReconciliationReport(input: {
         : 0;
       const unitRate = bucket.unit_rate > 0 ? bucket.unit_rate : boqRate;
       const balanceQty = roundQty(bucket.total_issue_qty - bucket.total_return);
-      const diffQty = boqQty > 0
-        ? roundQty(boqQty - balanceQty)
-        : roundQty(-balanceQty);
+      const finalMeasurement = 0;
+      const diffQty = finalMeasurement > 0
+        ? roundQty(balanceQty - finalMeasurement)
+        : (boqQty > 0 ? roundQty(boqQty - balanceQty) : 0);
 
       return {
         sl_no: 0,
         item_id: bucket.item_id,
         material_name: bucket.material_name || boqMeta?.name || bucket.item_id,
         unit: bucket.unit || boqMeta?.unit || 'Nos',
+        boq_qty: roundQty(boqQty),
+        req_qty: Object.fromEntries(
+          Object.entries(bucket.req_qty).map(([key, qty]) => [key, roundQty(qty)]),
+        ),
         challan_qty: Object.fromEntries(
           Object.entries(bucket.challan_qty).map(([key, qty]) => [key, roundQty(qty)]),
         ),
@@ -1097,8 +1226,7 @@ export function buildSiteReconciliationReport(input: {
         total_req: roundQty(bucket.total_req),
         total_return: roundQty(bucket.total_return),
         balance_qty: balanceQty,
-        boq_qty: roundQty(boqQty),
-        final_measurement: 0,
+        final_measurement: finalMeasurement,
         diff_qty: diffQty,
         unit_rate: roundQty(unitRate),
         total_amount: roundQty(balanceQty * unitRate),
@@ -1128,12 +1256,17 @@ export function buildSiteReconciliationReport(input: {
   }));
 
   const activeReturnKeys = new Set<string>();
+  const activeReqKeys = new Set<string>();
   for (const row of dedupedItems) {
     for (const [key, qty] of Object.entries(row.return_qty)) {
       if (qty > 0) activeReturnKeys.add(key);
     }
+    for (const [key, qty] of Object.entries(row.req_qty)) {
+      if (qty > 0) activeReqKeys.add(key);
+    }
   }
   const activeReturns = returns.filter((ret) => activeReturnKeys.has(ret.return_id));
+  const activeRequisitions = requisitions.filter((req) => activeReqKeys.has(req.requisition_id));
 
   return {
     meta: {
@@ -1146,6 +1279,7 @@ export function buildSiteReconciliationReport(input: {
       latest_return_date: latestReturnDate,
       show_boq_qty: Boolean(workOrderFilter),
     },
+    requisitions: activeRequisitions,
     challans,
     returns: activeReturns,
     items: dedupedItems,
@@ -1206,4 +1340,32 @@ export function listSitesForWorkOrder(
     if (site && site !== '—') sites.add(site);
   }
   return dedupeSiteNames(Array.from(sites));
+}
+
+export function listGroupFiltersForWorkOrderSite(
+  workOrder: string,
+  siteName: string,
+  requisitions: Record<string, unknown>[],
+  issues: Record<string, unknown>[],
+  returns: Record<string, unknown>[],
+): { group_names: string[]; group_work_order_nos: string[] } {
+  const groupNames = new Set<string>();
+  const groupWorkOrderNos = new Set<string>();
+
+  for (const row of [...requisitions, ...issues, ...returns]) {
+    if (isDraftStatus(row.status) || isCancelledStatus(row.status)) continue;
+    if (!matchesWorkOrder(row, workOrder)) continue;
+    if (!matchesSite(row, siteName)) continue;
+
+    const groupName = readGroupName(row);
+    if (groupName && groupName !== '—') groupNames.add(groupName);
+
+    const groupWo = readGroupWorkOrderNo(row);
+    if (groupWo && groupWo !== '—') groupWorkOrderNos.add(groupWo);
+  }
+
+  return {
+    group_names: Array.from(groupNames).sort((a, b) => a.localeCompare(b)),
+    group_work_order_nos: Array.from(groupWorkOrderNos).sort((a, b) => a.localeCompare(b)),
+  };
 }

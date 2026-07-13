@@ -89,19 +89,49 @@ function compareRequisitions(
 function normalizeStatusFilter(status?: string): string | undefined {
   const raw = String(status ?? '').toLowerCase().replace(/_/g, ' ').trim();
   if (!raw || raw === 'all') return undefined;
-  if (raw.includes('verified') || raw.includes('issued')) return 'verified';
+  if (raw === 'pending') return 'pending';
+  if (raw === 'verified') return 'verified';
+  if (raw === 'issued') return 'issued';
+  if (raw === 'partially issued' || raw === 'partially_issued') return 'partially_issued';
+  // Legacy: treat loose "verified/issued" wording as verified for general list filters
+  if (raw.includes('verified')) return 'verified';
   if (raw.includes('pending')) return 'pending';
-  return raw;
+  return raw.replace(/\s+/g, '_');
 }
 
-function matchesStatusFilter(item: Record<string, unknown>, statusFilter?: string): boolean {
+function normalizeItemStatus(item: Record<string, unknown>): string {
+  return String(item.status ?? 'pending').toLowerCase().replace(/_/g, ' ').trim();
+}
+
+function isVerificationQueueStatus(item: Record<string, unknown>): boolean {
+  const raw = normalizeItemStatus(item);
+  return raw === 'pending' || raw === 'verified';
+}
+
+function matchesStatusFilter(
+  item: Record<string, unknown>,
+  statusFilter?: string,
+  options?: { exact?: boolean },
+): boolean {
   if (!statusFilter) return true;
-  const raw = String(item.status ?? 'pending').toLowerCase().replace(/_/g, ' ');
+  const raw = normalizeItemStatus(item);
+  const exact = Boolean(options?.exact);
+
+  if (exact) {
+    if (statusFilter === 'pending') return raw === 'pending';
+    if (statusFilter === 'verified') return raw === 'verified';
+    if (statusFilter === 'partially_issued') return raw === 'partially issued';
+    if (statusFilter === 'issued') return raw === 'issued';
+    return raw === statusFilter.replace(/_/g, ' ');
+  }
+
   if (statusFilter === 'verified') return raw.includes('verified') || raw.includes('issued');
   if (statusFilter === 'pending') {
     return !raw.includes('verified') && !raw.includes('issued');
   }
-  return raw.includes(statusFilter);
+  if (statusFilter === 'partially_issued') return raw === 'partially issued';
+  if (statusFilter === 'issued') return raw === 'issued';
+  return raw.includes(statusFilter.replace(/_/g, ' '));
 }
 
 async function queryAllByInstitution(
@@ -197,6 +227,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const groupFilter = readQueryFilter(q, 'groupName', 'group', 'group_name');
     const divisionFilter = readQueryFilter(q, 'division');
     const statusFilter = normalizeStatusFilter(readQueryFilter(q, 'status'));
+    const purpose = String(readQueryFilter(q, 'purpose') ?? '').toLowerCase().trim();
+    const verificationQueue = purpose === 'verification';
 
     if (institutionId) {
       const dateFilter = buildCreatedAtFilter(list.fromDate, list.toDate, 'requisition_date');
@@ -209,6 +241,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         .filter((item) => {
           if (!forNumbering && !matchesOperationLocation(item, loc)) return false;
           if (!forNumbering && isDraftRequisition(item)) return false;
+          if (verificationQueue && !isVerificationQueueStatus(item)) return false;
           if (workOrderFilter && String(item.linked_work_order ?? '').trim() !== workOrderFilter) {
             return false;
           }
@@ -221,7 +254,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
           ) {
             return false;
           }
-          if (!matchesStatusFilter(item, statusFilter)) return false;
+          if (!matchesStatusFilter(item, statusFilter, { exact: verificationQueue })) return false;
           if (
             list.search
             && !itemMatchesCaseInsensitiveSearch(item, list.search, SEARCH_FIELDS)

@@ -29,6 +29,8 @@ provider:
     BETA_DEFAULT_BOQ_TABLE: ${env:BETA_DEFAULT_BOQ_TABLE}
     ITEMS_TABLE: ${env:ITEMS_TABLE}
     BETA_ITEMS_TABLE: ${env:BETA_ITEMS_TABLE}
+    STORE_MANAGEMENT_TABLE: ${env:STORE_MANAGEMENT_TABLE, 'tenderflow_store_management'}
+    BETA_STORE_MANAGEMENT_TABLE: ${env:BETA_STORE_MANAGEMENT_TABLE, 'beta_tenderflow_store_management'}
     PURCHASE_ORDERS_TABLE: ${env:PURCHASE_ORDERS_TABLE}
     BETA_PURCHASE_ORDERS_TABLE: ${env:BETA_PURCHASE_ORDERS_TABLE}
     ACTIONS_TABLE: ${env:ACTIONS_TABLE}
@@ -349,6 +351,16 @@ functions:
           cors: true
       - http:
           path: /purchase-orders/{institutionId}/{poNumber}
+          method: get
+          cors: true
+
+  listPurchaseOrderNeeds:
+    handler: modules/work-orders/functions/purchase-orders/list-needs.main
+    timeout: 28
+    memorySize: 1024
+    events:
+      - http:
+          path: /purchase-orders/{institutionId}/needs
           method: get
           cors: true
 

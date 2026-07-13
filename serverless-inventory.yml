@@ -572,6 +572,16 @@ functions:
           method: delete
           cors: true
 
+  # Stock purchase entry (single API: actions + inward stock)
+  createPurchaseEntry:
+    handler: modules/inventory/functions/purchase-entries/create.main
+    timeout: 29
+    events:
+      - http:
+          path: /purchase-entries
+          method: post
+          cors: true
+
   # Dashboard & Reporting
   getDashboard:
     handler: modules/inventory/functions/dashboard/get.main
