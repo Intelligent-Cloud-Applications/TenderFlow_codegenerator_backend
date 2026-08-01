@@ -511,6 +511,12 @@ export const ITEM_NAME_INDEX_NAME = 'item_name';
 export const INSTITUTION_ITEM_NAME_INDEX_NAME = 'institutionId-item_name';
 
 /**
+ * GSI on the items table for fast code-order paging within an institution:
+ * HASH `institutionId`, RANGE `item_code` (must match DynamoDB index name).
+ */
+export const INSTITUTION_ITEM_CODE_INDEX_NAME = 'institutionId-item_code';
+
+/**
  * Query items for an institution in `item_name` order via {@link INSTITUTION_ITEM_NAME_INDEX_NAME}.
  * Uses DynamoDB cursors (`ExclusiveStartKey`) — O(page size), not O(catalog size).
  */
@@ -586,6 +592,29 @@ export async function queryItemsAlphabeticalByInstitution(
     Items: collected.slice(0, list.limit),
     LastEvaluatedKey: lastKey,
   };
+}
+
+/**
+ * Query items for an institution in `item_code` order via {@link INSTITUTION_ITEM_CODE_INDEX_NAME}.
+ * Same fill-loop / search behavior as {@link queryItemsAlphabeticalByInstitution}.
+ */
+export async function queryItemsByCodeByInstitution(
+  docClient: DynamoDBDocumentClient,
+  tableName: string,
+  institutionId: string,
+  list: ParsedListQuery,
+  options?: {
+    indexName?: string;
+    category?: string;
+    searchFields?: string[];
+    extra?: ExtraFilter;
+    itemMatches?: (item: Record<string, unknown>) => boolean;
+  },
+): Promise<ListQueryResult> {
+  return queryItemsAlphabeticalByInstitution(docClient, tableName, institutionId, list, {
+    ...options,
+    indexName: options?.indexName ?? INSTITUTION_ITEM_CODE_INDEX_NAME,
+  });
 }
 
 /**

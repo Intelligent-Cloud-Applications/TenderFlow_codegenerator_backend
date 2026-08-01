@@ -38,6 +38,7 @@ export const SNAKE_FIELD_ALIASES: Record<string, readonly string[]> = {
   item_id: ['itemId', 'id'],
   item_description: ['itemDescription', 'description'],
   item_name: ['itemName', 'name'],
+  item_code: ['itemCode'],
   product_id: ['productId'],
   quantity: ['qty'],
   sl_no: ['serialNumber', 'slNo'],

@@ -229,7 +229,7 @@ export function buildBoqLookupMaps(boqItems: Record<string, unknown>[]): {
 
     const groupDetails = Array.isArray(boq.group_item_details) ? boq.group_item_details : [];
     if (groupDetails.length > 0) {
-      const parentQty = toQty(boq.quantity) || 1;
+      // group_item_details qtys are already scaled by BOQ group quantity — do not multiply again
       for (const detailRaw of groupDetails) {
         if (!detailRaw || typeof detailRaw !== 'object') continue;
         const detail = detailRaw as Record<string, unknown>;
@@ -240,7 +240,7 @@ export function buildBoqLookupMaps(boqItems: Record<string, unknown>[]): {
           itemKey,
           String(detail.item_description || itemKey),
           String(detail.unit || 'Nos'),
-          toQty(detail.qty ?? detail.quantity) * parentQty,
+          toQty(detail.qty ?? detail.quantity),
         );
       }
       continue;
@@ -303,14 +303,14 @@ export async function loadBoqLookupForWorkOrders(
 
       const groupDetails = Array.isArray(boq.group_item_details) ? boq.group_item_details : [];
       if (groupDetails.length > 0) {
-        const parentQty = toQty(boq.quantity) || 1;
+        // group_item_details qtys are already scaled by BOQ group quantity — do not multiply again
         for (const detailRaw of groupDetails) {
           if (!detailRaw || typeof detailRaw !== 'object') continue;
           const detail = detailRaw as Record<string, unknown>;
           const itemKey = String(detail.item_id || detail.item_description || '').trim();
           applyRate(
             itemKey,
-            toQty(detail.qty ?? detail.quantity) * parentQty,
+            toQty(detail.qty ?? detail.quantity),
             String(detail.item_description || itemKey),
             String(detail.unit || 'Nos'),
           );

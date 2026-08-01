@@ -8,14 +8,14 @@ import {
   formatListResponse,
   formatOffsetListResponse,
   HEADERS_JSON,
-  INSTITUTION_ITEM_NAME_INDEX_NAME,
+  INSTITUTION_ITEM_CODE_INDEX_NAME,
   ITEM_NAME_INDEX_NAME,
   itemMatchesCaseInsensitivePrefix,
   itemMatchesCaseInsensitiveSearch,
   mergeFilterExpressions,
   parseListQuery,
   queryByInstitution,
-  queryItemsAlphabeticalByInstitution,
+  queryItemsByCodeByInstitution,
   searchPrefersSubstringMatch,
 } from '../../../shared/list-params';
 import { queryAllByInstitution } from '../../../shared/institution-query';
@@ -28,10 +28,10 @@ const TABLE_NAME = process.env.STAGE === 'prod'
   : process.env.BETA_ITEMS_TABLE;
 
 /** `item_id` is the table sort key — it cannot be used in a FilterExpression. Use `item_id_prefix` for id prefix search. */
-const SEARCH_FIELDS = ['category', 'sub_category', 'unit', 'item_name', 'name'];
+const SEARCH_FIELDS = ['category', 'sub_category', 'unit', 'item_name', 'name', 'item_code', 'item_id'];
 
-/** Typeahead on `/search`: match start of name, category, or sub-category fields (case-insensitive). */
-const NAME_PREFIX_FIELDS = ['item_name', 'name', 'category', 'sub_category'] as const;
+/** Typeahead on `/search`: match start of name, code, category, or sub-category (case-insensitive). */
+const NAME_PREFIX_FIELDS = ['item_name', 'name', 'item_code', 'item_id', 'category', 'sub_category'] as const;
 
 /** Avoid scanning the partition for single-character typeahead. */
 const ITEM_SEARCH_PREFIX_MIN_LEN = 2;
@@ -319,17 +319,26 @@ async function respondList(
   };
 }
 
+function itemSortCode(item: Record<string, unknown>): string {
+  return String(item.item_code ?? item.item_id ?? '').trim();
+}
+
 function itemSortName(item: Record<string, unknown>): string {
   return String(item.item_name ?? item.name ?? '').trim();
 }
 
-function sortItemsAlphabetically(items: Record<string, unknown>[]): Record<string, unknown>[] {
-  return [...items].sort((a, b) =>
-    itemSortName(a).localeCompare(itemSortName(b), undefined, {
+function sortItemsByCode(items: Record<string, unknown>[]): Record<string, unknown>[] {
+  return [...items].sort((a, b) => {
+    const byCode = itemSortCode(a).localeCompare(itemSortCode(b), undefined, {
       sensitivity: 'base',
       numeric: true,
-    }),
-  );
+    });
+    if (byCode !== 0) return byCode;
+    return itemSortName(a).localeCompare(itemSortName(b), undefined, {
+      sensitivity: 'base',
+      numeric: true,
+    });
+  });
 }
 
 function itemMatchesCategory(item: Record<string, unknown>, category: string): boolean {
@@ -356,20 +365,22 @@ function itemMatchesCreatedAtRange(
   return true;
 }
 
-function isMissingAlphabeticalIndexError(error: unknown): boolean {
+function isMissingCodeIndexError(error: unknown): boolean {
   const name = (error as { name?: string })?.name ?? '';
   const message = String((error as Error)?.message ?? error ?? '').toLowerCase();
   if (name === 'ValidationException' && message.includes('index')) return true;
   if (name === 'ResourceNotFoundException' && message.includes('index')) return true;
-  // Index exists but is still CREATING / backfilling.
-  if (message.includes('institutionid-item_name') && (message.includes('creating') || message.includes('backfilling'))) {
+  if (
+    (message.includes('institutionid-item_code') || message.includes('institutionid-item_name'))
+    && (message.includes('creating') || message.includes('backfilling'))
+  ) {
     return true;
   }
   return false;
 }
 
-/** Slow fallback: load partition, sort in Lambda, offset-page (used if GSI is not ready yet). */
-async function respondAlphabeticalListMemory(
+/** Slow fallback: load partition, sort by item_code / item_id, offset-page. */
+async function respondCodeOrderedListMemory(
   institutionId: string,
   list: ReturnType<typeof parseListQuery>,
   category?: string,
@@ -389,7 +400,7 @@ async function respondAlphabeticalListMemory(
     );
   }
 
-  const sorted = sortItemsAlphabetically(all);
+  const sorted = sortItemsByCode(all);
   const filterOptions = await loadCategoryFilterOptions(
     institutionId,
     (list.offset ?? 0) === 0 && !list.exclusiveStartKey,
@@ -403,31 +414,34 @@ async function respondAlphabeticalListMemory(
 }
 
 /**
- * Default Manage Items list: A–Z pages via GSI `institutionId-item_name` (Limit + cursor).
- * Falls back to in-memory sort if the index is missing / still creating.
+ * Default Manage Items list: code-order pages via GSI `institutionId-item_code`.
+ * Falls back to main-table `item_id` order (beta codes), then in-memory code sort.
  */
-async function respondAlphabeticalList(
+async function respondCodeOrderedList(
   institutionId: string,
   list: ReturnType<typeof parseListQuery>,
   category?: string,
 ): Promise<APIGatewayProxyResult> {
-  // Legacy offset tokens from the temporary load-all path.
   if (typeof list.offset === 'number') {
-    return respondAlphabeticalListMemory(institutionId, list, category);
+    return respondCodeOrderedListMemory(institutionId, list, category);
   }
 
+  const listOptions = {
+    searchFields: list.search?.trim() ? SEARCH_FIELDS : undefined,
+    itemMatches: category?.trim()
+      ? (item: Record<string, unknown>) => itemMatchesCategory(item, category)
+      : undefined,
+  };
+
   try {
-    const result = await queryItemsAlphabeticalByInstitution(
+    const result = await queryItemsByCodeByInstitution(
       docClient,
       TABLE_NAME!,
       institutionId,
       list,
       {
-        indexName: INSTITUTION_ITEM_NAME_INDEX_NAME,
-        searchFields: list.search?.trim() ? SEARCH_FIELDS : undefined,
-        itemMatches: category?.trim()
-          ? (item) => itemMatchesCategory(item, category)
-          : undefined,
+        indexName: INSTITUTION_ITEM_CODE_INDEX_NAME,
+        ...listOptions,
       },
     );
 
@@ -438,8 +452,28 @@ async function respondAlphabeticalList(
       list,
     );
   } catch (error) {
-    if (!isMissingAlphabeticalIndexError(error)) throw error;
-    return respondAlphabeticalListMemory(institutionId, list, category);
+    if (!isMissingCodeIndexError(error)) throw error;
+  }
+
+  // Main table RANGE is item_id — already code-ordered when item_id === Excel CODE.
+  // Category filter uses memory path so alias/casing still matches.
+  if (category?.trim()) {
+    return respondCodeOrderedListMemory(institutionId, list, category);
+  }
+
+  try {
+    const result = await queryByInstitution(
+      docClient,
+      TABLE_NAME!,
+      institutionId,
+      list,
+      {
+        searchFields: listOptions.searchFields,
+      },
+    );
+    return respondList(institutionId, result.Items ?? [], result.LastEvaluatedKey, list);
+  } catch {
+    return respondCodeOrderedListMemory(institutionId, list, category);
   }
 }
 
@@ -611,7 +645,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
           ? qs.item_category.trim()
           : '';
 
-    return respondAlphabeticalList(institutionId, list, categoryFilter || undefined);
+    return respondCodeOrderedList(institutionId, list, categoryFilter || undefined);
   } catch (error) {
     return handleApiError(error, event, 'items/get');
   }

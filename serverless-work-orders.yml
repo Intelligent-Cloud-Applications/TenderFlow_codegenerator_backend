@@ -313,6 +313,14 @@ functions:
           method: post
           cors: true
 
+  replaceDefaultBoq:
+    handler: modules/work-orders/functions/default-boqs/replace.main
+    events:
+      - http:
+          path: /default-boqs/{institutionId}/{workOrderType}
+          method: put
+          cors: true
+
   updateDefaultBoq:
     handler: modules/work-orders/functions/default-boqs/update.main
     events:

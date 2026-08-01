@@ -67,8 +67,25 @@ function extractStoreQty(item: Record<string, unknown>, storeId: string, warehou
   }
   const loc = item.location;
   if (loc && typeof loc === 'object') {
-    return Number((loc as Record<string, unknown>)[storeId] ?? 0) || 0;
+    const fromLoc = Number((loc as Record<string, unknown>)[storeId] ?? 0) || 0;
+    if (fromLoc > 0 || (storeId in (loc as Record<string, unknown>))) return fromLoc;
   }
+  // Historical shape: bhwanipatna / bhubaneshwar are maps of storeId → qty
+  const fields: Array<'bhwanipatna' | 'bhubaneshwar'> = warehouseField
+    ? [warehouseField]
+    : ['bhwanipatna', 'bhubaneshwar'];
+  let total = 0;
+  let found = false;
+  for (const field of fields) {
+    const map = item[field];
+    if (map && typeof map === 'object' && !Array.isArray(map)) {
+      if (storeId in (map as Record<string, unknown>)) {
+        found = true;
+        total += Number((map as Record<string, unknown>)[storeId] ?? 0) || 0;
+      }
+    }
+  }
+  if (found) return total;
   return 0;
 }
 
@@ -93,7 +110,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         TableName: TABLE_NAME!,
         KeyConditionExpression: 'institutionId = :i',
         ExpressionAttributeValues: { ':i': institutionId.trim() },
-        ProjectionExpression: 'item_id, item_name, #nm, storeStocks, #locm',
+        ProjectionExpression: 'item_id, item_code, item_name, #nm, storeStocks, #locm, bhwanipatna, bhubaneshwar',
         ExpressionAttributeNames: { '#nm': 'name', '#locm': 'location' },
         Limit: parsed.limit,
         ExclusiveStartKey: parsed.exclusiveStartKey,
@@ -103,10 +120,12 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const rawItems = (res.Items ?? []) as Record<string, unknown>[];
     const items = rawItems.map((it) => {
       const item_id = String(it.item_id ?? '').trim();
+      const item_code = String(it.item_code ?? item_id).trim();
       const item_name = String(it.item_name ?? it.name ?? '').trim();
       const qty = extractStoreQty(it, parsed.storeId, warehouseField);
       return {
         item_id,
+        item_code,
         item_name,
         storeId: parsed.storeId,
         ...(parsed.loc ? { loc: parsed.loc } : {}),

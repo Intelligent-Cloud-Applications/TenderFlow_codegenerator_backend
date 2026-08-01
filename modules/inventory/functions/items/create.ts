@@ -96,6 +96,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       ...item,
       institutionId,
       item_id,
+      item_code: String(item.item_code ?? item_id).trim() || item_id,
       rate: item.rate ?? item.item_rate ?? 0,
       unit: item.unit ?? item.item_unit,
       category: item.category,

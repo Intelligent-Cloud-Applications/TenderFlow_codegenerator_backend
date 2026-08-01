@@ -119,6 +119,7 @@ export const VendorWriteSchema = z.object({
 export const ItemWriteSchema = z.object({
   institutionId,
   item_id: z.string().min(1),
+  item_code: optionalString,
   item_name: optionalString,
   item_unit: optionalString,
   item_rate: optionalNumber,

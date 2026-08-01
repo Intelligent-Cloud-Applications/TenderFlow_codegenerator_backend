@@ -37,6 +37,11 @@
     "beta:default-boq:seed:all": "ts-node scripts/seed-default-boq-table.ts --all",
     "prod:default-boq:seed": "ts-node scripts/seed-default-boq-table.ts --prod",
     "prod:default-boq:seed:all": "ts-node scripts/seed-default-boq-table.ts --prod --all",
+    "beta:items:parse": "python scripts/parse-items-stock-xlsx.py",
+    "beta:items:migrate": "ts-node scripts/migrate-beta-items-from-excel.ts",
+    "beta:items:migrate:dry": "ts-node scripts/migrate-beta-items-from-excel.ts --dry-run",
+    "beta:items:migrate:confirm": "ts-node scripts/migrate-beta-items-from-excel.ts --confirm",
+    "beta:items:backfill-code": "ts-node scripts/backfill-beta-item-code.ts --confirm",
     "test": "jest",
     "test:schema": "jest __tests__/schema-validation.test.ts"
   },

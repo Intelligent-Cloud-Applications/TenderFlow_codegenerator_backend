@@ -1,0 +1,100 @@
+================================================================================
+ITEM CODE MIGRATION — FULL UPDATE CHECKLIST
+Generated: 2026-07-29
+Scope: Beta first (beta_tenderflow_items / us-east-2). Do NOT run against prod
+       until explicitly approved.
+================================================================================
+
+STATUS LEGEND
+  [ ] pending
+  [~] in progress
+  [x] done
+  [-] deferred / N/A
+
+--------------------------------------------------------------------------------
+PHASE 1 — AUDIT
+--------------------------------------------------------------------------------
+[x] Backend APIs audited (list/search/sort/pagination)
+[x] DynamoDB schema / GSIs audited (no item_code today)
+[x] Frontend screens audited
+[x] Excel STOCK sheets inspected (ELE / OLIC_RL / RWED)
+
+--------------------------------------------------------------------------------
+PHASE 2 — SCHEMA
+--------------------------------------------------------------------------------
+[x] Add item_code to ItemWriteSchema (entities.ts)
+[x] Allow item_code on create (defaults to item_id) + field-schema alias
+[x] Create GSI institutionId-item_code on beta_tenderflow_items
+    (scripts/ensure-items-code-gsi.ps1 — CREATING then ACTIVE)
+[x] Keep institutionId-item_name GSI for name search
+[ ] Document GSI in SCHEMA / TABLE docs
+[ ] (Later) Same GSI on prod — only after approval
+
+--------------------------------------------------------------------------------
+PHASE 3 — BETA DATA MIGRATION
+--------------------------------------------------------------------------------
+[x] Copy Excel files into data/items_update/
+[x] Parse STOCK sheets → items JSON
+[x] Delete ALL rows from beta_tenderflow_items
+[x] Bulk insert new items (historical store-map shape)
+[x] Backfill item_code = item_id on all beta rows (535)
+[x] Verify sample rows in beta table
+[x] User confirmed data addition complete
+
+--------------------------------------------------------------------------------
+PHASE 4 — API
+--------------------------------------------------------------------------------
+[x] list-params.ts: INSTITUTION_ITEM_CODE_INDEX_NAME + queryItemsByCodeByInstitution
+[x] get.ts list: sort/paginate by item_code (fallback: main table item_id, then memory)
+[x] get.ts search: q matches name OR item_code OR item_id; prefix fields include code
+[x] catalog-lite: include item_code
+[x] store-catalog: include item_code (+ read qty from bhwanipatna/bhubaneshwar maps)
+[x] create.ts: default item_code from item_id
+[ ] Deploy inventory stack to DEV/beta stage  ← REQUIRED for live API
+
+--------------------------------------------------------------------------------
+PHASE 5 — FRONTEND
+--------------------------------------------------------------------------------
+TYPES / API CLIENT
+[x] types/inventory.ts — item_code on InventoryItem, CatalogItem, CreateItemPayload
+[x] inventoryApi.ts — normalizeItemRecord + getCatalogLite
+[x] lib/itemDisplay.ts — formatItemOptionLabel / getItemCode
+
+MASTER / STOCK GRIDS (SL → item_code)
+[x] AddStock.tsx — sort by code, Code column, print/excel serial = code
+[x] ClosingStock.tsx — same + search includes code
+[x] manageItems / closingStock print layouts — serial accepts string code
+
+COMBBOX / SEARCH (name OR code via "CODE — Name" labels)
+[x] StockRequisition.tsx
+[x] StockAdjustment.tsx
+[x] ItemGroup.tsx
+[x] DefaultBoq.tsx
+[x] CreateWorkOrder.tsx
+[x] WorkOrderView.tsx
+[x] VerifyDetail.tsx
+[x] StockIssueChallan.tsx — local match includes item_code
+[~] Remaining screens may still show name-only until touched; server /search now matches code after deploy
+
+KEEP AS LINE SERIAL (do not replace with item_code)
+[-] BOQ / PO / challan / requisition line Sl. No. / sl_no / serialNumber
+
+--------------------------------------------------------------------------------
+VERIFY AFTER DEPLOY
+--------------------------------------------------------------------------------
+[ ] Deploy: npm run deploy:inventory:dev (backend)
+[ ] Manage Items list loads in code order (10001, 10002, …)
+[ ] Search "10001" and "PSC Pole" both return the item
+[ ] Code column visible on Manage Items / Closing Stock
+[ ] Combobox typeahead finds by code
+
+--------------------------------------------------------------------------------
+PROD (blocked until explicit approval)
+--------------------------------------------------------------------------------
+[-] Do not delete/upload prod tenderflow_items
+[-] Do not create prod GSI until approved
+[-] Do not run wipe against us-east-1 prod
+
+================================================================================
+END OF CHECKLIST
+================================================================================

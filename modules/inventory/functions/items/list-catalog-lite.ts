@@ -20,6 +20,7 @@ const MAX_LITE_LIMIT = 1000;
 
 export type CatalogLiteRow = {
   item_id: string;
+  item_code: string;
   item_name: string;
   group_ids: string[];
 };
@@ -85,9 +86,11 @@ function extractGroupIds(raw: Record<string, unknown>): string[] {
 
 function toLiteRow(raw: Record<string, unknown>): CatalogLiteRow {
   const item_id = String(raw.item_id ?? '').trim();
+  const item_code = String(raw.item_code ?? item_id).trim();
   const item_name = String(raw.item_name ?? raw.name ?? '').trim();
   return {
     item_id,
+    item_code,
     item_name,
     group_ids: extractGroupIds(raw),
   };
@@ -95,7 +98,7 @@ function toLiteRow(raw: Record<string, unknown>): CatalogLiteRow {
 
 /**
  * GET /items/{institutionId}/catalog-lite?limit=500&nextToken=...
- * Returns only item_id, item_name, and group_ids (from groups / group_allocations / group_id).
+ * Returns item_id, item_code, item_name, and group_ids.
  * Uses DynamoDB ProjectionExpression to read less data per row.
  */
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
@@ -122,7 +125,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
           ':i': institutionId.trim(),
         },
         ProjectionExpression:
-          'item_id, item_name, #nm, #grps, group_allocations, group_id, groupId',
+          'item_id, item_code, item_name, #nm, #grps, group_allocations, group_id, groupId',
         ExpressionAttributeNames: {
           '#nm': 'name',
           '#grps': 'groups',
