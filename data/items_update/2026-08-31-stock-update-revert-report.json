@@ -1,0 +1,3258 @@
+{
+  "mode": "reverted",
+  "reverted_at": "2026-09-05T04:17:10.747Z",
+  "table": "tenderflow_items",
+  "region": "us-east-1",
+  "store_id": "BWP6YVH",
+  "totals": {
+    "restore": 563,
+    "delete": 106,
+    "missing_for_restore": 0
+  },
+  "restored": [
+    {
+      "item_id": "10001",
+      "item_name": "PSC Pole (9 mtr 300 kg)",
+      "restored_to": 47
+    },
+    {
+      "item_id": "10002",
+      "item_name": "PSC Pole (8 mtr 200 kg)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "10003",
+      "item_name": "RS Joist Pole (150x150 mm 13 mtr Long)",
+      "restored_to": 3
+    },
+    {
+      "item_id": "10004",
+      "item_name": "RS Joist Pole (150x150 mm 12 mtr Long)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "10005",
+      "item_name": "RS Joist Pole (150x150 mm 11 mtr Long)",
+      "restored_to": 27
+    },
+    {
+      "item_id": "10006",
+      "item_name": "RS Joist Pole (150x150 mm 10 mtr Long)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "10007",
+      "item_name": "RS Joist Pole (150x150 mm 9 mtr Long)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "10008",
+      "item_name": "RS Joist Pole (150x150 mm 8 mtr Long)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "10009",
+      "item_name": "RS Joist Pole (150x150 mm 5.5 mtr Long)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11001",
+      "item_name": "11 KV AB Switch Polymer (3 Pole-200 amp.)",
+      "restored_to": 56
+    },
+    {
+      "item_id": "11002",
+      "item_name": "11 KV AB Switch Porcelain (3 Pole-200 amp.)",
+      "restored_to": 1
+    },
+    {
+      "item_id": "11003",
+      "item_name": "11 KV Operating Pipe(20 ft.)",
+      "restored_to": 58
+    },
+    {
+      "item_id": "11004",
+      "item_name": "11 KV Master Pipe",
+      "restored_to": 57
+    },
+    {
+      "item_id": "11005",
+      "item_name": "11 KV AB Switch Bearing",
+      "restored_to": 109
+    },
+    {
+      "item_id": "11006",
+      "item_name": "11 KV AB Switch Handle",
+      "restored_to": 52
+    },
+    {
+      "item_id": "11007",
+      "item_name": "11 KV HG Fuse Polymer (3 Pole-200 amp.)",
+      "restored_to": 52
+    },
+    {
+      "item_id": "11008",
+      "item_name": "11 Kv HG Fuse Porcelain (3 Pole-200 amp.)",
+      "restored_to": 2
+    },
+    {
+      "item_id": "11009",
+      "item_name": "11 KV AB Switch Polymer (3 Pole-400 amp.)",
+      "restored_to": 2
+    },
+    {
+      "item_id": "11010",
+      "item_name": "11 KV HG Fuse Polymer (3 Pole-400 amp.)",
+      "restored_to": 6
+    },
+    {
+      "item_id": "11011",
+      "item_name": "11 KV Lightening Arresstor With Clamp (Polymer)",
+      "restored_to": 136
+    },
+    {
+      "item_id": "11012",
+      "item_name": "11 KV Lightening Arresstor (Station Type)",
+      "restored_to": 12
+    },
+    {
+      "item_id": "11013",
+      "item_name": "11 KV Polymer Disc (90 KN-B&S)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11014",
+      "item_name": "11 KV Polymer Disc (70 KN-B&S)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11015",
+      "item_name": "11 KV Polymer Disc (45 KN-B&S)",
+      "restored_to": 299
+    },
+    {
+      "item_id": "11016",
+      "item_name": "11 KV Polymer Disc (45 KN-T&C)",
+      "restored_to": 1980
+    },
+    {
+      "item_id": "11017",
+      "item_name": "11 KV Disc Insulator (45 KN-B&S)",
+      "restored_to": 6
+    },
+    {
+      "item_id": "11018",
+      "item_name": "11 KV Disc Insulator (45 KN-T&C)",
+      "restored_to": 95
+    },
+    {
+      "item_id": "11019",
+      "item_name": "11 KV Hard Wire Fitting (B&S) Single Bolted",
+      "restored_to": 286
+    },
+    {
+      "item_id": "11020",
+      "item_name": "11 KV Hard Wire Fitting (B & S ) 2 Bolted",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11021",
+      "item_name": "11 KV Hard Wire Fitting (T&C)",
+      "restored_to": 1472
+    },
+    {
+      "item_id": "11022",
+      "item_name": "11 KV  Hard Wire Fitting (T&C)2 Bolted",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11023",
+      "item_name": "11 KV Pin  Insulator",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11024",
+      "item_name": "11 KV G.I Pin",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11025",
+      "item_name": "11 KV Polymer Pin",
+      "restored_to": 804
+    },
+    {
+      "item_id": "11026",
+      "item_name": "11 KV 'V' Cross Arm (G.I)",
+      "restored_to": 261
+    },
+    {
+      "item_id": "11027",
+      "item_name": "11 KV 'V' Cross Arm (M.S)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11028",
+      "item_name": "11 KV 'V' Back Clamp",
+      "restored_to": 146
+    },
+    {
+      "item_id": "11029",
+      "item_name": "11 KV 'F' Clamp",
+      "restored_to": 423
+    },
+    {
+      "item_id": "11030",
+      "item_name": "H T Stay Insulator",
+      "restored_to": 19
+    },
+    {
+      "item_id": "11031",
+      "item_name": "H T Stay Rod",
+      "restored_to": 42
+    },
+    {
+      "item_id": "11032",
+      "item_name": "H T Stay plate",
+      "restored_to": 70
+    },
+    {
+      "item_id": "11033",
+      "item_name": "HT Stay Tunbuckle",
+      "restored_to": 112
+    },
+    {
+      "item_id": "11034",
+      "item_name": "HT Stay I hook",
+      "restored_to": 59
+    },
+    {
+      "item_id": "11035",
+      "item_name": "H T Stay Wire (7/10)",
+      "restored_to": 929.4
+    },
+    {
+      "item_id": "11036",
+      "item_name": "34 mm2 AAA Conductor",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11037",
+      "item_name": "55 mm2. Insulated Conductor",
+      "restored_to": 294
+    },
+    {
+      "item_id": "11038",
+      "item_name": "50 mm2 AAA Conductor",
+      "restored_to": 16.877
+    },
+    {
+      "item_id": "11039",
+      "item_name": "55 mm2 AAA Conductor",
+      "restored_to": 0.001
+    },
+    {
+      "item_id": "11040",
+      "item_name": "80 mm2 AAA Conductor",
+      "restored_to": 0.377
+    },
+    {
+      "item_id": "11041",
+      "item_name": "100 mm2 AAA Conductor",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11042",
+      "item_name": "148 mm2 AAA Conductor (IDCO)",
+      "restored_to": 10.048
+    },
+    {
+      "item_id": "11043",
+      "item_name": "232 mm2. PANTHER CONDUCTOR",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11044",
+      "item_name": "300 mm2. Zebra Conductor",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11045",
+      "item_name": "Earthing Pipe (40 mm x 5 ft.)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11046",
+      "item_name": "Earthing Pipe (40 mm x 7 ft.)",
+      "restored_to": 266
+    },
+    {
+      "item_id": "11047",
+      "item_name": "Earthing Pipe (40 mm x 8 ft.)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11048",
+      "item_name": "Earthing Pipe (40 mm x 10 ft.)",
+      "restored_to": 8
+    },
+    {
+      "item_id": "11049",
+      "item_name": "G I Wire For Earthing ( No-8)",
+      "restored_to": 226.1
+    },
+    {
+      "item_id": "11050",
+      "item_name": "Danger Board (11000 Volt)",
+      "restored_to": 283
+    },
+    {
+      "item_id": "11051",
+      "item_name": "Bentonite Powder (Earthing Powder)",
+      "restored_to": 20
+    },
+    {
+      "item_id": "11052",
+      "item_name": "Coil Earthing",
+      "restored_to": 1405
+    },
+    {
+      "item_id": "11053",
+      "item_name": "Barbed Wire",
+      "restored_to": 388.55
+    },
+    {
+      "item_id": "11054",
+      "item_name": "GI Flat (25 x 3) mm",
+      "restored_to": 1802.35
+    },
+    {
+      "item_id": "11055",
+      "item_name": "GI Flat (25 x 6) mm",
+      "restored_to": 7
+    },
+    {
+      "item_id": "11056",
+      "item_name": "GI Flat (40 x 6) mm",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11057",
+      "item_name": "GI Flat (50 x 6) mm",
+      "restored_to": 75
+    },
+    {
+      "item_id": "11058",
+      "item_name": "GI Flat (75 x 10) mm",
+      "restored_to": 80
+    },
+    {
+      "item_id": "11059",
+      "item_name": "11 KV 3 Core XLPE Cable(35 mmsq.)",
+      "restored_to": 47
+    },
+    {
+      "item_id": "11060",
+      "item_name": "11 KV 3 Core XLPE Cable(50 mmsq.)",
+      "restored_to": 19
+    },
+    {
+      "item_id": "11061",
+      "item_name": "11 KV 3 Core XLPE Cable(185 mmsq.)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11062",
+      "item_name": "33 KV 3 Core XLPE Cable(400 mmsq.)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11063",
+      "item_name": "33 KV 3 Core XLPE Cable(95 mmsq.)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11064",
+      "item_name": "Jointing Kit (11 KV 35 mmsq. Out door)",
+      "restored_to": 2
+    },
+    {
+      "item_id": "11065",
+      "item_name": "Jointing Kit (11 KV 35 mmsq. In door)",
+      "restored_to": 1
+    },
+    {
+      "item_id": "11066",
+      "item_name": "Jointing Kit (11 KV 35 mmsq. Straight through)",
+      "restored_to": 1
+    },
+    {
+      "item_id": "11067",
+      "item_name": "Jointing Kit (11 KV 50 mmsq. Out door)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11068",
+      "item_name": "Jointing Kit (11 KV 50 mmsq Indoor)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11069",
+      "item_name": "Jointing Kit (33 KV 95 mmsq Indoor)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11070",
+      "item_name": "Jointing Kit (33 KV 95 mmsq Outdoor)",
+      "restored_to": 4
+    },
+    {
+      "item_id": "11071",
+      "item_name": "Jointing Kit (33 KV 120 mmsq  Outdoor)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11072",
+      "item_name": "Jointing Kit (33 KV 300 mmsq  Outdoor)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11073",
+      "item_name": "11 KV  VCB (Out door)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11074",
+      "item_name": "11 KV CT",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11075",
+      "item_name": "11 KV PT",
+      "restored_to": 3
+    },
+    {
+      "item_id": "11076",
+      "item_name": "11 KV VCB Pannel Box",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11077",
+      "item_name": "VCB PG",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11078",
+      "item_name": "CT PG",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11079",
+      "item_name": "PT PG",
+      "restored_to": 0
+    },
+    {
+      "item_id": "11080",
+      "item_name": "11 KV Post Insulator",
+      "restored_to": 15
+    },
+    {
+      "item_id": "11081",
+      "item_name": "11 KV 400 AMP ISOLATOR With All Set",
+      "restored_to": 1
+    },
+    {
+      "item_id": "11082",
+      "item_name": "99 mmsq. 11 KV Insulated cable (Elephant Corrider)",
+      "restored_to": 5862
+    },
+    {
+      "item_id": "11083",
+      "item_name": "IPC (99 mmsq Cover Conductor)",
+      "restored_to": 162
+    },
+    {
+      "item_id": "11084",
+      "item_name": "11 KV Cable Tie ( 99 mmsq Cover Conductor)",
+      "restored_to": 126
+    },
+    {
+      "item_id": "11085",
+      "item_name": "11 KV  Mid Span Joint (99 mmsq Cover Conductor)",
+      "restored_to": 60
+    },
+    {
+      "item_id": "11086",
+      "item_name": "11 Kv  Dead End Clamp (99 mmsq Cover Conductore)",
+      "restored_to": 414
+    },
+    {
+      "item_id": "33001",
+      "item_name": "33 KV AB Switch (3 Pole- 400 amp)",
+      "restored_to": 1
+    },
+    {
+      "item_id": "33002",
+      "item_name": "33 KV Operating Pipe(20 ft.)",
+      "restored_to": 1
+    },
+    {
+      "item_id": "33003",
+      "item_name": "33 KV Master Pipe",
+      "restored_to": 1
+    },
+    {
+      "item_id": "33004",
+      "item_name": "33 KV AB Switch Bearing",
+      "restored_to": 1
+    },
+    {
+      "item_id": "33005",
+      "item_name": "33 KV AB Switch Handle",
+      "restored_to": 1
+    },
+    {
+      "item_id": "33006",
+      "item_name": "33 KV HG Fuse (3 Pole-400 amp)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "33007",
+      "item_name": "33 KV Lightening Arrestor (Porcelain)",
+      "restored_to": 3
+    },
+    {
+      "item_id": "33008",
+      "item_name": "33 KV Lightening Arrestor (Station type)",
+      "restored_to": 1
+    },
+    {
+      "item_id": "33009",
+      "item_name": "33 KV Polymer Disc (120 KN B&S)",
+      "restored_to": 55
+    },
+    {
+      "item_id": "33010",
+      "item_name": "33 KV Polymer Disc (90 KN B&S)",
+      "restored_to": 36
+    },
+    {
+      "item_id": "33011",
+      "item_name": "33 KV Disc Insulator (90 KN B&S) (Porcelain)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "33012",
+      "item_name": "33 KV Disc Insulator (70 KN B&S) (Porcelain)",
+      "restored_to": 60
+    },
+    {
+      "item_id": "33013",
+      "item_name": "33 KV Hardwire Fitting (B&S) 4 Bolted",
+      "restored_to": 9
+    },
+    {
+      "item_id": "33014",
+      "item_name": "33 KV Hardwire Fitting (B&S) 3 Bolted",
+      "restored_to": 6
+    },
+    {
+      "item_id": "33015",
+      "item_name": "33 KV Polymer Pin",
+      "restored_to": 129
+    },
+    {
+      "item_id": "33016",
+      "item_name": "33 KV Pin  Insulator (Porcelain )",
+      "restored_to": 304
+    },
+    {
+      "item_id": "33017",
+      "item_name": "33 KV GI Pin",
+      "restored_to": 679
+    },
+    {
+      "item_id": "33018",
+      "item_name": "33 KV 'V'Cross Arm (GI)",
+      "restored_to": 97
+    },
+    {
+      "item_id": "33019",
+      "item_name": "33 KV 'V' Back Clamp (GI)",
+      "restored_to": 74
+    },
+    {
+      "item_id": "33020",
+      "item_name": "33 KV 'V' Cross Arm (M.S)",
+      "restored_to": 56
+    },
+    {
+      "item_id": "33021",
+      "item_name": "33 KV 'V' Back Clamp (M.S)",
+      "restored_to": 231
+    },
+    {
+      "item_id": "33022",
+      "item_name": "33 KV 'F' Clamp",
+      "restored_to": 0
+    },
+    {
+      "item_id": "33023",
+      "item_name": "33 KV Stay Insulator",
+      "restored_to": 0
+    },
+    {
+      "item_id": "33024",
+      "item_name": "33 KV Stay Rod",
+      "restored_to": 0
+    },
+    {
+      "item_id": "33025",
+      "item_name": "33 KV Stay Plate",
+      "restored_to": 3
+    },
+    {
+      "item_id": "33026",
+      "item_name": "33 KV Stay Tunbuckle",
+      "restored_to": 0
+    },
+    {
+      "item_id": "33027",
+      "item_name": "33 KV Stay I hook",
+      "restored_to": 0
+    },
+    {
+      "item_id": "33028",
+      "item_name": "33 KV Stay Wire (7/8)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "33029",
+      "item_name": "Danger Board (33000 Volt)",
+      "restored_to": 229
+    },
+    {
+      "item_id": "33030",
+      "item_name": "PG CLAMP 3 BOLTED (232 mmsq)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "33031",
+      "item_name": "PG CLAMP 3 BOLTED (148 mmsq)",
+      "restored_to": 11
+    },
+    {
+      "item_id": "33032",
+      "item_name": "PG CLAMP 3 BOLTED (100 mmsq)",
+      "restored_to": 1
+    },
+    {
+      "item_id": "33033",
+      "item_name": "P.G CLAMP 2 BOLTED (55 mmsq )",
+      "restored_to": 454
+    },
+    {
+      "item_id": "33034",
+      "item_name": "33 KV Outdoor VCB",
+      "restored_to": 0
+    },
+    {
+      "item_id": "33035",
+      "item_name": "33 KV VCB Pannel box (TFR. Control)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "33036",
+      "item_name": "33 KV VCB Pannel box(Feeder Control)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "33037",
+      "item_name": "33 KV CT",
+      "restored_to": 0
+    },
+    {
+      "item_id": "33038",
+      "item_name": "33 KV PT",
+      "restored_to": 0
+    },
+    {
+      "item_id": "33039",
+      "item_name": "33 KV Post insulator",
+      "restored_to": 0
+    },
+    {
+      "item_id": "33040",
+      "item_name": "33 KV ISOLATOR (1250 amp. with Earth Switch)",
+      "restored_to": 1
+    },
+    {
+      "item_id": "44001",
+      "item_name": "L T Stay Insulator",
+      "restored_to": 402
+    },
+    {
+      "item_id": "44002",
+      "item_name": "L T Stay Rod",
+      "restored_to": 237
+    },
+    {
+      "item_id": "44003",
+      "item_name": "L T Stay Plate",
+      "restored_to": 294
+    },
+    {
+      "item_id": "44004",
+      "item_name": "L T Stay Tunbuckle",
+      "restored_to": 428
+    },
+    {
+      "item_id": "44005",
+      "item_name": "L T Stay I hook",
+      "restored_to": 257
+    },
+    {
+      "item_id": "44006",
+      "item_name": "L T  Stay Wire (7/12)",
+      "restored_to": 4396.8
+    },
+    {
+      "item_id": "44007",
+      "item_name": "AB Cable (95mm2 3ph.5wr.)",
+      "restored_to": 180
+    },
+    {
+      "item_id": "44008",
+      "item_name": "AB Cable (50mm2 3ph.5wr.)",
+      "restored_to": 2799
+    },
+    {
+      "item_id": "44009",
+      "item_name": "AB Cable (50mm2 3ph.4wr.)",
+      "restored_to": 4792
+    },
+    {
+      "item_id": "44010",
+      "item_name": "AB Cable (35mm2 3ph.4wr.)",
+      "restored_to": 8575
+    },
+    {
+      "item_id": "44011",
+      "item_name": "AB Cable (35mm2 3ph.5wr.)",
+      "restored_to": 1430
+    },
+    {
+      "item_id": "44012",
+      "item_name": "AB Cable (35mm2 1ph.2wr.) Neutral insulated",
+      "restored_to": 1312
+    },
+    {
+      "item_id": "44013",
+      "item_name": "AB Cable (35mm2 1ph.2wr.)",
+      "restored_to": 272
+    },
+    {
+      "item_id": "44014",
+      "item_name": "95 mmsq. Insulated Single Cable (For LT)",
+      "restored_to": 969
+    },
+    {
+      "item_id": "44015",
+      "item_name": "16 mmsq. Insulated Single Cable(St.Light)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "44016",
+      "item_name": "Façade hook (Flat I hook)",
+      "restored_to": 186
+    },
+    {
+      "item_id": "44017",
+      "item_name": "Suspension Clamp",
+      "restored_to": 1681
+    },
+    {
+      "item_id": "44018",
+      "item_name": "Dead End Clamp",
+      "restored_to": 385
+    },
+    {
+      "item_id": "44019",
+      "item_name": "End hook",
+      "restored_to": 850
+    },
+    {
+      "item_id": "44020",
+      "item_name": "Pearcing Connector (95 Sqmm)",
+      "restored_to": 906
+    },
+    {
+      "item_id": "44021",
+      "item_name": "70 mm2 3.5 Core Al. Armoured Cable",
+      "restored_to": 31
+    },
+    {
+      "item_id": "44022",
+      "item_name": "50 mm2 3.5 Core Al. Armoured Cable",
+      "restored_to": 40
+    },
+    {
+      "item_id": "44023",
+      "item_name": "35 mm2 3.5 Core Al. Armoured Cable",
+      "restored_to": 0
+    },
+    {
+      "item_id": "44024",
+      "item_name": "25 mm2 3.5 Core Al. Armoured Cable",
+      "restored_to": 445
+    },
+    {
+      "item_id": "44025",
+      "item_name": "16 mm2  4 Core Al. Armoured Cable",
+      "restored_to": 0
+    },
+    {
+      "item_id": "44026",
+      "item_name": "95 mm2 3.5 Core Al. Armoured Cable",
+      "restored_to": 58
+    },
+    {
+      "item_id": "44027",
+      "item_name": "120 mm2 3.5 Core Al. Armoured Cable",
+      "restored_to": 95
+    },
+    {
+      "item_id": "44028",
+      "item_name": "150 mm2 3.5 Core Al. Armoured Cable",
+      "restored_to": 5
+    },
+    {
+      "item_id": "44029",
+      "item_name": "185 mmsq. 3.5 Core Armoured Cable",
+      "restored_to": 6
+    },
+    {
+      "item_id": "44030",
+      "item_name": "240 mmsq. 3.5 Core Al. Armoured Cable",
+      "restored_to": 0
+    },
+    {
+      "item_id": "44031",
+      "item_name": "300 mmsq. 3.5 Core Al. Armoured Cable",
+      "restored_to": 0
+    },
+    {
+      "item_id": "44032",
+      "item_name": "400 mmsq. 3.5 Core Al. Armoured Cable",
+      "restored_to": 0
+    },
+    {
+      "item_id": "44033",
+      "item_name": "2.5 mmsq. 4 Core Control Cable (Armoured)",
+      "restored_to": 93
+    },
+    {
+      "item_id": "44034",
+      "item_name": "2.5 mmsq. 10 Core Control Cable (Armoured)",
+      "restored_to": 707
+    },
+    {
+      "item_id": "44035",
+      "item_name": "2.5 mmsq. 7 Core Control Cable (Armoured)",
+      "restored_to": 2032
+    },
+    {
+      "item_id": "44036",
+      "item_name": "2.5  mmsq. 2 Core Copper Flexible Cable",
+      "restored_to": 521
+    },
+    {
+      "item_id": "44037",
+      "item_name": "1.5 mmsq. 3 Core Control Cable (Armoured)",
+      "restored_to": 476
+    },
+    {
+      "item_id": "44038",
+      "item_name": "2.5 mmsq. 12 Core Control Cable (Armoured)",
+      "restored_to": 169
+    },
+    {
+      "item_id": "44039",
+      "item_name": "Kit Kat Fuse (100 Amp.)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "44040",
+      "item_name": "Kit Kat Fuse (63 Amp.)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "44041",
+      "item_name": "Kit Kat Fuse (32 Amp.)",
+      "restored_to": 45
+    },
+    {
+      "item_id": "44042",
+      "item_name": "Kit Kat Fuse (16 Amp.)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "44043",
+      "item_name": "Danger Board (440 Volt)",
+      "restored_to": 23
+    },
+    {
+      "item_id": "44044",
+      "item_name": "All. Socket (400 mm)",
+      "restored_to": 121
+    },
+    {
+      "item_id": "44045",
+      "item_name": "All. Socket (240 mm)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "44046",
+      "item_name": "All. Socket (185 mm)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "44047",
+      "item_name": "All. Socket (150 mm)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "44048",
+      "item_name": "All. Socket (95 mm)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "44049",
+      "item_name": "All. Socket (70 mm)",
+      "restored_to": 906
+    },
+    {
+      "item_id": "44050",
+      "item_name": "All. Socket (50 mm)",
+      "restored_to": 35
+    },
+    {
+      "item_id": "44051",
+      "item_name": "LT Pin Insulator",
+      "restored_to": 0
+    },
+    {
+      "item_id": "44052",
+      "item_name": "LT G.I  Pin",
+      "restored_to": 0
+    },
+    {
+      "item_id": "44053",
+      "item_name": "Shackle Insulater",
+      "restored_to": 0
+    },
+    {
+      "item_id": "44054",
+      "item_name": "Shackle Bolt",
+      "restored_to": 0
+    },
+    {
+      "item_id": "44055",
+      "item_name": "Stapper",
+      "restored_to": 0
+    },
+    {
+      "item_id": "60001",
+      "item_name": "LA Top Channel (4\" x 4 Ft.)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "60002",
+      "item_name": "LA Top Channel (4\" x 9 Ft.)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "60003",
+      "item_name": "AB Switch Channel (3\" x 9 Ft.)",
+      "restored_to": 2
+    },
+    {
+      "item_id": "60004",
+      "item_name": "HG Fuse Channel  (3\" x 9 Ft.)",
+      "restored_to": 3
+    },
+    {
+      "item_id": "60005",
+      "item_name": "Base Channel For TFR  (4'' x 9 Ft)",
+      "restored_to": 1
+    },
+    {
+      "item_id": "60006",
+      "item_name": "AB Switch Handle Channel",
+      "restored_to": 35
+    },
+    {
+      "item_id": "60007",
+      "item_name": "Belting Angle For Transformer (35X35x5)mm",
+      "restored_to": 6
+    },
+    {
+      "item_id": "60008",
+      "item_name": "Bracing Channel (3'' x 9 Ft.)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "60009",
+      "item_name": "Crossing Angle (11 Ft.)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "60010",
+      "item_name": "Cut Point Channel (3\" x 4 Ft.)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "60011",
+      "item_name": "LT Straight Cross Arm (3'' x 4.5 Ft.)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "60012",
+      "item_name": "11 kv Straight Crossarm(3'' x 4 Ft.)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "60013",
+      "item_name": "Top piece ( 3\" x 11\")",
+      "restored_to": 12
+    },
+    {
+      "item_id": "60014",
+      "item_name": "Top piece ( 4\" x  11\")",
+      "restored_to": 20
+    },
+    {
+      "item_id": "60015",
+      "item_name": "Top Bracket  (4'' x 120 mm)",
+      "restored_to": 160
+    },
+    {
+      "item_id": "60016",
+      "item_name": "Stay Clamp (4'')",
+      "restored_to": 2310
+    },
+    {
+      "item_id": "60017",
+      "item_name": "Stay Clamp (6'')",
+      "restored_to": 50
+    },
+    {
+      "item_id": "60018",
+      "item_name": "Stay Clamp (6.5'')",
+      "restored_to": 113
+    },
+    {
+      "item_id": "60019",
+      "item_name": "Stay Clamp (7'')",
+      "restored_to": 2668
+    },
+    {
+      "item_id": "60020",
+      "item_name": "Stay Clamp (8'')",
+      "restored_to": 2093
+    },
+    {
+      "item_id": "60021",
+      "item_name": "Anticlimbing  Clamp (Joist Pole)",
+      "restored_to": 54
+    },
+    {
+      "item_id": "60022",
+      "item_name": "Anticlimbing Clamp (PSC Pole)",
+      "restored_to": 162
+    },
+    {
+      "item_id": "60023",
+      "item_name": "LT Angle With Clamp",
+      "restored_to": 14
+    },
+    {
+      "item_id": "60024",
+      "item_name": "Pole Clamp GI (4\")",
+      "restored_to": 422
+    },
+    {
+      "item_id": "60025",
+      "item_name": "Pole Clamp GI (9\")",
+      "restored_to": 304
+    },
+    {
+      "item_id": "60026",
+      "item_name": "Pole Clamp For Facedhook (Joist Pole/8 Mtr Psc Pole)",
+      "restored_to": 167
+    },
+    {
+      "item_id": "60027",
+      "item_name": "FIsh Plate",
+      "restored_to": 19
+    },
+    {
+      "item_id": "60028",
+      "item_name": "Barbed Gate (Double Flyleaf)",
+      "restored_to": 13
+    },
+    {
+      "item_id": "60029",
+      "item_name": "11 KV ''T'' Channel",
+      "restored_to": 0
+    },
+    {
+      "item_id": "60030",
+      "item_name": "33 KV ''T'' Channel",
+      "restored_to": 1
+    },
+    {
+      "item_id": "60031",
+      "item_name": "11 KV Cantilever Cannel",
+      "restored_to": 7
+    },
+    {
+      "item_id": "60032",
+      "item_name": "Guarding Channel",
+      "restored_to": 0
+    },
+    {
+      "item_id": "60034",
+      "item_name": "LA Top Channel (4\" x 9 Ft.)",
+      "restored_to": 22
+    },
+    {
+      "item_id": "60035",
+      "item_name": "AB Switch Channel (3\" x 9 Ft.)",
+      "restored_to": 22
+    },
+    {
+      "item_id": "60036",
+      "item_name": "HG Fuse Channel  (3\" x 9 Ft.)",
+      "restored_to": 22
+    },
+    {
+      "item_id": "60037",
+      "item_name": "Base Channel For TFR  (4'' x 9 Ft)",
+      "restored_to": 20
+    },
+    {
+      "item_id": "60038",
+      "item_name": "Cut Point Channel (3'' x 4 Ft.)  G.I",
+      "restored_to": 31
+    },
+    {
+      "item_id": "60039",
+      "item_name": "4'' X 1700 MM Cut Point Channel",
+      "restored_to": 0
+    },
+    {
+      "item_id": "60040",
+      "item_name": "4'' X 1200 MM Cut Point Channel",
+      "restored_to": 0
+    },
+    {
+      "item_id": "250001",
+      "item_name": "250 KVA Transformer",
+      "restored_to": 1
+    },
+    {
+      "item_id": "160001",
+      "item_name": "160 KVA Transformer",
+      "restored_to": 0
+    },
+    {
+      "item_id": "100001",
+      "item_name": "100 KVA Transformer",
+      "restored_to": 0
+    },
+    {
+      "item_id": "63001",
+      "item_name": "63 KVA Transformer",
+      "restored_to": 0
+    },
+    {
+      "item_id": "25001",
+      "item_name": "25 KVA Transformer",
+      "restored_to": 0
+    },
+    {
+      "item_id": "16001",
+      "item_name": "16 KVA Transformer",
+      "restored_to": 0
+    },
+    {
+      "item_id": "44056",
+      "item_name": "LT Distribution Box 4 Wire 8 Way",
+      "restored_to": 102
+    },
+    {
+      "item_id": "44057",
+      "item_name": "LT Distribution Box 63 AMP. (For 25 KVA)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "44058",
+      "item_name": "LT Distribution Box 100 AMP. (For 25 KVA)",
+      "restored_to": 11
+    },
+    {
+      "item_id": "44059",
+      "item_name": "LT Distribution Box 125 AMP. (For 63 KVA)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "44060",
+      "item_name": "LT Distribution Box 200 AMP. (For 100 KVA)",
+      "restored_to": 6
+    },
+    {
+      "item_id": "44061",
+      "item_name": "LT Distribution Box 250 amp. (For 250 KVA)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "70001",
+      "item_name": "5/8 X 13'' NUT BOLT",
+      "restored_to": 205
+    },
+    {
+      "item_id": "70002",
+      "item_name": "5/8 X 12'' NUT BOLT",
+      "restored_to": 1047
+    },
+    {
+      "item_id": "70003",
+      "item_name": "5/8 X 11'' NUT BOLT",
+      "restored_to": 1424
+    },
+    {
+      "item_id": "70004",
+      "item_name": "5/8 X 10'' NUT BOLT",
+      "restored_to": 844
+    },
+    {
+      "item_id": "70005",
+      "item_name": "5/8 X 9'' NUT BOLT",
+      "restored_to": 2940
+    },
+    {
+      "item_id": "70006",
+      "item_name": "5/8 X 8'' NUT BOLT",
+      "restored_to": 331
+    },
+    {
+      "item_id": "70007",
+      "item_name": "5/8 X 7'' NUT BOLT",
+      "restored_to": 795
+    },
+    {
+      "item_id": "70008",
+      "item_name": "5/8 X 6'' NUT BOLT",
+      "restored_to": 3302
+    },
+    {
+      "item_id": "70009",
+      "item_name": "5/8 X 5'' NUT BOLT",
+      "restored_to": 2141
+    },
+    {
+      "item_id": "70010",
+      "item_name": "3/8 X 5'' NUT BOLT",
+      "restored_to": 1400
+    },
+    {
+      "item_id": "70011",
+      "item_name": "5/8 X 4'' NUT BOLT",
+      "restored_to": 4734
+    },
+    {
+      "item_id": "70012",
+      "item_name": "5/8 X 3'' NUT BOLT",
+      "restored_to": 3933
+    },
+    {
+      "item_id": "70013",
+      "item_name": "1/2 X 3'' NUT BOLT",
+      "restored_to": 3413
+    },
+    {
+      "item_id": "70014",
+      "item_name": "3/8 X 3'' NUT BOLT",
+      "restored_to": 6752
+    },
+    {
+      "item_id": "70015",
+      "item_name": "5/8 X 2'' NUT BOLT",
+      "restored_to": 709
+    },
+    {
+      "item_id": "70016",
+      "item_name": "5/8 X 2.5'' NUT BOLT",
+      "restored_to": 937
+    },
+    {
+      "item_id": "70017",
+      "item_name": "5/8 X 1.5'' NUT BOLT",
+      "restored_to": 1993
+    },
+    {
+      "item_id": "70018",
+      "item_name": "Earthing Nut bolt",
+      "restored_to": 18523
+    },
+    {
+      "item_id": "70019",
+      "item_name": "Washer ( 5/8 )",
+      "restored_to": 532.4
+    },
+    {
+      "item_id": "70020",
+      "item_name": "Earthing Chamber With Cover",
+      "restored_to": 0
+    },
+    {
+      "item_id": "70021",
+      "item_name": "Barbed Pole",
+      "restored_to": 0
+    },
+    {
+      "item_id": "70022",
+      "item_name": "Cement",
+      "restored_to": 100
+    },
+    {
+      "item_id": "70023",
+      "item_name": "Chips",
+      "restored_to": 0
+    },
+    {
+      "item_id": "70024",
+      "item_name": "Sand",
+      "restored_to": 99
+    },
+    {
+      "item_id": "70025",
+      "item_name": "Suspension Clamp (For Capex)",
+      "restored_to": 945
+    },
+    {
+      "item_id": "70026",
+      "item_name": "Steel Strap (For Suspension Clamp)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "70027",
+      "item_name": "Circuit Frame For L.T",
+      "restored_to": 0
+    },
+    {
+      "item_id": "70028",
+      "item_name": "Cubical Metering With CTR",
+      "restored_to": 0
+    },
+    {
+      "item_id": "70029",
+      "item_name": "CT/PT  LT Pannel Box",
+      "restored_to": 0
+    },
+    {
+      "item_id": "70030",
+      "item_name": "Spike (For Elephant Corrider)",
+      "restored_to": 130
+    },
+    {
+      "item_id": "70031",
+      "item_name": "Battery With Charger",
+      "restored_to": 0
+    },
+    {
+      "item_id": "70032",
+      "item_name": "22 MM Cable Gland",
+      "restored_to": 4
+    },
+    {
+      "item_id": "70033",
+      "item_name": "25 MM Cable Gland",
+      "restored_to": 10
+    },
+    {
+      "item_id": "70034",
+      "item_name": "2.5 SQMM 0-9 FERUILE",
+      "restored_to": 10
+    },
+    {
+      "item_id": "70035",
+      "item_name": "2.5 SQMM A-Z FERUILE",
+      "restored_to": 10
+    },
+    {
+      "item_id": "70036",
+      "item_name": "100 MM Cable Tie",
+      "restored_to": 0
+    },
+    {
+      "item_id": "70037",
+      "item_name": "200 MM Cable Tie",
+      "restored_to": 0
+    },
+    {
+      "item_id": "70038",
+      "item_name": "300 MM  Cable Tie",
+      "restored_to": 0
+    },
+    {
+      "item_id": "70039",
+      "item_name": "2.5 SQMM Ring Type Socket",
+      "restored_to": 965
+    },
+    {
+      "item_id": "70040",
+      "item_name": "2.5 SQMM Pin Type Socket",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30001",
+      "item_name": "Monoblock Pumpset (10 HP Lubi-3 Star)",
+      "restored_to": 1
+    },
+    {
+      "item_id": "30002",
+      "item_name": "Monoblock Pumpset (10 HP Kirloskar-5 Star)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30003",
+      "item_name": "Monoblock Pumpset (12.5 HP Lubi-3 Star)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30004",
+      "item_name": "Monoblock Pumpset (12.5 HP Kirloskar-5 Star)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30005",
+      "item_name": "Monoblock Pumpset (15 HP Lubi-3 Star)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30006",
+      "item_name": "Monoblock Pumpset (15 HP Kirloskar-5 Star)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30007",
+      "item_name": "Monoblock Pumpset (20 HP Lubi-5 Star)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30008",
+      "item_name": "Monoblock Pumpset (20 HP Kirloskar-5 Star)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30009",
+      "item_name": "Starter (BCH-10 HP)",
+      "restored_to": 1
+    },
+    {
+      "item_id": "30010",
+      "item_name": "Starter (BCH-15 HP)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30011",
+      "item_name": "Starter (BCH-20 HP)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30012",
+      "item_name": "Control Pannel (8-13 Amp.Relay) for 10 HP",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30013",
+      "item_name": "Control Pannel (13-20 Amp.Relay) for 15 HP",
+      "restored_to": 1
+    },
+    {
+      "item_id": "30014",
+      "item_name": "15 HP Control Pannel Box With All Fitting (MainSwitch & Capacitor)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30015",
+      "item_name": "Spinkler Pipe (2.5 Kg 110 mm) With All Fittings",
+      "restored_to": 373
+    },
+    {
+      "item_id": "30016",
+      "item_name": "Spinkler Pipe (2.5 Kg 110 mm) Plane",
+      "restored_to": 4
+    },
+    {
+      "item_id": "30017",
+      "item_name": "Main Switch (63 AMP.)",
+      "restored_to": 2
+    },
+    {
+      "item_id": "30018",
+      "item_name": "Main Switch (100 AMP.)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30019",
+      "item_name": "T.D Cable (3 X 16 MMSQ.)",
+      "restored_to": 111
+    },
+    {
+      "item_id": "30020",
+      "item_name": "T.D Cable (3 X 10 MMSQ.)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30021",
+      "item_name": "G.I Pipe (100 mm)",
+      "restored_to": 33.8
+    },
+    {
+      "item_id": "30022",
+      "item_name": "G.I Pipe (150 mm)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30023",
+      "item_name": "NR Valve (100 mm C.I)",
+      "restored_to": 3
+    },
+    {
+      "item_id": "30024",
+      "item_name": "Foot Valve (100 mm C.I)",
+      "restored_to": 2
+    },
+    {
+      "item_id": "30025",
+      "item_name": "Sluice Valve (100 mm C.I)",
+      "restored_to": 2
+    },
+    {
+      "item_id": "30026",
+      "item_name": "M.S Tee (160X160X110) mm (1.25 Mtr Long)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30027",
+      "item_name": "M.S Tee (160X160X110) mm (1 Mtr Long)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30028",
+      "item_name": "M.S Tee (200x200x110) mm (1 Mtr Long)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30029",
+      "item_name": "M.S Tee (200x200x110) mm (1.25 Mtr Long)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30030",
+      "item_name": "M.S Tee (250x250x110) mm (1 Mtr Long)",
+      "restored_to": 2
+    },
+    {
+      "item_id": "30031",
+      "item_name": "G.I Bend (100 mm)",
+      "restored_to": 32
+    },
+    {
+      "item_id": "30032",
+      "item_name": "G.I Bend (150 mm)",
+      "restored_to": 26
+    },
+    {
+      "item_id": "30033",
+      "item_name": "G.I Flange (100 mm)",
+      "restored_to": 33
+    },
+    {
+      "item_id": "30034",
+      "item_name": "G.I Flange (150 mm)",
+      "restored_to": 23
+    },
+    {
+      "item_id": "30035",
+      "item_name": "Empty Irrigation pannel board",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30036",
+      "item_name": "Motor Hood",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30037",
+      "item_name": "Base Frame for Motor",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30038",
+      "item_name": "Base Frame for Pannel box",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30039",
+      "item_name": "Pvc Endcap (160 mm)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30040",
+      "item_name": "Pvc Endcap (200 mm)",
+      "restored_to": 51
+    },
+    {
+      "item_id": "30041",
+      "item_name": "Pvc Endcap (250 mm)",
+      "restored_to": 9
+    },
+    {
+      "item_id": "30042",
+      "item_name": "Pvc Tee (160X160X160) mm",
+      "restored_to": 1
+    },
+    {
+      "item_id": "30043",
+      "item_name": "Pvc Tee (200X200X200) mm",
+      "restored_to": 6
+    },
+    {
+      "item_id": "30044",
+      "item_name": "Pvc Tee (200X200X160) mm",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30045",
+      "item_name": "Pvc Tee (250X250X200) mm",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30046",
+      "item_name": "Pvc Tee (200X200X110) mm",
+      "restored_to": 2
+    },
+    {
+      "item_id": "30047",
+      "item_name": "Pvc Tee (250X250X110) mm",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30048",
+      "item_name": "Pvc Tee (250X250X250) mm",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30049",
+      "item_name": "Pvc Tail Piece (110 mm)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30050",
+      "item_name": "Pvc Tail Piece (160 mm)",
+      "restored_to": 80
+    },
+    {
+      "item_id": "30051",
+      "item_name": "Pvc Tail Piece (200 mm)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30052",
+      "item_name": "Pvc Elbow (110 mm)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30053",
+      "item_name": "Pvc Elbow (160 mm)",
+      "restored_to": 19
+    },
+    {
+      "item_id": "30054",
+      "item_name": "Pvc Elbow (200 mm)",
+      "restored_to": 18
+    },
+    {
+      "item_id": "30055",
+      "item_name": "Pvc Elbow (250 mm)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30056",
+      "item_name": "MS Pipe (200 mm - 20 Ft. Long)",
+      "restored_to": 24.28
+    },
+    {
+      "item_id": "30057",
+      "item_name": "MS Pipe (250 mm - 20 Ft. Long)",
+      "restored_to": 6
+    },
+    {
+      "item_id": "30058",
+      "item_name": "Pvc Reducer (200X160) mm",
+      "restored_to": 18
+    },
+    {
+      "item_id": "30059",
+      "item_name": "Pvc Reducer (200X110) mm",
+      "restored_to": 12
+    },
+    {
+      "item_id": "30060",
+      "item_name": "Pvc Reducer (250X200) mm",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30061",
+      "item_name": "Pvc Reducer (250X110) mm",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30062",
+      "item_name": "M.S Reducer (200X100) mm",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30063",
+      "item_name": "M.S Reducer (200X160) mm",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30064",
+      "item_name": "Pvc Pipe (160 mm-6mtr Long) 2.5 KGF",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30065",
+      "item_name": "Pvc Pipe (200 mm-6mtr Long) 2.5 KGF",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30066",
+      "item_name": "Pvc Pipe (200 mm-6mtr Long) 4 KGF",
+      "restored_to": 84
+    },
+    {
+      "item_id": "30067",
+      "item_name": "Pvc Pipe (250 mm-6mtr Long) 2.5 KGF",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30068",
+      "item_name": "HDPE Pipe (200 mm PE-80 P.N-4)",
+      "restored_to": 45
+    },
+    {
+      "item_id": "30069",
+      "item_name": "HDPE Pipe (160 mm PE-80 P.N-4)",
+      "restored_to": 486
+    },
+    {
+      "item_id": "30070",
+      "item_name": "HDPE Endcap (160 mm)",
+      "restored_to": 2
+    },
+    {
+      "item_id": "30071",
+      "item_name": "HDPE Endcap (200 mm)",
+      "restored_to": 21
+    },
+    {
+      "item_id": "30072",
+      "item_name": "HDPE Tail Piece (160 mm)",
+      "restored_to": 66
+    },
+    {
+      "item_id": "30073",
+      "item_name": "HDPE Tail Piece (200 mm)",
+      "restored_to": 27
+    },
+    {
+      "item_id": "30074",
+      "item_name": "HDPE Tee (160X160X160) mm",
+      "restored_to": 45
+    },
+    {
+      "item_id": "30075",
+      "item_name": "HDPE Spigot Tee (160X160X110) mm",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30076",
+      "item_name": "HDPE Tee (200X200X160) mm",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30077",
+      "item_name": "HDPE Tee (200X200X200) mm",
+      "restored_to": 11
+    },
+    {
+      "item_id": "30078",
+      "item_name": "HDPE Elbow (200 mm)",
+      "restored_to": 41
+    },
+    {
+      "item_id": "30079",
+      "item_name": "HDPE Elbow (160 mm)",
+      "restored_to": 58
+    },
+    {
+      "item_id": "30080",
+      "item_name": "HDPE Saddle (200X63 mm)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30081",
+      "item_name": "HDPE Reducer (200X160)mm",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30082",
+      "item_name": "100 mm G.I  L Riser",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30083",
+      "item_name": "Air Release Valve (50 mm C.I)",
+      "restored_to": 3
+    },
+    {
+      "item_id": "30084",
+      "item_name": "PVC Saddle (200 mm)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30085",
+      "item_name": "PVC Saddle (250 mm)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30086",
+      "item_name": "GI Nipple (50 mm) (3 Ft Long)",
+      "restored_to": 6
+    },
+    {
+      "item_id": "30087",
+      "item_name": "GI  Nipple (50 MM) (2 Ft. Long)",
+      "restored_to": 22
+    },
+    {
+      "item_id": "30088",
+      "item_name": "Leather Packing",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30089",
+      "item_name": "Solvent Cement",
+      "restored_to": 5.4
+    },
+    {
+      "item_id": "30090",
+      "item_name": "M.S Elbow (100 mm)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30091",
+      "item_name": "M.S Elbow(160 mm)",
+      "restored_to": 5
+    },
+    {
+      "item_id": "30092",
+      "item_name": "M.S Elbow (200 mm)",
+      "restored_to": 11
+    },
+    {
+      "item_id": "30093",
+      "item_name": "M.S Flange (100 mm)",
+      "restored_to": 23
+    },
+    {
+      "item_id": "30094",
+      "item_name": "M.S Flange (150 mm)",
+      "restored_to": 89
+    },
+    {
+      "item_id": "30095",
+      "item_name": "M.S Flange (200 mm)",
+      "restored_to": 1
+    },
+    {
+      "item_id": "30096",
+      "item_name": "M.S Flange (250 mm)",
+      "restored_to": 29
+    },
+    {
+      "item_id": "30097",
+      "item_name": "Capacitor (4 KVAR)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30098",
+      "item_name": "Capacitor (5 KVAR)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30099",
+      "item_name": "Capacitor (6 KVAR)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30100",
+      "item_name": "Pvc Socket (160 mm)",
+      "restored_to": 67
+    },
+    {
+      "item_id": "30101",
+      "item_name": "Pvc Socket (200 mm)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30102",
+      "item_name": "Pvc Socket (250 mm)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30103",
+      "item_name": "GI Tee With Plug (100X100X25) mm",
+      "restored_to": 8
+    },
+    {
+      "item_id": "30104",
+      "item_name": "GI Reducer (150X100) mm",
+      "restored_to": 1
+    },
+    {
+      "item_id": "30105",
+      "item_name": "M.S Short Tee (250x250x110) mm For Butterfly Valve",
+      "restored_to": 9
+    },
+    {
+      "item_id": "30106",
+      "item_name": "M.S Short Tee (200x200x160) mm For Butterfly Valve",
+      "restored_to": 16
+    },
+    {
+      "item_id": "30107",
+      "item_name": "M.S Tail Piece (160 mm)",
+      "restored_to": 4
+    },
+    {
+      "item_id": "30108",
+      "item_name": "M.S Tail Piece (160 mm) Both Site Flange",
+      "restored_to": 12
+    },
+    {
+      "item_id": "30109",
+      "item_name": "M.S Tail Piece (200 mm)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30110",
+      "item_name": "Butterfly Valve (160 mm)With Rod Fitting",
+      "restored_to": 2
+    },
+    {
+      "item_id": "30111",
+      "item_name": "Motor Foundation Bolt",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30112",
+      "item_name": "Pannel Chamber Door",
+      "restored_to": 2
+    },
+    {
+      "item_id": "30113",
+      "item_name": "Pannel Chamber Window",
+      "restored_to": 2
+    },
+    {
+      "item_id": "30114",
+      "item_name": "4  mmsq. Copper Flat Cable",
+      "restored_to": 92
+    },
+    {
+      "item_id": "30115",
+      "item_name": "10 mmsq. Copper Flat Cable",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30116",
+      "item_name": "GI Socket (100 mm)",
+      "restored_to": 42
+    },
+    {
+      "item_id": "30117",
+      "item_name": "160 mm PVC Long Bend",
+      "restored_to": 2
+    },
+    {
+      "item_id": "30118",
+      "item_name": "200 mm PVC Long Bend",
+      "restored_to": 0
+    },
+    {
+      "item_id": "30119",
+      "item_name": "100 mm GI Bend (120 Degree)",
+      "restored_to": 14
+    },
+    {
+      "item_id": "30120",
+      "item_name": "MS Flange Washer (160 mm)",
+      "restored_to": 14
+    },
+    {
+      "item_id": "30121",
+      "item_name": "MS Flange Washer (100 mm)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "20001",
+      "item_name": "Wire Rope(8 mm)",
+      "restored_to": 2405
+    },
+    {
+      "item_id": "20002",
+      "item_name": "Bore Cover(8'' x 2'')",
+      "restored_to": 19
+    },
+    {
+      "item_id": "20003",
+      "item_name": "S/S Nipple(50X40)",
+      "restored_to": 11
+    },
+    {
+      "item_id": "20004",
+      "item_name": "S/S Nipple(50X50)",
+      "restored_to": 40
+    },
+    {
+      "item_id": "20005",
+      "item_name": "G.I Bend (50 mm)",
+      "restored_to": 28
+    },
+    {
+      "item_id": "20006",
+      "item_name": "G.I Bend (40 mm)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "20007",
+      "item_name": "HDPE Pipe (63 mm P.N.-6)",
+      "restored_to": 391
+    },
+    {
+      "item_id": "20008",
+      "item_name": "HDPE Pipe (63 mm P.N.-8)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "20009",
+      "item_name": "HDPE Pipe (63 mm P.N.-10)",
+      "restored_to": 107
+    },
+    {
+      "item_id": "20010",
+      "item_name": "HDPE Pipe (50 mm P.N.-6)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "20011",
+      "item_name": "HDPE Pipe (50 mm P.N.-10)",
+      "restored_to": 38
+    },
+    {
+      "item_id": "20012",
+      "item_name": "HDPE Pipe (50 mm P.N.-8)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "20013",
+      "item_name": "GI Socket (50mm)",
+      "restored_to": 19
+    },
+    {
+      "item_id": "20014",
+      "item_name": "Sluice Valve (50 mm C.I)",
+      "restored_to": 30
+    },
+    {
+      "item_id": "20015",
+      "item_name": "Gate Valve (50 mm C.I)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "20016",
+      "item_name": "FTH Nut & Bolt",
+      "restored_to": 34
+    },
+    {
+      "item_id": "20017",
+      "item_name": "U Clamp",
+      "restored_to": 0
+    },
+    {
+      "item_id": "20018",
+      "item_name": "Kusum Tape",
+      "restored_to": 130
+    },
+    {
+      "item_id": "20019",
+      "item_name": "Copper Flat Cable (2.5 mmsq.)",
+      "restored_to": 855
+    },
+    {
+      "item_id": "20020",
+      "item_name": "Capacitor (2 KVAR)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "20021",
+      "item_name": "Capacitor (4 KVAR)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "20022",
+      "item_name": "Empty  Pannel Box",
+      "restored_to": 4
+    },
+    {
+      "item_id": "20023",
+      "item_name": "Service Connection Box with Kitkat Fitting",
+      "restored_to": 0
+    },
+    {
+      "item_id": "20024",
+      "item_name": "HDPE Pipe (160 mm P.N .-8 )",
+      "restored_to": 246
+    },
+    {
+      "item_id": "20025",
+      "item_name": "HDPE Pipe (200 mm P.N .-8 )",
+      "restored_to": 90
+    },
+    {
+      "item_id": "20026",
+      "item_name": "PVC Casing Pipe(200 mm CS) (3 Mtr Long)",
+      "restored_to": 123
+    },
+    {
+      "item_id": "20027",
+      "item_name": "PVC Casing Pipe SCH-80 (200 mm CS) (3 Mtr Long)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "20028",
+      "item_name": "T.D Cable (4 Core X 16 mmsq.)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "20029",
+      "item_name": "T.D Cable (4 Core X 10 mmsq.)",
+      "restored_to": 17
+    },
+    {
+      "item_id": "20030",
+      "item_name": "T.D Cable (3 Core X 6 mmsq.)",
+      "restored_to": 948
+    },
+    {
+      "item_id": "20031",
+      "item_name": "MS Casing Pipe 7''(6 Mtr Long)",
+      "restored_to": 240
+    },
+    {
+      "item_id": "80001",
+      "item_name": "Angle Holder (Anchor)",
+      "restored_to": 74
+    },
+    {
+      "item_id": "80002",
+      "item_name": "CFL BH. Fitting",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80003",
+      "item_name": "Ceilling Rose (Anchor)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80004",
+      "item_name": "Step Regulator (Anchor)",
+      "restored_to": 8
+    },
+    {
+      "item_id": "80005",
+      "item_name": "5 AMP Socket (Anchor)",
+      "restored_to": 444
+    },
+    {
+      "item_id": "80006",
+      "item_name": "5 AMP Switch (Anchor)",
+      "restored_to": 939
+    },
+    {
+      "item_id": "80007",
+      "item_name": "15 AMP Socket (Anchor)",
+      "restored_to": 37
+    },
+    {
+      "item_id": "80008",
+      "item_name": "15 AMP Switch (Anchor)",
+      "restored_to": 31
+    },
+    {
+      "item_id": "80009",
+      "item_name": "6 AMP 3 Pin Top (Anchor)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80010",
+      "item_name": "16.AMP  3 Pin Top (Anchor)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80011",
+      "item_name": "Bell Push (Anchor)",
+      "restored_to": 14
+    },
+    {
+      "item_id": "80012",
+      "item_name": "Call Bell (Anchor)",
+      "restored_to": 17
+    },
+    {
+      "item_id": "80013",
+      "item_name": "Round Plate",
+      "restored_to": 408
+    },
+    {
+      "item_id": "80015",
+      "item_name": "1.0 mmsq Copper Wire",
+      "restored_to": 3200
+    },
+    {
+      "item_id": "80016",
+      "item_name": "1.5 mmsq Copper Wire",
+      "restored_to": 1490
+    },
+    {
+      "item_id": "80017",
+      "item_name": "2.5 mmsq Copper Wire",
+      "restored_to": 2767
+    },
+    {
+      "item_id": "80018",
+      "item_name": "4.0 mmsq Copper Wire",
+      "restored_to": 800
+    },
+    {
+      "item_id": "80019",
+      "item_name": "6.0 mmsq Copper Wire",
+      "restored_to": 575
+    },
+    {
+      "item_id": "80020",
+      "item_name": "10 mmsq 2 Core Copper Cable",
+      "restored_to": 254
+    },
+    {
+      "item_id": "80021",
+      "item_name": "Flexible Wire",
+      "restored_to": 180
+    },
+    {
+      "item_id": "80022",
+      "item_name": "2.5 mmsq Alluminium Service Wire",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80023",
+      "item_name": "4 mmsq Alluminium Service Wire",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80024",
+      "item_name": "6.0 mmsq Alluminium Service Wire",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80025",
+      "item_name": "10 mmsq. 2 Core Alluminium Armoured Cable",
+      "restored_to": 210
+    },
+    {
+      "item_id": "80027",
+      "item_name": "6. AMP MCB (Anchor)",
+      "restored_to": 3
+    },
+    {
+      "item_id": "80028",
+      "item_name": "10 AMP MCB (Anchor)",
+      "restored_to": 10
+    },
+    {
+      "item_id": "80029",
+      "item_name": "16. AMP MCB (Anchor)",
+      "restored_to": 23
+    },
+    {
+      "item_id": "80030",
+      "item_name": "32. AMP MCB (Anchor)",
+      "restored_to": 2
+    },
+    {
+      "item_id": "80031",
+      "item_name": "32. AMP DP MCB (Anchor)",
+      "restored_to": 7
+    },
+    {
+      "item_id": "80032",
+      "item_name": "Mini MCB (Anchor)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80033",
+      "item_name": "32.AMP DP Min Switch (Anchor)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80034",
+      "item_name": "63. AMP DP Main Switch (Anchor)",
+      "restored_to": 21
+    },
+    {
+      "item_id": "80036",
+      "item_name": "Exhaust Fan (Usha)",
+      "restored_to": 10
+    },
+    {
+      "item_id": "80037",
+      "item_name": "48'' AC Ceilling Fan (Usha) 1200 mm",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80038",
+      "item_name": "48'' AC Ceilling Fan (Halonix) 1200 mm",
+      "restored_to": 10
+    },
+    {
+      "item_id": "80039",
+      "item_name": "48'' AC Ceilling Fan  (Polycab)",
+      "restored_to": 4
+    },
+    {
+      "item_id": "80040",
+      "item_name": "Wall Fan (Usha)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80041",
+      "item_name": "Wall Fan (Havells)",
+      "restored_to": 4
+    },
+    {
+      "item_id": "80042",
+      "item_name": "Capacitor",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80043",
+      "item_name": "AC & BATTERY",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80044",
+      "item_name": "Luminous Battery 18000/180AH",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80045",
+      "item_name": "Luminous 2300 Watt Machine",
+      "restored_to": 5
+    },
+    {
+      "item_id": "80046",
+      "item_name": "Luminous 1650 Watt Machine",
+      "restored_to": 1
+    },
+    {
+      "item_id": "80047",
+      "item_name": "Luminous 1050 Watt Machine",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80048",
+      "item_name": "V Guard 400 VE Voltage Stabilizer",
+      "restored_to": 1
+    },
+    {
+      "item_id": "80049",
+      "item_name": "5 KVA Stabilizer",
+      "restored_to": 6
+    },
+    {
+      "item_id": "80050",
+      "item_name": "1.5 Ton Voltas AC",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80051",
+      "item_name": "Trolly T X 200 XL (2 Battery)",
+      "restored_to": 5
+    },
+    {
+      "item_id": "80052",
+      "item_name": "Trolly T X 100 XL (1 Battery)",
+      "restored_to": 1
+    },
+    {
+      "item_id": "80054",
+      "item_name": "25 Watt LED Street Light",
+      "restored_to": 3
+    },
+    {
+      "item_id": "80055",
+      "item_name": "30 Watt LED Street Light (Havells)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80056",
+      "item_name": "45 Watt LED Street Light (Havells)",
+      "restored_to": 2
+    },
+    {
+      "item_id": "80057",
+      "item_name": "60 Watt LED Street Light (Havells)",
+      "restored_to": 6
+    },
+    {
+      "item_id": "80058",
+      "item_name": "72 Watt LED Street Light (Halonix)",
+      "restored_to": 6
+    },
+    {
+      "item_id": "80059",
+      "item_name": "90 Watt LED Street Light (Havells)",
+      "restored_to": 4
+    },
+    {
+      "item_id": "80060",
+      "item_name": "100 Watt LED Flood Light (Bajaj)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80061",
+      "item_name": "120 Watt LED Street Light (Havells)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80062",
+      "item_name": "120 Watt LED Street Light (Bajaj)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80063",
+      "item_name": "120 Watt LED Street light (Halonix)",
+      "restored_to": 6
+    },
+    {
+      "item_id": "80064",
+      "item_name": "120 Watt LED Food Light (Halonix)",
+      "restored_to": 1
+    },
+    {
+      "item_id": "80065",
+      "item_name": "200 Watt LED Food Light (Halonix)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80066",
+      "item_name": "20 Watt LED Tube Light (Havells)",
+      "restored_to": 59
+    },
+    {
+      "item_id": "80067",
+      "item_name": "18 Watt LED Tube Light (Bajaj)",
+      "restored_to": 63
+    },
+    {
+      "item_id": "80068",
+      "item_name": "9 Watt LED Bulb (Havells)",
+      "restored_to": 242
+    },
+    {
+      "item_id": "80069",
+      "item_name": "12 Watt LED Bulb",
+      "restored_to": 28
+    },
+    {
+      "item_id": "80070",
+      "item_name": "Street Light Bend Pipe",
+      "restored_to": 8
+    },
+    {
+      "item_id": "80071",
+      "item_name": "BOARD & COVER / BOX",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80072",
+      "item_name": "4 X 4 G.I Board",
+      "restored_to": 4
+    },
+    {
+      "item_id": "80073",
+      "item_name": "8 X 6 G.I Board",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80074",
+      "item_name": "8 X 10 G.I Board",
+      "restored_to": 115
+    },
+    {
+      "item_id": "80075",
+      "item_name": "10 X 12 G.I Board",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80076",
+      "item_name": "7'' X 4'' G.I Board",
+      "restored_to": 2
+    },
+    {
+      "item_id": "80077",
+      "item_name": "4 X 10 G.I Board",
+      "restored_to": 32
+    },
+    {
+      "item_id": "80078",
+      "item_name": "4 X 12 G.I Board",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80079",
+      "item_name": "8 X 10 PVC Board",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80080",
+      "item_name": "5 X 5 B.K Sheet Cover",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80081",
+      "item_name": "7 X 5 B.K Sheet Cover",
+      "restored_to": 32
+    },
+    {
+      "item_id": "80082",
+      "item_name": "9 X 7 B.K Sheet Cover",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80083",
+      "item_name": "9 X 11 B.K Sheet Cover",
+      "restored_to": 127
+    },
+    {
+      "item_id": "80084",
+      "item_name": "11 X 13 B.K Sheet Cover",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80085",
+      "item_name": "5 X 11 B.K Sheet Cover",
+      "restored_to": 208
+    },
+    {
+      "item_id": "80086",
+      "item_name": "5 X 13 B.K Sheet Cover",
+      "restored_to": 120
+    },
+    {
+      "item_id": "80087",
+      "item_name": "MCB Box (2 Way)",
+      "restored_to": 2
+    },
+    {
+      "item_id": "80088",
+      "item_name": "MCB Box (4 Way)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80089",
+      "item_name": "MCB Box (6 Way)",
+      "restored_to": 10
+    },
+    {
+      "item_id": "80090",
+      "item_name": "1 Way Junction Box",
+      "restored_to": 44
+    },
+    {
+      "item_id": "80091",
+      "item_name": "2 Way Junction Box",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80092",
+      "item_name": "3 Way Junction Box",
+      "restored_to": 2
+    },
+    {
+      "item_id": "80093",
+      "item_name": "4 Way Junction Box",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80094",
+      "item_name": "Flexible Pipe",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80095",
+      "item_name": "PVC Pipe",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80096",
+      "item_name": "PVC Bend",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80097",
+      "item_name": "Kaju Clips",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80098",
+      "item_name": "PVC Tape",
+      "restored_to": 18
+    },
+    {
+      "item_id": "80099",
+      "item_name": "25 MM AL. Socket",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80101",
+      "item_name": "2 Modular Box",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80102",
+      "item_name": "3 Modular Box",
+      "restored_to": 90
+    },
+    {
+      "item_id": "80103",
+      "item_name": "4 Modular Box",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80104",
+      "item_name": "6 Modular Box",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80105",
+      "item_name": "8 Modular Box",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80106",
+      "item_name": "10 Modular Box",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80107",
+      "item_name": "12 Modular Box",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80108",
+      "item_name": "2 Modular Board Cover",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80109",
+      "item_name": "3 Modular Board Cover",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80110",
+      "item_name": "4 Modular Board Cover",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80111",
+      "item_name": "6 Modular Board Cover",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80112",
+      "item_name": "8 Modular Board Cover",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80113",
+      "item_name": "10 Modular Board Cover",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80114",
+      "item_name": "6 AMP Modular Switch",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80115",
+      "item_name": "6 AMP Modular Socket",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80116",
+      "item_name": "16 AMP Modular Switch",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80117",
+      "item_name": "16 AMP Modular Socket",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80118",
+      "item_name": "Step Regulator Modular",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80119",
+      "item_name": "STREET LIGHT FITTING ITEM",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80120",
+      "item_name": "12 Mtr Long Octagonal Pole (Bajaj)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80121",
+      "item_name": "9 Mtr Long Octagonal Pole (Bajaj)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80122",
+      "item_name": "8 Mtr Long Octagonal Pole (Bajaj)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80123",
+      "item_name": "8 Mtr Long Octagonal Pole (Utkarsh)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80124",
+      "item_name": "6 Mtr Long Solar Pole (80 mm)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80125",
+      "item_name": "6 Mtr Long Octagonal Pole (Utkarsh)",
+      "restored_to": 11
+    },
+    {
+      "item_id": "80126",
+      "item_name": "Four Arm Bracket (1 Mtr Length)",
+      "restored_to": 19
+    },
+    {
+      "item_id": "80127",
+      "item_name": "Double  Arm Bracket (1 Mtr Length)",
+      "restored_to": 64
+    },
+    {
+      "item_id": "80128",
+      "item_name": "Single Arm Bracket (1 Mtr Length)",
+      "restored_to": 88
+    },
+    {
+      "item_id": "80129",
+      "item_name": "Foundation Bolt  (M24 X 750 mm)",
+      "restored_to": 223
+    },
+    {
+      "item_id": "80130",
+      "item_name": "Bakelite Sheet With Stud & MCB",
+      "restored_to": 155
+    },
+    {
+      "item_id": "80131",
+      "item_name": "Foundation Bolt  (M22 X 600 mm)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80132",
+      "item_name": "Street Light Pannel Box (Kitkat & Busbar Fitting)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80133",
+      "item_name": "Solar Pannel With LED Light Fittinng",
+      "restored_to": 142
+    },
+    {
+      "item_id": "80134",
+      "item_name": "32 mm HDPE Pipe (P.N-10)",
+      "restored_to": 0
+    },
+    {
+      "item_id": "80135",
+      "item_name": "40 Watt Solar Pannel With Light Fitting",
+      "restored_to": 7
+    }
+  ],
+  "deleted": [
+    {
+      "item_id": "TPW33001",
+      "item_name": "33 Kv  400 Amp Ab Switch"
+    },
+    {
+      "item_id": "TPW33002",
+      "item_name": "33 KV  HG FUSE 400 AMP PORCEILIN"
+    },
+    {
+      "item_id": "TPW33003",
+      "item_name": "33 KV ISOLATOR 1250 A DOUBLE BRE"
+    },
+    {
+      "item_id": "TPW33004",
+      "item_name": "33 KV POLYMER LA"
+    },
+    {
+      "item_id": "TPW33005",
+      "item_name": "33 Kv V Cross Arm"
+    },
+    {
+      "item_id": "TPW33006",
+      "item_name": "33 Kv V Back Clamp"
+    },
+    {
+      "item_id": "TPW33007",
+      "item_name": "33 Kv F Clamp"
+    },
+    {
+      "item_id": "TPW33008",
+      "item_name": "33 Kv Polymer Pin"
+    },
+    {
+      "item_id": "TPW33009",
+      "item_name": "33 Kv Polymer Disc Insulator (B&S)"
+    },
+    {
+      "item_id": "TPW33010",
+      "item_name": "33 Kv H/W Fitting (B&S) 4 Bolt"
+    },
+    {
+      "item_id": "TPW33011",
+      "item_name": "Stay Wire"
+    },
+    {
+      "item_id": "TPW33012",
+      "item_name": "232 MM PG CLAMP"
+    },
+    {
+      "item_id": "TPW33013",
+      "item_name": "100 MM PG CLAMP"
+    },
+    {
+      "item_id": "TPW33014",
+      "item_name": "33 KV VCB"
+    },
+    {
+      "item_id": "TPW33015",
+      "item_name": "33 Kv Ct"
+    },
+    {
+      "item_id": "TPW33016",
+      "item_name": "33 Kv Pt"
+    },
+    {
+      "item_id": "TPW33017",
+      "item_name": "33 Kv Cr Pannel"
+    },
+    {
+      "item_id": "TPW33018",
+      "item_name": "33 Kv Cr Pannel"
+    },
+    {
+      "item_id": "TPW33019",
+      "item_name": "33 KV DANGER BOARD"
+    },
+    {
+      "item_id": "TPW11001",
+      "item_name": "11 Kv 200 Amp Polymer Ab Switch"
+    },
+    {
+      "item_id": "TPW11002",
+      "item_name": "11 Kv 200 Amp Polymer Hg Fuse"
+    },
+    {
+      "item_id": "TPW11003",
+      "item_name": "11 Kv 400 Amp Polymer Ab Switch"
+    },
+    {
+      "item_id": "TPW11004",
+      "item_name": "11 Kv 400 Amp Polymer Hg Fuse"
+    },
+    {
+      "item_id": "TPW11005",
+      "item_name": "11 KV DO FUSE"
+    },
+    {
+      "item_id": "TPW11006",
+      "item_name": "11 KV POLYMER LA"
+    },
+    {
+      "item_id": "TPW11007",
+      "item_name": "11 Kv Polymer Disc Insulator (B&S)"
+    },
+    {
+      "item_id": "TPW11008",
+      "item_name": "11 Kv H/W Fitting"
+    },
+    {
+      "item_id": "TPW11009",
+      "item_name": "HT Stay Insulator"
+    },
+    {
+      "item_id": "TPW11010",
+      "item_name": "H T Stay Rod"
+    },
+    {
+      "item_id": "TPW11011",
+      "item_name": "H T Stay plate"
+    },
+    {
+      "item_id": "TPW11012",
+      "item_name": "HT Stay Tunbuckle"
+    },
+    {
+      "item_id": "TPW11013",
+      "item_name": "HT Stay I hook"
+    },
+    {
+      "item_id": "TPW11014",
+      "item_name": "11 Kv V Cross Arm"
+    },
+    {
+      "item_id": "TPW11015",
+      "item_name": "11 Kv V Back Clamp"
+    },
+    {
+      "item_id": "TPW11016",
+      "item_name": "11 Kv F Clamp"
+    },
+    {
+      "item_id": "TPW11017",
+      "item_name": "120 MM TOP BRACKET G.I"
+    },
+    {
+      "item_id": "TPW11018",
+      "item_name": "11 Kv Polymer Pin"
+    },
+    {
+      "item_id": "TPW11019",
+      "item_name": "Earthing Pipe (40 Mm ) 10 Ft"
+    },
+    {
+      "item_id": "TPW11020",
+      "item_name": "50 X 6 MM G.I FLAT"
+    },
+    {
+      "item_id": "TPW11021",
+      "item_name": "25 X 6 G.I FLAT"
+    },
+    {
+      "item_id": "TPW11022",
+      "item_name": "G.I WIRE"
+    },
+    {
+      "item_id": "TPW11023",
+      "item_name": "COIL EARTHING"
+    },
+    {
+      "item_id": "TPW11024",
+      "item_name": "11 KV VCB"
+    },
+    {
+      "item_id": "TPW11025",
+      "item_name": "11 Kv Ct"
+    },
+    {
+      "item_id": "TPW11026",
+      "item_name": "11 Kv Pt"
+    },
+    {
+      "item_id": "TPW11027",
+      "item_name": "11 Kv Cr Pannel"
+    },
+    {
+      "item_id": "TPW11028",
+      "item_name": "11 KV DANGER BOARD"
+    },
+    {
+      "item_id": "TPW11029",
+      "item_name": "11 KV RMU 3 WAY PANNEL"
+    },
+    {
+      "item_id": "TPW11030",
+      "item_name": "METERING UNIT 11 KV 3P3W 20/5 A"
+    },
+    {
+      "item_id": "TPW11031",
+      "item_name": "95 SQMM XLPE CABLE"
+    },
+    {
+      "item_id": "TPW11032",
+      "item_name": "11 KV 3C X 300 SQMM XLPE CABLE"
+    },
+    {
+      "item_id": "TPW11033",
+      "item_name": "11 KV 3C X 300 SQMM OUT DOOR JOINTING KIT"
+    },
+    {
+      "item_id": "TPW11034",
+      "item_name": "11 KV 4 C X 300 SQMM XLPE CABLE"
+    },
+    {
+      "item_id": "TPW11035",
+      "item_name": "400 SQMM XLPE CABLE"
+    },
+    {
+      "item_id": "TPW11036",
+      "item_name": "400 SQMM OUTDOOR JOINTING KIT"
+    },
+    {
+      "item_id": "TPW11037",
+      "item_name": "SPIKE CLAMP"
+    },
+    {
+      "item_id": "TPW11038",
+      "item_name": "MID SPAN JOINT"
+    },
+    {
+      "item_id": "TPW11039",
+      "item_name": "TENS. ASSY.WEDGE TYPE FOR 50-240 (Deadend Clamp)"
+    },
+    {
+      "item_id": "TPW11040",
+      "item_name": "PEARCING CONNECTORE 50-240"
+    },
+    {
+      "item_id": "TPW11041",
+      "item_name": "ALIGN TIES FOR 50-240  SQMM (CABLE TIE)"
+    },
+    {
+      "item_id": "TPW11042",
+      "item_name": "55 Sqmm Conductore"
+    },
+    {
+      "item_id": "TPW11043",
+      "item_name": "80 SQMM AAAC Conductor"
+    },
+    {
+      "item_id": "TPW11044",
+      "item_name": "100 Sqmm AAAC Conductor"
+    },
+    {
+      "item_id": "TPW11045",
+      "item_name": "100 Sqmm Cover Conductor"
+    },
+    {
+      "item_id": "TPW11046",
+      "item_name": "148 Sqmm AAAC Conductor"
+    },
+    {
+      "item_id": "TPW11047",
+      "item_name": "148 Sqmm  Cover  Conductor"
+    },
+    {
+      "item_id": "TPW11048",
+      "item_name": "232 Sqmm AAAC Conductor"
+    },
+    {
+      "item_id": "TPW11049",
+      "item_name": "232 Sqmm Cover Conductor"
+    },
+    {
+      "item_id": "TPW44001",
+      "item_name": "9'' POLE CLAMP PSC POLE"
+    },
+    {
+      "item_id": "TPW44002",
+      "item_name": "4'' POLE CLAMP PSC POLE"
+    },
+    {
+      "item_id": "TPW44003",
+      "item_name": "FACED HOOK/EYE HOOK"
+    },
+    {
+      "item_id": "TPW44004",
+      "item_name": "SUSPENSION FITTING"
+    },
+    {
+      "item_id": "TPW44005",
+      "item_name": "DEAD END CLAMP"
+    },
+    {
+      "item_id": "TPW44006",
+      "item_name": "120 Sqmm 3Ph 5 Wire Ab Cable"
+    },
+    {
+      "item_id": "TPW44007",
+      "item_name": "95 Sqmm 3Ph 5 Wire Ab Cable"
+    },
+    {
+      "item_id": "TPW44008",
+      "item_name": "50 Sqmm 3Ph 5 Wire Ab Cable"
+    },
+    {
+      "item_id": "TPW44009",
+      "item_name": "35 SQMM 3PH 5 WIRE AB CABLE"
+    },
+    {
+      "item_id": "TPW44010",
+      "item_name": "LT DISTRIBUTION BOX"
+    },
+    {
+      "item_id": "TPW44011",
+      "item_name": "12 C X 2.5 SQMM COPPER CONTROL CABLE"
+    },
+    {
+      "item_id": "TPW44012",
+      "item_name": "7 C X 2.5 SQMM COPPER CONTROL CABLE"
+    },
+    {
+      "item_id": "TPW44013",
+      "item_name": "4 C X 2.5 SQMM COPPER CONTROL CABLE"
+    },
+    {
+      "item_id": "TPW44014",
+      "item_name": "4 C X 50 SQMM XLPE CABLE"
+    },
+    {
+      "item_id": "TPW44015",
+      "item_name": "4 C X 25 SQMM COPPER XLPE CABLE"
+    },
+    {
+      "item_id": "TPW44016",
+      "item_name": "CABLE 1.1 KV AL 1 C X 185 SQMM XLPE"
+    },
+    {
+      "item_id": "TPW44017",
+      "item_name": "CABLE 1.1 KV AL 4 C X 25 SQMM XLPE"
+    },
+    {
+      "item_id": "TPW44018",
+      "item_name": "PEARCING CONNECTORE 95 SQMM"
+    },
+    {
+      "item_id": "TPW44019",
+      "item_name": "LT Stay Insulator"
+    },
+    {
+      "item_id": "TPW44020",
+      "item_name": "L T Stay Rod"
+    },
+    {
+      "item_id": "TPW44021",
+      "item_name": "L T Stay Plate"
+    },
+    {
+      "item_id": "TPW44022",
+      "item_name": "L T Stay Tunbuckle"
+    },
+    {
+      "item_id": "TPW44023",
+      "item_name": "L T Stay I hook"
+    },
+    {
+      "item_id": "TPW44024",
+      "item_name": "STAY CLAMP 6.5''"
+    },
+    {
+      "item_id": "TPW44025",
+      "item_name": "STAY CLAMP 4''"
+    },
+    {
+      "item_id": "TPW44026",
+      "item_name": "3'' G.I CHANNEL"
+    },
+    {
+      "item_id": "TPW44027",
+      "item_name": "4'' G.I CHANNEL"
+    },
+    {
+      "item_id": "TPW25001",
+      "item_name": "25 KVA TRANSFORMER"
+    },
+    {
+      "item_id": "TPW63001",
+      "item_name": "63 KV TRANSFORMER"
+    },
+    {
+      "item_id": "TPW10001",
+      "item_name": "100 KVA TRANSFORMER"
+    },
+    {
+      "item_id": "TPW250001",
+      "item_name": "250 KVA TRANSFORMER"
+    },
+    {
+      "item_id": "TPW25002",
+      "item_name": "3.15 MVA 33 KV POWER TRANSFORMER"
+    },
+    {
+      "item_id": "TPW25003",
+      "item_name": "DISTRIBUTION 63 AMP"
+    },
+    {
+      "item_id": "TPW25004",
+      "item_name": "63 KVA /100 AMP DISTRIBUTION BOX"
+    },
+    {
+      "item_id": "TPW25005",
+      "item_name": "160 AMP DISTRIBUTION BOX"
+    },
+    {
+      "item_id": "TPW25006",
+      "item_name": "DISTRIBUTION BOX FOR 250 KVA TRF 630 AMP"
+    },
+    {
+      "item_id": "TPW25007",
+      "item_name": "DISTRIBUTION BOX WITH TP MCCB 400 A 35 KA FOR 500 KVA"
+    },
+    {
+      "item_id": "TPW25008",
+      "item_name": "DCDB BOX (50 VOLT)"
+    }
+  ],
+  "missing_for_restore": [],
+  "written_restore": 563,
+  "written_delete": 106
+}

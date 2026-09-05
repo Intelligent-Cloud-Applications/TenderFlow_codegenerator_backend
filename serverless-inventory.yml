@@ -582,6 +582,15 @@ functions:
           method: post
           cors: true
 
+  getPurchaseInvoices:
+    handler: modules/inventory/functions/purchase-invoices/list.main
+    timeout: 29
+    events:
+      - http:
+          path: /purchase-invoices/{institutionId}
+          method: get
+          cors: true
+
   # Dashboard & Reporting
   getDashboard:
     handler: modules/inventory/functions/dashboard/get.main

@@ -341,15 +341,37 @@ function sortItemsByCode(items: Record<string, unknown>[]): Record<string, unkno
   });
 }
 
-function itemMatchesCategory(item: Record<string, unknown>, category: string): boolean {
-  const wanted = category.trim().toLowerCase();
-  if (!wanted) return true;
-  const value = String(
-    item.category ?? item.item_category ?? item.category_name ?? '',
-  )
+function normalizeFilterText(value: unknown): string {
+  return String(value ?? '')
     .trim()
+    .replace(/\s+/g, ' ')
     .toLowerCase();
+}
+
+function itemMatchesCategory(item: Record<string, unknown>, category: string): boolean {
+  const wanted = normalizeFilterText(category);
+  if (!wanted) return true;
+  const value = normalizeFilterText(
+    item.category ?? item.item_category ?? item.category_name ?? '',
+  );
   return value === wanted;
+}
+
+function itemMatchesSubCategory(item: Record<string, unknown>, subCategory: string): boolean {
+  const wanted = normalizeFilterText(subCategory);
+  if (!wanted) return true;
+  const value = normalizeFilterText(
+    item.sub_category ?? item.subcategory ?? item.item_sub_category ?? '',
+  );
+  return value === wanted;
+}
+
+function itemMatchesCategoryFilters(
+  item: Record<string, unknown>,
+  category?: string,
+  subCategory?: string,
+): boolean {
+  return itemMatchesCategory(item, category ?? '') && itemMatchesSubCategory(item, subCategory ?? '');
 }
 
 function itemMatchesCreatedAtRange(
@@ -384,14 +406,15 @@ async function respondCodeOrderedListMemory(
   institutionId: string,
   list: ReturnType<typeof parseListQuery>,
   category?: string,
+  subCategory?: string,
 ): Promise<APIGatewayProxyResult> {
   let all = await queryAllByInstitution(docClient, TABLE_NAME!, institutionId);
 
   if (list.fromDate || list.toDate) {
     all = all.filter((item) => itemMatchesCreatedAtRange(item, list.fromDate, list.toDate));
   }
-  if (category?.trim()) {
-    all = all.filter((item) => itemMatchesCategory(item, category));
+  if (category?.trim() || subCategory?.trim()) {
+    all = all.filter((item) => itemMatchesCategoryFilters(item, category, subCategory));
   }
   const searchTrim = list.search?.trim();
   if (searchTrim) {
@@ -416,21 +439,24 @@ async function respondCodeOrderedListMemory(
 /**
  * Default Manage Items list: code-order pages via GSI `institutionId-item_code`.
  * Falls back to main-table `item_id` order (beta codes), then in-memory code sort.
+ *
+ * Category / sub-category filters always use the memory+offset path. The GSI fill-loop
+ * cursor is the DynamoDB page end, so mid-page matches after `limit` are skipped forever —
+ * that dropped whole Electrical (and other) sub-groups from Manage Items / Closing Stock.
  */
 async function respondCodeOrderedList(
   institutionId: string,
   list: ReturnType<typeof parseListQuery>,
   category?: string,
+  subCategory?: string,
 ): Promise<APIGatewayProxyResult> {
-  if (typeof list.offset === 'number') {
-    return respondCodeOrderedListMemory(institutionId, list, category);
+  const hasCategoryFilters = Boolean(category?.trim() || subCategory?.trim());
+  if (typeof list.offset === 'number' || hasCategoryFilters) {
+    return respondCodeOrderedListMemory(institutionId, list, category, subCategory);
   }
 
   const listOptions = {
     searchFields: list.search?.trim() ? SEARCH_FIELDS : undefined,
-    itemMatches: category?.trim()
-      ? (item: Record<string, unknown>) => itemMatchesCategory(item, category)
-      : undefined,
   };
 
   try {
@@ -456,11 +482,6 @@ async function respondCodeOrderedList(
   }
 
   // Main table RANGE is item_id — already code-ordered when item_id === Excel CODE.
-  // Category filter uses memory path so alias/casing still matches.
-  if (category?.trim()) {
-    return respondCodeOrderedListMemory(institutionId, list, category);
-  }
-
   try {
     const result = await queryByInstitution(
       docClient,
@@ -473,7 +494,7 @@ async function respondCodeOrderedList(
     );
     return respondList(institutionId, result.Items ?? [], result.LastEvaluatedKey, list);
   } catch {
-    return respondCodeOrderedListMemory(institutionId, list, category);
+    return respondCodeOrderedListMemory(institutionId, list, category, subCategory);
   }
 }
 
@@ -644,8 +665,21 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         : typeof qs.item_category === 'string'
           ? qs.item_category.trim()
           : '';
+    const subCategoryFilter =
+      typeof qs.sub_category === 'string'
+        ? qs.sub_category.trim()
+        : typeof qs.subCategory === 'string'
+          ? qs.subCategory.trim()
+          : typeof qs.item_sub_category === 'string'
+            ? qs.item_sub_category.trim()
+            : '';
 
-    return respondCodeOrderedList(institutionId, list, categoryFilter || undefined);
+    return respondCodeOrderedList(
+      institutionId,
+      list,
+      categoryFilter || undefined,
+      subCategoryFilter || undefined,
+    );
   } catch (error) {
     return handleApiError(error, event, 'items/get');
   }

@@ -1,0 +1,795 @@
+{
+  "source_file": "2026-27 JULY (RWED & STREET LIGHT).xlsx",
+  "category": "RWED & STREET LIGHT",
+  "count": 130,
+  "sub_categories": [
+    "FAN ITEMS",
+    "FITTING MATERIAL",
+    "LIGHT ITEMS",
+    "MCB ITEMS",
+    "MODULAR ITEMS",
+    "WIRE ITEMS"
+  ],
+  "items": [
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FITTING MATERIAL",
+      "item_code": "80001",
+      "item_name": "Angle Holder (Anchor)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FITTING MATERIAL",
+      "item_code": "80002",
+      "item_name": "CFL BH. Fitting"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FITTING MATERIAL",
+      "item_code": "80003",
+      "item_name": "Ceilling Rose (Anchor)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FITTING MATERIAL",
+      "item_code": "80004",
+      "item_name": "Step Regulator (Anchor)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FITTING MATERIAL",
+      "item_code": "80005",
+      "item_name": "5 AMP Socket (Anchor)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FITTING MATERIAL",
+      "item_code": "80006",
+      "item_name": "5 AMP Switch (Anchor)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FITTING MATERIAL",
+      "item_code": "80007",
+      "item_name": "15 AMP Socket (Anchor)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FITTING MATERIAL",
+      "item_code": "80008",
+      "item_name": "15 AMP Switch (Anchor)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FITTING MATERIAL",
+      "item_code": "80009",
+      "item_name": "6 AMP 3 Pin Top (Anchor)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FITTING MATERIAL",
+      "item_code": "80010",
+      "item_name": "16.AMP  3 Pin Top (Anchor)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FITTING MATERIAL",
+      "item_code": "80011",
+      "item_name": "Bell Push (Anchor)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FITTING MATERIAL",
+      "item_code": "80012",
+      "item_name": "Call Bell (Anchor)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FITTING MATERIAL",
+      "item_code": "80013",
+      "item_name": "Round Plate"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "WIRE ITEMS",
+      "item_code": "80015",
+      "item_name": "1.0 mmsq Copper Wire"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "WIRE ITEMS",
+      "item_code": "80016",
+      "item_name": "1.5 mmsq Copper Wire"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "WIRE ITEMS",
+      "item_code": "80017",
+      "item_name": "2.5 mmsq Copper Wire"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "WIRE ITEMS",
+      "item_code": "80018",
+      "item_name": "4.0 mmsq Copper Wire"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "WIRE ITEMS",
+      "item_code": "80019",
+      "item_name": "6.0 mmsq Copper Wire"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "WIRE ITEMS",
+      "item_code": "80020",
+      "item_name": "10 mmsq 2 Core Copper Cable"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "WIRE ITEMS",
+      "item_code": "80021",
+      "item_name": "Flexible Wire"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "WIRE ITEMS",
+      "item_code": "80022",
+      "item_name": "2.5 mmsq Alluminium Service Wire"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "WIRE ITEMS",
+      "item_code": "80023",
+      "item_name": "4 mmsq Alluminium Service Wire"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "WIRE ITEMS",
+      "item_code": "80024",
+      "item_name": "6.0 mmsq Alluminium Service Wire"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "WIRE ITEMS",
+      "item_code": "80025",
+      "item_name": "10 mmsq. 2 Core Alluminium Armoured Cable"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MCB ITEMS",
+      "item_code": "80027",
+      "item_name": "6. AMP MCB (Anchor)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MCB ITEMS",
+      "item_code": "80028",
+      "item_name": "10 AMP MCB (Anchor)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MCB ITEMS",
+      "item_code": "80029",
+      "item_name": "16. AMP MCB (Anchor)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MCB ITEMS",
+      "item_code": "80030",
+      "item_name": "32. AMP MCB (Anchor)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MCB ITEMS",
+      "item_code": "80031",
+      "item_name": "32. AMP DP MCB (Anchor)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MCB ITEMS",
+      "item_code": "80032",
+      "item_name": "Mini MCB (Anchor)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MCB ITEMS",
+      "item_code": "80033",
+      "item_name": "32.AMP DP Min Switch (Anchor)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MCB ITEMS",
+      "item_code": "80034",
+      "item_name": "63. AMP DP Main Switch (Anchor)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FAN ITEMS",
+      "item_code": "80036",
+      "item_name": "Exhaust Fan (Usha)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FAN ITEMS",
+      "item_code": "80037",
+      "item_name": "48'' AC Ceilling Fan (Usha) 1200 mm"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FAN ITEMS",
+      "item_code": "80038",
+      "item_name": "48'' AC Ceilling Fan (Halonix) 1200 mm"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FAN ITEMS",
+      "item_code": "80039",
+      "item_name": "48'' AC Ceilling Fan  (Polycab)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FAN ITEMS",
+      "item_code": "80040",
+      "item_name": "Wall Fan (Usha)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FAN ITEMS",
+      "item_code": "80041",
+      "item_name": "Wall Fan (Havells)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FAN ITEMS",
+      "item_code": "80042",
+      "item_name": "Capacitor"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FAN ITEMS",
+      "item_code": "80043",
+      "item_name": "AC & BATTERY"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FAN ITEMS",
+      "item_code": "80044",
+      "item_name": "Luminous Battery 18000/180AH"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FAN ITEMS",
+      "item_code": "80045",
+      "item_name": "Luminous 2300 Watt Machine"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FAN ITEMS",
+      "item_code": "80046",
+      "item_name": "Luminous 1650 Watt Machine"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FAN ITEMS",
+      "item_code": "80047",
+      "item_name": "Luminous 1050 Watt Machine"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FAN ITEMS",
+      "item_code": "80048",
+      "item_name": "V Guard 400 VE Voltage Stabilizer"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FAN ITEMS",
+      "item_code": "80049",
+      "item_name": "5 KVA Stabilizer"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FAN ITEMS",
+      "item_code": "80050",
+      "item_name": "1.5 Ton Voltas AC"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FAN ITEMS",
+      "item_code": "80051",
+      "item_name": "Trolly T X 200 XL (2 Battery)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "FAN ITEMS",
+      "item_code": "80052",
+      "item_name": "Trolly T X 100 XL (1 Battery)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80054",
+      "item_name": "25 Watt LED Street Light"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80055",
+      "item_name": "30 Watt LED Street Light (Havells)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80056",
+      "item_name": "45 Watt LED Street Light (Havells)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80057",
+      "item_name": "60 Watt LED Street Light (Havells)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80058",
+      "item_name": "72 Watt LED Street Light (Halonix)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80059",
+      "item_name": "90 Watt LED Street Light (Havells)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80060",
+      "item_name": "100 Watt LED Flood Light (Bajaj)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80061",
+      "item_name": "120 Watt LED Street Light (Havells)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80062",
+      "item_name": "120 Watt LED Street Light (Bajaj)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80063",
+      "item_name": "120 Watt LED Street light (Halonix)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80064",
+      "item_name": "120 Watt LED Food Light (Halonix)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80065",
+      "item_name": "200 Watt LED Food Light (Halonix)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80066",
+      "item_name": "20 Watt LED Tube Light (Havells)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80067",
+      "item_name": "18 Watt LED Tube Light (Bajaj)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80068",
+      "item_name": "9 Watt LED Bulb (Havells)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80069",
+      "item_name": "12 Watt LED Bulb"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80070",
+      "item_name": "Street Light Bend Pipe"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80071",
+      "item_name": "BOARD & COVER / BOX"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80072",
+      "item_name": "4 X 4 G.I Board"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80073",
+      "item_name": "8 X 6 G.I Board"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80074",
+      "item_name": "8 X 10 G.I Board"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80075",
+      "item_name": "10 X 12 G.I Board"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80076",
+      "item_name": "7'' X 4'' G.I Board"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80077",
+      "item_name": "4 X 10 G.I Board"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80078",
+      "item_name": "4 X 12 G.I Board"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80079",
+      "item_name": "8 X 10 PVC Board"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80080",
+      "item_name": "5 X 5 B.K Sheet Cover"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80081",
+      "item_name": "7 X 5 B.K Sheet Cover"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80082",
+      "item_name": "9 X 7 B.K Sheet Cover"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80083",
+      "item_name": "9 X 11 B.K Sheet Cover"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80084",
+      "item_name": "11 X 13 B.K Sheet Cover"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80085",
+      "item_name": "5 X 11 B.K Sheet Cover"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80086",
+      "item_name": "5 X 13 B.K Sheet Cover"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80087",
+      "item_name": "MCB Box (2 Way)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80088",
+      "item_name": "MCB Box (4 Way)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80089",
+      "item_name": "MCB Box (6 Way)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80090",
+      "item_name": "1 Way Junction Box"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80091",
+      "item_name": "2 Way Junction Box"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80092",
+      "item_name": "3 Way Junction Box"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80093",
+      "item_name": "4 Way Junction Box"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80094",
+      "item_name": "Flexible Pipe"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80095",
+      "item_name": "PVC Pipe"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80096",
+      "item_name": "PVC Bend"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80097",
+      "item_name": "Kaju Clips"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80098",
+      "item_name": "PVC Tape"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "LIGHT ITEMS",
+      "item_code": "80099",
+      "item_name": "25 MM AL. Socket"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80101",
+      "item_name": "2 Modular Box"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80102",
+      "item_name": "3 Modular Box"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80103",
+      "item_name": "4 Modular Box"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80104",
+      "item_name": "6 Modular Box"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80105",
+      "item_name": "8 Modular Box"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80106",
+      "item_name": "10 Modular Box"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80107",
+      "item_name": "12 Modular Box"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80108",
+      "item_name": "2 Modular Board Cover"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80109",
+      "item_name": "3 Modular Board Cover"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80110",
+      "item_name": "4 Modular Board Cover"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80111",
+      "item_name": "6 Modular Board Cover"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80112",
+      "item_name": "8 Modular Board Cover"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80113",
+      "item_name": "10 Modular Board Cover"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80114",
+      "item_name": "6 AMP Modular Switch"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80115",
+      "item_name": "6 AMP Modular Socket"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80116",
+      "item_name": "16 AMP Modular Switch"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80117",
+      "item_name": "16 AMP Modular Socket"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80118",
+      "item_name": "Step Regulator Modular"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80119",
+      "item_name": "STREET LIGHT FITTING ITEM"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80120",
+      "item_name": "12 Mtr Long Octagonal Pole (Bajaj)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80121",
+      "item_name": "9 Mtr Long Octagonal Pole (Bajaj)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80122",
+      "item_name": "8 Mtr Long Octagonal Pole (Bajaj)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80123",
+      "item_name": "8 Mtr Long Octagonal Pole (Utkarsh)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80124",
+      "item_name": "6 Mtr Long Solar Pole (80 mm)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80125",
+      "item_name": "6 Mtr Long Octagonal Pole (Utkarsh)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80126",
+      "item_name": "Four Arm Bracket (1 Mtr Length)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80127",
+      "item_name": "Double  Arm Bracket (1 Mtr Length)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80128",
+      "item_name": "Single Arm Bracket (1 Mtr Length)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80129",
+      "item_name": "Foundation Bolt  (M24 X 750 mm)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80130",
+      "item_name": "Bakelite Sheet With Stud & MCB"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80131",
+      "item_name": "Foundation Bolt  (M22 X 600 mm)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80132",
+      "item_name": "Street Light Pannel Box (Kitkat & Busbar Fitting)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80133",
+      "item_name": "Solar Pannel With LED Light Fittinng"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80134",
+      "item_name": "32 mm HDPE Pipe (P.N-10)"
+    },
+    {
+      "category": "RWED & STREET LIGHT",
+      "sub_category": "MODULAR ITEMS",
+      "item_code": "80135",
+      "item_name": "40 Watt Solar Pannel With Light Fitting"
+    }
+  ]
+}

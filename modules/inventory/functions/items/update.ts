@@ -1,5 +1,5 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
-import { UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import { UpdateCommand, GetCommand, PutCommand, DeleteCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient, inventoryDynamoRegionLabel } from '../../dynamo-client';
 import { handleApiError } from '../../../shared/api-errors';
 import { HEADERS_JSON } from '../../../shared/list-params';
@@ -111,7 +111,24 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    let updateData = prepareUpdatePayload(JSON.parse(event.body) as Record<string, unknown>);
+    let parsed: Record<string, unknown>;
+    try {
+      parsed = JSON.parse(event.body) as Record<string, unknown>;
+    } catch {
+      return {
+        statusCode: 400,
+        headers: HEADERS_JSON,
+        body: errorBody('Bad request', 'Request body must be valid JSON'),
+      };
+    }
+
+    const renameTo = String(
+      parsed.new_item_id ?? parsed.newItemId ?? '',
+    ).trim();
+
+    let updateData = prepareUpdatePayload(parsed);
+    delete updateData.new_item_id;
+    delete updateData.newItemId;
 
     const perStoreMaps = hasPerStoreWarehouseMaps(updateData);
 
@@ -137,6 +154,74 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
 
     delete updateData.qty;
+
+    if (renameTo && renameTo !== itemId) {
+      if (!/^[A-Za-z0-9._-]+$/.test(renameTo)) {
+        return {
+          statusCode: 400,
+          headers: HEADERS_JSON,
+          body: errorBody('Invalid item code', 'Item code can only contain letters, numbers, . _ -'),
+        };
+      }
+
+      const existingNew = await docClient.send(new GetCommand({
+        TableName: resolvedTable!,
+        Key: { institutionId, item_id: renameTo },
+      }));
+      if (existingNew.Item) {
+        return {
+          statusCode: 409,
+          headers: HEADERS_JSON,
+          body: errorBody('Item code already exists', `An item with code "${renameTo}" already exists.`),
+        };
+      }
+
+      const existingOld = await docClient.send(new GetCommand({
+        TableName: resolvedTable!,
+        Key: { institutionId, item_id: itemId },
+      }));
+      if (!existingOld.Item) {
+        return {
+          statusCode: 404,
+          headers: HEADERS_JSON,
+          body: errorBody('Item not found'),
+        };
+      }
+
+      const now = new Date().toISOString();
+      const renamedItem: Record<string, unknown> = {
+        ...existingOld.Item,
+        ...updateData,
+        institutionId,
+        item_id: renameTo,
+        item_code: renameTo,
+        updated_at: now,
+      };
+      delete renamedItem.new_item_id;
+      delete renamedItem.newItemId;
+
+      await docClient.send(new PutCommand({
+        TableName: resolvedTable!,
+        Item: renamedItem,
+      }));
+      await docClient.send(new DeleteCommand({
+        TableName: resolvedTable!,
+        Key: { institutionId, item_id: itemId },
+      }));
+
+      console.info('[items/update] renamed', {
+        requestId: reqId,
+        institutionId,
+        from: itemId,
+        to: renameTo,
+      });
+
+      return {
+        statusCode: 200,
+        headers: HEADERS_JSON,
+        body: JSON.stringify(renamedItem),
+      };
+    }
 
     const { updateExpressions, expressionAttributeNames, expressionAttributeValues } =
       buildUpdateExpressionParts(updateData);

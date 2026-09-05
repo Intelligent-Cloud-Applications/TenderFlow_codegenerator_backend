@@ -1,0 +1,2870 @@
+{
+  "mode": "applied",
+  "applied_at": "2026-09-05T04:21:33.466Z",
+  "table": "tenderflow_items",
+  "region": "us-east-1",
+  "stores": {
+    "pabitra": "BWP6YVH",
+    "tpwodl": "BWPZ3JV"
+  },
+  "written": 669,
+  "totals": {
+    "write": 669,
+    "updated_pabitra": 138,
+    "updated_tpwodl": 0,
+    "created": 106,
+    "unchanged": 425
+  },
+  "updated_pabitra": [
+    {
+      "item_id": "10001",
+      "item_name": "PSC Pole (9 mtr 300 kg)",
+      "from": 47,
+      "to": 57
+    },
+    {
+      "item_id": "11001",
+      "item_name": "11 KV AB Switch Polymer (3 Pole-200 amp.)",
+      "from": 56,
+      "to": 50
+    },
+    {
+      "item_id": "11003",
+      "item_name": "11 KV Operating Pipe(20 ft.)",
+      "from": 58,
+      "to": 51
+    },
+    {
+      "item_id": "11004",
+      "item_name": "11 KV Master Pipe",
+      "from": 57,
+      "to": 50
+    },
+    {
+      "item_id": "11005",
+      "item_name": "11 KV AB Switch Bearing",
+      "from": 109,
+      "to": 103
+    },
+    {
+      "item_id": "11006",
+      "item_name": "11 KV AB Switch Handle",
+      "from": 52,
+      "to": 43
+    },
+    {
+      "item_id": "11007",
+      "item_name": "11 KV HG Fuse Polymer (3 Pole-200 amp.)",
+      "from": 52,
+      "to": 46
+    },
+    {
+      "item_id": "11011",
+      "item_name": "11 KV Lightening Arresstor With Clamp (Polymer)",
+      "from": 136,
+      "to": 124
+    },
+    {
+      "item_id": "11015",
+      "item_name": "11 KV Polymer Disc (45 KN-B&S)",
+      "from": 299,
+      "to": 283
+    },
+    {
+      "item_id": "11016",
+      "item_name": "11 KV Polymer Disc (45 KN-T&C)",
+      "from": 1980,
+      "to": 1751
+    },
+    {
+      "item_id": "11017",
+      "item_name": "11 KV Disc Insulator (45 KN-B&S)",
+      "from": 6,
+      "to": 0
+    },
+    {
+      "item_id": "11018",
+      "item_name": "11 KV Disc Insulator (45 KN-T&C)",
+      "from": 95,
+      "to": 0
+    },
+    {
+      "item_id": "11021",
+      "item_name": "11 KV Hard Wire Fitting (T&C)",
+      "from": 1472,
+      "to": 1357
+    },
+    {
+      "item_id": "11025",
+      "item_name": "11 KV Polymer Pin",
+      "from": 804,
+      "to": 504
+    },
+    {
+      "item_id": "11026",
+      "item_name": "11 KV 'V' Cross Arm (G.I)",
+      "from": 261,
+      "to": 260
+    },
+    {
+      "item_id": "11028",
+      "item_name": "11 KV 'V' Back Clamp",
+      "from": 146,
+      "to": 115
+    },
+    {
+      "item_id": "11029",
+      "item_name": "11 KV 'F' Clamp",
+      "from": 423,
+      "to": 379
+    },
+    {
+      "item_id": "11030",
+      "item_name": "H T Stay Insulator",
+      "from": 19,
+      "to": 194
+    },
+    {
+      "item_id": "11031",
+      "item_name": "H T Stay Rod",
+      "from": 42,
+      "to": 59
+    },
+    {
+      "item_id": "11032",
+      "item_name": "H T Stay plate",
+      "from": 70,
+      "to": 225
+    },
+    {
+      "item_id": "11033",
+      "item_name": "HT Stay Tunbuckle",
+      "from": 112,
+      "to": 222
+    },
+    {
+      "item_id": "11034",
+      "item_name": "HT Stay I hook",
+      "from": 59,
+      "to": 75
+    },
+    {
+      "item_id": "11035",
+      "item_name": "H T Stay Wire (7/10)",
+      "from": 929.4,
+      "to": 1469.4
+    },
+    {
+      "item_id": "11038",
+      "item_name": "50 mm2 AAA Conductor",
+      "from": 16.877,
+      "to": 9.124
+    },
+    {
+      "item_id": "11046",
+      "item_name": "Earthing Pipe (40 mm x 7 ft.)",
+      "from": 266,
+      "to": 234
+    },
+    {
+      "item_id": "11049",
+      "item_name": "G I Wire For Earthing ( No-8)",
+      "from": 226.1,
+      "to": 215
+    },
+    {
+      "item_id": "11050",
+      "item_name": "Danger Board (11000 Volt)",
+      "from": 283,
+      "to": 211
+    },
+    {
+      "item_id": "11052",
+      "item_name": "Coil Earthing",
+      "from": 1405,
+      "to": 1336
+    },
+    {
+      "item_id": "11053",
+      "item_name": "Barbed Wire",
+      "from": 388.55,
+      "to": 279.03
+    },
+    {
+      "item_id": "11054",
+      "item_name": "GI Flat (25 x 3) mm",
+      "from": 1802.35,
+      "to": 1655.25
+    },
+    {
+      "item_id": "33014",
+      "item_name": "33 KV Hardwire Fitting (B&S) 3 Bolted",
+      "from": 6,
+      "to": 70
+    },
+    {
+      "item_id": "33032",
+      "item_name": "PG CLAMP 3 BOLTED (100 mmsq)",
+      "from": 1,
+      "to": 0
+    },
+    {
+      "item_id": "33033",
+      "item_name": "P.G CLAMP 2 BOLTED (55 mmsq )",
+      "from": 454,
+      "to": 468
+    },
+    {
+      "item_id": "44001",
+      "item_name": "L T Stay Insulator",
+      "from": 402,
+      "to": 313
+    },
+    {
+      "item_id": "44002",
+      "item_name": "L T Stay Rod",
+      "from": 237,
+      "to": 133
+    },
+    {
+      "item_id": "44003",
+      "item_name": "L T Stay Plate",
+      "from": 294,
+      "to": 190
+    },
+    {
+      "item_id": "44004",
+      "item_name": "L T Stay Tunbuckle",
+      "from": 428,
+      "to": 338
+    },
+    {
+      "item_id": "44005",
+      "item_name": "L T Stay I hook",
+      "from": 257,
+      "to": 168
+    },
+    {
+      "item_id": "44006",
+      "item_name": "L T  Stay Wire (7/12)",
+      "from": 4396.8,
+      "to": 4073.1
+    },
+    {
+      "item_id": "44010",
+      "item_name": "AB Cable (35mm2 3ph.4wr.)",
+      "from": 8575,
+      "to": 1964
+    },
+    {
+      "item_id": "44011",
+      "item_name": "AB Cable (35mm2 3ph.5wr.)",
+      "from": 1430,
+      "to": 1130
+    },
+    {
+      "item_id": "44016",
+      "item_name": "Façade hook (Flat I hook)",
+      "from": 186,
+      "to": 289
+    },
+    {
+      "item_id": "44017",
+      "item_name": "Suspension Clamp",
+      "from": 1681,
+      "to": 1519
+    },
+    {
+      "item_id": "44018",
+      "item_name": "Dead End Clamp",
+      "from": 385,
+      "to": 326
+    },
+    {
+      "item_id": "44020",
+      "item_name": "Pearcing Connector (95 Sqmm)",
+      "from": 906,
+      "to": 843
+    },
+    {
+      "item_id": "44024",
+      "item_name": "25 mm2 3.5 Core Al. Armoured Cable",
+      "from": 445,
+      "to": 424
+    },
+    {
+      "item_id": "44043",
+      "item_name": "Danger Board (440 Volt)",
+      "from": 23,
+      "to": 389
+    },
+    {
+      "item_id": "44049",
+      "item_name": "All. Socket (70 mm)",
+      "from": 906,
+      "to": 609
+    },
+    {
+      "item_id": "44050",
+      "item_name": "All. Socket (50 mm)",
+      "from": 35,
+      "to": 0
+    },
+    {
+      "item_id": "60004",
+      "item_name": "HG Fuse Channel  (3\" x 9 Ft.)",
+      "from": 3,
+      "to": 4
+    },
+    {
+      "item_id": "60005",
+      "item_name": "Base Channel For TFR  (4'' x 9 Ft)",
+      "from": 1,
+      "to": 2
+    },
+    {
+      "item_id": "60006",
+      "item_name": "AB Switch Handle Channel",
+      "from": 35,
+      "to": 21
+    },
+    {
+      "item_id": "60007",
+      "item_name": "Belting Angle For Transformer (35X35x5)mm",
+      "from": 6,
+      "to": 53
+    },
+    {
+      "item_id": "60010",
+      "item_name": "Cut Point Channel (3\" x 4 Ft.)",
+      "from": 0,
+      "to": 6
+    },
+    {
+      "item_id": "60014",
+      "item_name": "Top piece ( 4\" x  11\")",
+      "from": 20,
+      "to": 18
+    },
+    {
+      "item_id": "60016",
+      "item_name": "Stay Clamp (4'')",
+      "from": 2310,
+      "to": 2215
+    },
+    {
+      "item_id": "60019",
+      "item_name": "Stay Clamp (7'')",
+      "from": 2668,
+      "to": 2599
+    },
+    {
+      "item_id": "60020",
+      "item_name": "Stay Clamp (8'')",
+      "from": 2093,
+      "to": 1994
+    },
+    {
+      "item_id": "60021",
+      "item_name": "Anticlimbing  Clamp (Joist Pole)",
+      "from": 54,
+      "to": 57
+    },
+    {
+      "item_id": "60022",
+      "item_name": "Anticlimbing Clamp (PSC Pole)",
+      "from": 162,
+      "to": 68
+    },
+    {
+      "item_id": "60023",
+      "item_name": "LT Angle With Clamp",
+      "from": 14,
+      "to": 11
+    },
+    {
+      "item_id": "60024",
+      "item_name": "Pole Clamp GI (4\")",
+      "from": 422,
+      "to": 420
+    },
+    {
+      "item_id": "60025",
+      "item_name": "Pole Clamp GI (9\")",
+      "from": 304,
+      "to": 303
+    },
+    {
+      "item_id": "60026",
+      "item_name": "Pole Clamp For Facedhook (Joist Pole/8 Mtr Psc Pole)",
+      "from": 167,
+      "to": 63
+    },
+    {
+      "item_id": "60027",
+      "item_name": "FIsh Plate",
+      "from": 19,
+      "to": 46
+    },
+    {
+      "item_id": "60028",
+      "item_name": "Barbed Gate (Double Flyleaf)",
+      "from": 13,
+      "to": 11
+    },
+    {
+      "item_id": "60029",
+      "item_name": "11 KV ''T'' Channel",
+      "from": 0,
+      "to": 10
+    },
+    {
+      "item_id": "60031",
+      "item_name": "11 KV Cantilever Cannel",
+      "from": 7,
+      "to": 12
+    },
+    {
+      "item_id": "60034",
+      "item_name": "LA Top Channel (4\" x 9 Ft.)",
+      "from": 22,
+      "to": 60
+    },
+    {
+      "item_id": "60035",
+      "item_name": "AB Switch Channel (3\" x 9 Ft.)",
+      "from": 22,
+      "to": 60
+    },
+    {
+      "item_id": "60036",
+      "item_name": "HG Fuse Channel  (3\" x 9 Ft.)",
+      "from": 22,
+      "to": 60
+    },
+    {
+      "item_id": "60037",
+      "item_name": "Base Channel For TFR  (4'' x 9 Ft)",
+      "from": 20,
+      "to": 60
+    },
+    {
+      "item_id": "60038",
+      "item_name": "Cut Point Channel (3'' x 4 Ft.)  G.I",
+      "from": 31,
+      "to": 60
+    },
+    {
+      "item_id": "60040",
+      "item_name": "4'' X 1200 MM Cut Point Channel",
+      "from": 0,
+      "to": 4
+    },
+    {
+      "item_id": "44058",
+      "item_name": "LT Distribution Box 100 AMP. (For 25 KVA)",
+      "from": 11,
+      "to": 8
+    },
+    {
+      "item_id": "70001",
+      "item_name": "5/8 X 13'' NUT BOLT",
+      "from": 205,
+      "to": 138
+    },
+    {
+      "item_id": "70002",
+      "item_name": "5/8 X 12'' NUT BOLT",
+      "from": 1047,
+      "to": 1026
+    },
+    {
+      "item_id": "70003",
+      "item_name": "5/8 X 11'' NUT BOLT",
+      "from": 1424,
+      "to": 1378
+    },
+    {
+      "item_id": "70004",
+      "item_name": "5/8 X 10'' NUT BOLT",
+      "from": 844,
+      "to": 772
+    },
+    {
+      "item_id": "70005",
+      "item_name": "5/8 X 9'' NUT BOLT",
+      "from": 2940,
+      "to": 2876
+    },
+    {
+      "item_id": "70006",
+      "item_name": "5/8 X 8'' NUT BOLT",
+      "from": 331,
+      "to": 283
+    },
+    {
+      "item_id": "70007",
+      "item_name": "5/8 X 7'' NUT BOLT",
+      "from": 795,
+      "to": 832
+    },
+    {
+      "item_id": "70008",
+      "item_name": "5/8 X 6'' NUT BOLT",
+      "from": 3302,
+      "to": 3070
+    },
+    {
+      "item_id": "70009",
+      "item_name": "5/8 X 5'' NUT BOLT",
+      "from": 2141,
+      "to": 2039
+    },
+    {
+      "item_id": "70010",
+      "item_name": "3/8 X 5'' NUT BOLT",
+      "from": 1400,
+      "to": 1371
+    },
+    {
+      "item_id": "70011",
+      "item_name": "5/8 X 4'' NUT BOLT",
+      "from": 4734,
+      "to": 4652
+    },
+    {
+      "item_id": "70012",
+      "item_name": "5/8 X 3'' NUT BOLT",
+      "from": 3933,
+      "to": 3156
+    },
+    {
+      "item_id": "70013",
+      "item_name": "1/2 X 3'' NUT BOLT",
+      "from": 3413,
+      "to": 3326
+    },
+    {
+      "item_id": "70014",
+      "item_name": "3/8 X 3'' NUT BOLT",
+      "from": 6752,
+      "to": 5911
+    },
+    {
+      "item_id": "70015",
+      "item_name": "5/8 X 2'' NUT BOLT",
+      "from": 709,
+      "to": 628
+    },
+    {
+      "item_id": "70017",
+      "item_name": "5/8 X 1.5'' NUT BOLT",
+      "from": 1993,
+      "to": 1870
+    },
+    {
+      "item_id": "70018",
+      "item_name": "Earthing Nut bolt",
+      "from": 18523,
+      "to": 18281
+    },
+    {
+      "item_id": "70019",
+      "item_name": "Washer ( 5/8 )",
+      "from": 532.4,
+      "to": 539.6
+    },
+    {
+      "item_id": "70022",
+      "item_name": "Cement",
+      "from": 100,
+      "to": 0
+    },
+    {
+      "item_id": "70024",
+      "item_name": "Sand",
+      "from": 99,
+      "to": 0
+    },
+    {
+      "item_id": "30033",
+      "item_name": "G.I Flange (100 mm)",
+      "from": 33,
+      "to": 31
+    },
+    {
+      "item_id": "30036",
+      "item_name": "Motor Hood",
+      "from": 0,
+      "to": 1
+    },
+    {
+      "item_id": "30037",
+      "item_name": "Base Frame for Motor",
+      "from": 0,
+      "to": 1
+    },
+    {
+      "item_id": "30071",
+      "item_name": "HDPE Endcap (200 mm)",
+      "from": 21,
+      "to": 23
+    },
+    {
+      "item_id": "30072",
+      "item_name": "HDPE Tail Piece (160 mm)",
+      "from": 66,
+      "to": 68
+    },
+    {
+      "item_id": "30077",
+      "item_name": "HDPE Tee (200X200X200) mm",
+      "from": 11,
+      "to": 12
+    },
+    {
+      "item_id": "30081",
+      "item_name": "HDPE Reducer (200X160)mm",
+      "from": 0,
+      "to": 1
+    },
+    {
+      "item_id": "30088",
+      "item_name": "Leather Packing",
+      "from": 0,
+      "to": 37
+    },
+    {
+      "item_id": "30095",
+      "item_name": "M.S Flange (200 mm)",
+      "from": 1,
+      "to": 5
+    },
+    {
+      "item_id": "30100",
+      "item_name": "Pvc Socket (160 mm)",
+      "from": 67,
+      "to": 73
+    },
+    {
+      "item_id": "30101",
+      "item_name": "Pvc Socket (200 mm)",
+      "from": 0,
+      "to": 14
+    },
+    {
+      "item_id": "30114",
+      "item_name": "4  mmsq. Copper Flat Cable",
+      "from": 92,
+      "to": 61
+    },
+    {
+      "item_id": "30120",
+      "item_name": "MS Flange Washer (160 mm)",
+      "from": 14,
+      "to": 73
+    },
+    {
+      "item_id": "20004",
+      "item_name": "S/S Nipple(50X50)",
+      "from": 40,
+      "to": 36
+    },
+    {
+      "item_id": "20007",
+      "item_name": "HDPE Pipe (63 mm P.N.-6)",
+      "from": 391,
+      "to": 0
+    },
+    {
+      "item_id": "20009",
+      "item_name": "HDPE Pipe (63 mm P.N.-10)",
+      "from": 107,
+      "to": 0
+    },
+    {
+      "item_id": "20011",
+      "item_name": "HDPE Pipe (50 mm P.N.-10)",
+      "from": 38,
+      "to": 0
+    },
+    {
+      "item_id": "20016",
+      "item_name": "FTH Nut & Bolt",
+      "from": 34,
+      "to": 0
+    },
+    {
+      "item_id": "20018",
+      "item_name": "Kusum Tape",
+      "from": 130,
+      "to": 152
+    },
+    {
+      "item_id": "20022",
+      "item_name": "Empty  Pannel Box",
+      "from": 4,
+      "to": 58
+    },
+    {
+      "item_id": "20026",
+      "item_name": "PVC Casing Pipe(200 mm CS) (3 Mtr Long)",
+      "from": 123,
+      "to": 1170
+    },
+    {
+      "item_id": "20029",
+      "item_name": "T.D Cable (4 Core X 10 mmsq.)",
+      "from": 17,
+      "to": 0
+    },
+    {
+      "item_id": "20030",
+      "item_name": "T.D Cable (3 Core X 6 mmsq.)",
+      "from": 948,
+      "to": 0
+    },
+    {
+      "item_id": "80001",
+      "item_name": "Angle Holder (Anchor)",
+      "from": 74,
+      "to": 14
+    },
+    {
+      "item_id": "80005",
+      "item_name": "5 AMP Socket (Anchor)",
+      "from": 444,
+      "to": 439
+    },
+    {
+      "item_id": "80006",
+      "item_name": "5 AMP Switch (Anchor)",
+      "from": 939,
+      "to": 928
+    },
+    {
+      "item_id": "80012",
+      "item_name": "Call Bell (Anchor)",
+      "from": 17,
+      "to": 11
+    },
+    {
+      "item_id": "80013",
+      "item_name": "Round Plate",
+      "from": 408,
+      "to": 248
+    },
+    {
+      "item_id": "80015",
+      "item_name": "1.0 mmsq Copper Wire",
+      "from": 3200,
+      "to": 3045
+    },
+    {
+      "item_id": "80016",
+      "item_name": "1.5 mmsq Copper Wire",
+      "from": 1490,
+      "to": 20
+    },
+    {
+      "item_id": "80017",
+      "item_name": "2.5 mmsq Copper Wire",
+      "from": 2767,
+      "to": 1995
+    },
+    {
+      "item_id": "80018",
+      "item_name": "4.0 mmsq Copper Wire",
+      "from": 800,
+      "to": 320
+    },
+    {
+      "item_id": "80034",
+      "item_name": "63. AMP DP Main Switch (Anchor)",
+      "from": 21,
+      "to": 17
+    },
+    {
+      "item_id": "80036",
+      "item_name": "Exhaust Fan (Usha)",
+      "from": 10,
+      "to": 2
+    },
+    {
+      "item_id": "80051",
+      "item_name": "Trolly T X 200 XL (2 Battery)",
+      "from": 5,
+      "to": 4
+    },
+    {
+      "item_id": "80052",
+      "item_name": "Trolly T X 100 XL (1 Battery)",
+      "from": 1,
+      "to": 0
+    },
+    {
+      "item_id": "80057",
+      "item_name": "60 Watt LED Street Light (Havells)",
+      "from": 6,
+      "to": 0
+    },
+    {
+      "item_id": "80066",
+      "item_name": "20 Watt LED Tube Light (Havells)",
+      "from": 59,
+      "to": 36
+    },
+    {
+      "item_id": "80067",
+      "item_name": "18 Watt LED Tube Light (Bajaj)",
+      "from": 63,
+      "to": 54
+    },
+    {
+      "item_id": "80068",
+      "item_name": "9 Watt LED Bulb (Havells)",
+      "from": 242,
+      "to": 239
+    },
+    {
+      "item_id": "80069",
+      "item_name": "12 Watt LED Bulb",
+      "from": 28,
+      "to": 0
+    },
+    {
+      "item_id": "80070",
+      "item_name": "Street Light Bend Pipe",
+      "from": 8,
+      "to": 5
+    },
+    {
+      "item_id": "80083",
+      "item_name": "9 X 11 B.K Sheet Cover",
+      "from": 127,
+      "to": 126
+    }
+  ],
+  "updated_tpwodl": [],
+  "created": [
+    {
+      "item_id": "TPW33001",
+      "item_name": "33 Kv  400 Amp Ab Switch",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 4
+    },
+    {
+      "item_id": "TPW33002",
+      "item_name": "33 KV  HG FUSE 400 AMP PORCEILIN",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW33003",
+      "item_name": "33 KV ISOLATOR 1250 A DOUBLE BRE",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW33004",
+      "item_name": "33 KV POLYMER LA",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW33005",
+      "item_name": "33 Kv V Cross Arm",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 25
+    },
+    {
+      "item_id": "TPW33006",
+      "item_name": "33 Kv V Back Clamp",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 49
+    },
+    {
+      "item_id": "TPW33007",
+      "item_name": "33 Kv F Clamp",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW33008",
+      "item_name": "33 Kv Polymer Pin",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 439
+    },
+    {
+      "item_id": "TPW33009",
+      "item_name": "33 Kv Polymer Disc Insulator (B&S)",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 99
+    },
+    {
+      "item_id": "TPW33010",
+      "item_name": "33 Kv H/W Fitting (B&S) 4 Bolt",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 72
+    },
+    {
+      "item_id": "TPW33011",
+      "item_name": "Stay Wire",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 4350.1
+    },
+    {
+      "item_id": "TPW33012",
+      "item_name": "232 MM PG CLAMP",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW33013",
+      "item_name": "100 MM PG CLAMP",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 69
+    },
+    {
+      "item_id": "TPW33014",
+      "item_name": "33 KV VCB",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW33015",
+      "item_name": "33 Kv Ct",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 3
+    },
+    {
+      "item_id": "TPW33016",
+      "item_name": "33 Kv Pt",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW33017",
+      "item_name": "33 Kv Cr Pannel",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW33018",
+      "item_name": "33 Kv Cr Pannel",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW33019",
+      "item_name": "33 KV DANGER BOARD",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 6
+    },
+    {
+      "item_id": "TPW11001",
+      "item_name": "11 Kv 200 Amp Polymer Ab Switch",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 4
+    },
+    {
+      "item_id": "TPW11002",
+      "item_name": "11 Kv 200 Amp Polymer Hg Fuse",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 2
+    },
+    {
+      "item_id": "TPW11003",
+      "item_name": "11 Kv 400 Amp Polymer Ab Switch",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 2
+    },
+    {
+      "item_id": "TPW11004",
+      "item_name": "11 Kv 400 Amp Polymer Hg Fuse",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW11005",
+      "item_name": "11 KV DO FUSE",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW11006",
+      "item_name": "11 KV POLYMER LA",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW11007",
+      "item_name": "11 Kv Polymer Disc Insulator (B&S)",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 9
+    },
+    {
+      "item_id": "TPW11008",
+      "item_name": "11 Kv H/W Fitting",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 3
+    },
+    {
+      "item_id": "TPW11009",
+      "item_name": "HT Stay Insulator",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 3
+    },
+    {
+      "item_id": "TPW11010",
+      "item_name": "H T Stay Rod",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 2
+    },
+    {
+      "item_id": "TPW11011",
+      "item_name": "H T Stay plate",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 2
+    },
+    {
+      "item_id": "TPW11012",
+      "item_name": "HT Stay Tunbuckle",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 11
+    },
+    {
+      "item_id": "TPW11013",
+      "item_name": "HT Stay I hook",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 63
+    },
+    {
+      "item_id": "TPW11014",
+      "item_name": "11 Kv V Cross Arm",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 162
+    },
+    {
+      "item_id": "TPW11015",
+      "item_name": "11 Kv V Back Clamp",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 100
+    },
+    {
+      "item_id": "TPW11016",
+      "item_name": "11 Kv F Clamp",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW11017",
+      "item_name": "120 MM TOP BRACKET G.I",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 17
+    },
+    {
+      "item_id": "TPW11018",
+      "item_name": "11 Kv Polymer Pin",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 75
+    },
+    {
+      "item_id": "TPW11019",
+      "item_name": "Earthing Pipe (40 Mm ) 10 Ft",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 3
+    },
+    {
+      "item_id": "TPW11020",
+      "item_name": "50 X 6 MM G.I FLAT",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 125
+    },
+    {
+      "item_id": "TPW11021",
+      "item_name": "25 X 6 G.I FLAT",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 230.3
+    },
+    {
+      "item_id": "TPW11022",
+      "item_name": "G.I WIRE",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 47.7
+    },
+    {
+      "item_id": "TPW11023",
+      "item_name": "COIL EARTHING",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 30
+    },
+    {
+      "item_id": "TPW11024",
+      "item_name": "11 KV VCB",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW11025",
+      "item_name": "11 Kv Ct",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 2
+    },
+    {
+      "item_id": "TPW11026",
+      "item_name": "11 Kv Pt",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW11027",
+      "item_name": "11 Kv Cr Pannel",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW11028",
+      "item_name": "11 KV DANGER BOARD",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW11029",
+      "item_name": "11 KV RMU 3 WAY PANNEL",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW11030",
+      "item_name": "METERING UNIT 11 KV 3P3W 20/5 A",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 1
+    },
+    {
+      "item_id": "TPW11031",
+      "item_name": "95 SQMM XLPE CABLE",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW11032",
+      "item_name": "11 KV 3C X 300 SQMM XLPE CABLE",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 176
+    },
+    {
+      "item_id": "TPW11033",
+      "item_name": "11 KV 3C X 300 SQMM OUT DOOR JOINTING KIT",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 2
+    },
+    {
+      "item_id": "TPW11034",
+      "item_name": "11 KV 4 C X 300 SQMM XLPE CABLE",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 13
+    },
+    {
+      "item_id": "TPW11035",
+      "item_name": "400 SQMM XLPE CABLE",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW11036",
+      "item_name": "400 SQMM OUTDOOR JOINTING KIT",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW11037",
+      "item_name": "SPIKE CLAMP",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 572
+    },
+    {
+      "item_id": "TPW11038",
+      "item_name": "MID SPAN JOINT",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 30
+    },
+    {
+      "item_id": "TPW11039",
+      "item_name": "TENS. ASSY.WEDGE TYPE FOR 50-240 (Deadend Clamp)",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 133
+    },
+    {
+      "item_id": "TPW11040",
+      "item_name": "PEARCING CONNECTORE 50-240",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW11041",
+      "item_name": "ALIGN TIES FOR 50-240  SQMM (CABLE TIE)",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW11042",
+      "item_name": "55 Sqmm Conductore",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW11043",
+      "item_name": "80 SQMM AAAC Conductor",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW11044",
+      "item_name": "100 Sqmm AAAC Conductor",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 1683
+    },
+    {
+      "item_id": "TPW11045",
+      "item_name": "100 Sqmm Cover Conductor",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 4948
+    },
+    {
+      "item_id": "TPW11046",
+      "item_name": "148 Sqmm AAAC Conductor",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 8300
+    },
+    {
+      "item_id": "TPW11047",
+      "item_name": "148 Sqmm  Cover  Conductor",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 2629
+    },
+    {
+      "item_id": "TPW11048",
+      "item_name": "232 Sqmm AAAC Conductor",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 10250
+    },
+    {
+      "item_id": "TPW11049",
+      "item_name": "232 Sqmm Cover Conductor",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 7020
+    },
+    {
+      "item_id": "TPW44001",
+      "item_name": "9'' POLE CLAMP PSC POLE",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 338
+    },
+    {
+      "item_id": "TPW44002",
+      "item_name": "4'' POLE CLAMP PSC POLE",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 32
+    },
+    {
+      "item_id": "TPW44003",
+      "item_name": "FACED HOOK/EYE HOOK",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 312
+    },
+    {
+      "item_id": "TPW44004",
+      "item_name": "SUSPENSION FITTING",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW44005",
+      "item_name": "DEAD END CLAMP",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW44006",
+      "item_name": "120 Sqmm 3Ph 5 Wire Ab Cable",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW44007",
+      "item_name": "95 Sqmm 3Ph 5 Wire Ab Cable",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 2017
+    },
+    {
+      "item_id": "TPW44008",
+      "item_name": "50 Sqmm 3Ph 5 Wire Ab Cable",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 55
+    },
+    {
+      "item_id": "TPW44009",
+      "item_name": "35 SQMM 3PH 5 WIRE AB CABLE",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 89
+    },
+    {
+      "item_id": "TPW44010",
+      "item_name": "LT DISTRIBUTION BOX",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 52
+    },
+    {
+      "item_id": "TPW44011",
+      "item_name": "12 C X 2.5 SQMM COPPER CONTROL CABLE",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 53
+    },
+    {
+      "item_id": "TPW44012",
+      "item_name": "7 C X 2.5 SQMM COPPER CONTROL CABLE",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW44013",
+      "item_name": "4 C X 2.5 SQMM COPPER CONTROL CABLE",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW44014",
+      "item_name": "4 C X 50 SQMM XLPE CABLE",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 133
+    },
+    {
+      "item_id": "TPW44015",
+      "item_name": "4 C X 25 SQMM COPPER XLPE CABLE",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 9
+    },
+    {
+      "item_id": "TPW44016",
+      "item_name": "CABLE 1.1 KV AL 1 C X 185 SQMM XLPE",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 15
+    },
+    {
+      "item_id": "TPW44017",
+      "item_name": "CABLE 1.1 KV AL 4 C X 25 SQMM XLPE",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW44018",
+      "item_name": "PEARCING CONNECTORE 95 SQMM",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW44019",
+      "item_name": "LT Stay Insulator",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 7
+    },
+    {
+      "item_id": "TPW44020",
+      "item_name": "L T Stay Rod",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW44021",
+      "item_name": "L T Stay Plate",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 11
+    },
+    {
+      "item_id": "TPW44022",
+      "item_name": "L T Stay Tunbuckle",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 8
+    },
+    {
+      "item_id": "TPW44023",
+      "item_name": "L T Stay I hook",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 1
+    },
+    {
+      "item_id": "TPW44024",
+      "item_name": "STAY CLAMP 6.5''",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 77
+    },
+    {
+      "item_id": "TPW44025",
+      "item_name": "STAY CLAMP 4''",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 40
+    },
+    {
+      "item_id": "TPW44026",
+      "item_name": "3'' G.I CHANNEL",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW44027",
+      "item_name": "4'' G.I CHANNEL",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW25001",
+      "item_name": "25 KVA TRANSFORMER",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW63001",
+      "item_name": "63 KV TRANSFORMER",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW10001",
+      "item_name": "100 KVA TRANSFORMER",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW250001",
+      "item_name": "250 KVA TRANSFORMER",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW25002",
+      "item_name": "3.15 MVA 33 KV POWER TRANSFORMER",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW25003",
+      "item_name": "DISTRIBUTION 63 AMP",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW25004",
+      "item_name": "63 KVA /100 AMP DISTRIBUTION BOX",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 2
+    },
+    {
+      "item_id": "TPW25005",
+      "item_name": "160 AMP DISTRIBUTION BOX",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW25006",
+      "item_name": "DISTRIBUTION BOX FOR 250 KVA TRF 630 AMP",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 2
+    },
+    {
+      "item_id": "TPW25007",
+      "item_name": "DISTRIBUTION BOX WITH TP MCCB 400 A 35 KA FOR 500 KVA",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    },
+    {
+      "item_id": "TPW25008",
+      "item_name": "DCDB BOX (50 VOLT)",
+      "category": "TPWODL",
+      "pabitra_qty": 0,
+      "tpwodl_qty": 0
+    }
+  ],
+  "unchanged": [
+    {
+      "item_id": "10002"
+    },
+    {
+      "item_id": "10003"
+    },
+    {
+      "item_id": "10004"
+    },
+    {
+      "item_id": "10005"
+    },
+    {
+      "item_id": "10006"
+    },
+    {
+      "item_id": "10007"
+    },
+    {
+      "item_id": "10008"
+    },
+    {
+      "item_id": "10009"
+    },
+    {
+      "item_id": "11002"
+    },
+    {
+      "item_id": "11008"
+    },
+    {
+      "item_id": "11009"
+    },
+    {
+      "item_id": "11010"
+    },
+    {
+      "item_id": "11012"
+    },
+    {
+      "item_id": "11013"
+    },
+    {
+      "item_id": "11014"
+    },
+    {
+      "item_id": "11019"
+    },
+    {
+      "item_id": "11020"
+    },
+    {
+      "item_id": "11022"
+    },
+    {
+      "item_id": "11023"
+    },
+    {
+      "item_id": "11024"
+    },
+    {
+      "item_id": "11027"
+    },
+    {
+      "item_id": "11036"
+    },
+    {
+      "item_id": "11037"
+    },
+    {
+      "item_id": "11039"
+    },
+    {
+      "item_id": "11040"
+    },
+    {
+      "item_id": "11041"
+    },
+    {
+      "item_id": "11042"
+    },
+    {
+      "item_id": "11043"
+    },
+    {
+      "item_id": "11044"
+    },
+    {
+      "item_id": "11045"
+    },
+    {
+      "item_id": "11047"
+    },
+    {
+      "item_id": "11048"
+    },
+    {
+      "item_id": "11051"
+    },
+    {
+      "item_id": "11055"
+    },
+    {
+      "item_id": "11056"
+    },
+    {
+      "item_id": "11057"
+    },
+    {
+      "item_id": "11058"
+    },
+    {
+      "item_id": "11059"
+    },
+    {
+      "item_id": "11060"
+    },
+    {
+      "item_id": "11061"
+    },
+    {
+      "item_id": "11062"
+    },
+    {
+      "item_id": "11063"
+    },
+    {
+      "item_id": "11064"
+    },
+    {
+      "item_id": "11065"
+    },
+    {
+      "item_id": "11066"
+    },
+    {
+      "item_id": "11067"
+    },
+    {
+      "item_id": "11068"
+    },
+    {
+      "item_id": "11069"
+    },
+    {
+      "item_id": "11070"
+    },
+    {
+      "item_id": "11071"
+    },
+    {
+      "item_id": "11072"
+    },
+    {
+      "item_id": "11073"
+    },
+    {
+      "item_id": "11074"
+    },
+    {
+      "item_id": "11075"
+    },
+    {
+      "item_id": "11076"
+    },
+    {
+      "item_id": "11077"
+    },
+    {
+      "item_id": "11078"
+    },
+    {
+      "item_id": "11079"
+    },
+    {
+      "item_id": "11080"
+    },
+    {
+      "item_id": "11081"
+    },
+    {
+      "item_id": "11082"
+    },
+    {
+      "item_id": "11083"
+    },
+    {
+      "item_id": "11084"
+    },
+    {
+      "item_id": "11085"
+    },
+    {
+      "item_id": "11086"
+    },
+    {
+      "item_id": "33001"
+    },
+    {
+      "item_id": "33002"
+    },
+    {
+      "item_id": "33003"
+    },
+    {
+      "item_id": "33004"
+    },
+    {
+      "item_id": "33005"
+    },
+    {
+      "item_id": "33006"
+    },
+    {
+      "item_id": "33007"
+    },
+    {
+      "item_id": "33008"
+    },
+    {
+      "item_id": "33009"
+    },
+    {
+      "item_id": "33010"
+    },
+    {
+      "item_id": "33011"
+    },
+    {
+      "item_id": "33012"
+    },
+    {
+      "item_id": "33013"
+    },
+    {
+      "item_id": "33015"
+    },
+    {
+      "item_id": "33016"
+    },
+    {
+      "item_id": "33017"
+    },
+    {
+      "item_id": "33018"
+    },
+    {
+      "item_id": "33019"
+    },
+    {
+      "item_id": "33020"
+    },
+    {
+      "item_id": "33021"
+    },
+    {
+      "item_id": "33022"
+    },
+    {
+      "item_id": "33023"
+    },
+    {
+      "item_id": "33024"
+    },
+    {
+      "item_id": "33025"
+    },
+    {
+      "item_id": "33026"
+    },
+    {
+      "item_id": "33027"
+    },
+    {
+      "item_id": "33028"
+    },
+    {
+      "item_id": "33029"
+    },
+    {
+      "item_id": "33030"
+    },
+    {
+      "item_id": "33031"
+    },
+    {
+      "item_id": "33034"
+    },
+    {
+      "item_id": "33035"
+    },
+    {
+      "item_id": "33036"
+    },
+    {
+      "item_id": "33037"
+    },
+    {
+      "item_id": "33038"
+    },
+    {
+      "item_id": "33039"
+    },
+    {
+      "item_id": "33040"
+    },
+    {
+      "item_id": "44007"
+    },
+    {
+      "item_id": "44008"
+    },
+    {
+      "item_id": "44009"
+    },
+    {
+      "item_id": "44012"
+    },
+    {
+      "item_id": "44013"
+    },
+    {
+      "item_id": "44014"
+    },
+    {
+      "item_id": "44015"
+    },
+    {
+      "item_id": "44019"
+    },
+    {
+      "item_id": "44021"
+    },
+    {
+      "item_id": "44022"
+    },
+    {
+      "item_id": "44023"
+    },
+    {
+      "item_id": "44025"
+    },
+    {
+      "item_id": "44026"
+    },
+    {
+      "item_id": "44027"
+    },
+    {
+      "item_id": "44028"
+    },
+    {
+      "item_id": "44029"
+    },
+    {
+      "item_id": "44030"
+    },
+    {
+      "item_id": "44031"
+    },
+    {
+      "item_id": "44032"
+    },
+    {
+      "item_id": "44033"
+    },
+    {
+      "item_id": "44034"
+    },
+    {
+      "item_id": "44035"
+    },
+    {
+      "item_id": "44036"
+    },
+    {
+      "item_id": "44037"
+    },
+    {
+      "item_id": "44038"
+    },
+    {
+      "item_id": "44039"
+    },
+    {
+      "item_id": "44040"
+    },
+    {
+      "item_id": "44041"
+    },
+    {
+      "item_id": "44042"
+    },
+    {
+      "item_id": "44044"
+    },
+    {
+      "item_id": "44045"
+    },
+    {
+      "item_id": "44046"
+    },
+    {
+      "item_id": "44047"
+    },
+    {
+      "item_id": "44048"
+    },
+    {
+      "item_id": "44051"
+    },
+    {
+      "item_id": "44052"
+    },
+    {
+      "item_id": "44053"
+    },
+    {
+      "item_id": "44054"
+    },
+    {
+      "item_id": "44055"
+    },
+    {
+      "item_id": "60001"
+    },
+    {
+      "item_id": "60002"
+    },
+    {
+      "item_id": "60003"
+    },
+    {
+      "item_id": "60008"
+    },
+    {
+      "item_id": "60009"
+    },
+    {
+      "item_id": "60011"
+    },
+    {
+      "item_id": "60012"
+    },
+    {
+      "item_id": "60013"
+    },
+    {
+      "item_id": "60015"
+    },
+    {
+      "item_id": "60017"
+    },
+    {
+      "item_id": "60018"
+    },
+    {
+      "item_id": "60030"
+    },
+    {
+      "item_id": "60032"
+    },
+    {
+      "item_id": "60039"
+    },
+    {
+      "item_id": "250001"
+    },
+    {
+      "item_id": "160001"
+    },
+    {
+      "item_id": "100001"
+    },
+    {
+      "item_id": "63001"
+    },
+    {
+      "item_id": "25001"
+    },
+    {
+      "item_id": "16001"
+    },
+    {
+      "item_id": "44056"
+    },
+    {
+      "item_id": "44057"
+    },
+    {
+      "item_id": "44059"
+    },
+    {
+      "item_id": "44060"
+    },
+    {
+      "item_id": "44061"
+    },
+    {
+      "item_id": "70016"
+    },
+    {
+      "item_id": "70020"
+    },
+    {
+      "item_id": "70021"
+    },
+    {
+      "item_id": "70023"
+    },
+    {
+      "item_id": "70025"
+    },
+    {
+      "item_id": "70026"
+    },
+    {
+      "item_id": "70027"
+    },
+    {
+      "item_id": "70028"
+    },
+    {
+      "item_id": "70029"
+    },
+    {
+      "item_id": "70030"
+    },
+    {
+      "item_id": "70031"
+    },
+    {
+      "item_id": "70032"
+    },
+    {
+      "item_id": "70033"
+    },
+    {
+      "item_id": "70034"
+    },
+    {
+      "item_id": "70035"
+    },
+    {
+      "item_id": "70036"
+    },
+    {
+      "item_id": "70037"
+    },
+    {
+      "item_id": "70038"
+    },
+    {
+      "item_id": "70039"
+    },
+    {
+      "item_id": "70040"
+    },
+    {
+      "item_id": "30001"
+    },
+    {
+      "item_id": "30002"
+    },
+    {
+      "item_id": "30003"
+    },
+    {
+      "item_id": "30004"
+    },
+    {
+      "item_id": "30005"
+    },
+    {
+      "item_id": "30006"
+    },
+    {
+      "item_id": "30007"
+    },
+    {
+      "item_id": "30008"
+    },
+    {
+      "item_id": "30009"
+    },
+    {
+      "item_id": "30010"
+    },
+    {
+      "item_id": "30011"
+    },
+    {
+      "item_id": "30012"
+    },
+    {
+      "item_id": "30013"
+    },
+    {
+      "item_id": "30014"
+    },
+    {
+      "item_id": "30015"
+    },
+    {
+      "item_id": "30016"
+    },
+    {
+      "item_id": "30017"
+    },
+    {
+      "item_id": "30018"
+    },
+    {
+      "item_id": "30019"
+    },
+    {
+      "item_id": "30020"
+    },
+    {
+      "item_id": "30021"
+    },
+    {
+      "item_id": "30022"
+    },
+    {
+      "item_id": "30023"
+    },
+    {
+      "item_id": "30024"
+    },
+    {
+      "item_id": "30025"
+    },
+    {
+      "item_id": "30026"
+    },
+    {
+      "item_id": "30027"
+    },
+    {
+      "item_id": "30028"
+    },
+    {
+      "item_id": "30029"
+    },
+    {
+      "item_id": "30030"
+    },
+    {
+      "item_id": "30031"
+    },
+    {
+      "item_id": "30032"
+    },
+    {
+      "item_id": "30034"
+    },
+    {
+      "item_id": "30035"
+    },
+    {
+      "item_id": "30038"
+    },
+    {
+      "item_id": "30039"
+    },
+    {
+      "item_id": "30040"
+    },
+    {
+      "item_id": "30041"
+    },
+    {
+      "item_id": "30042"
+    },
+    {
+      "item_id": "30043"
+    },
+    {
+      "item_id": "30044"
+    },
+    {
+      "item_id": "30045"
+    },
+    {
+      "item_id": "30046"
+    },
+    {
+      "item_id": "30047"
+    },
+    {
+      "item_id": "30048"
+    },
+    {
+      "item_id": "30049"
+    },
+    {
+      "item_id": "30050"
+    },
+    {
+      "item_id": "30051"
+    },
+    {
+      "item_id": "30052"
+    },
+    {
+      "item_id": "30053"
+    },
+    {
+      "item_id": "30054"
+    },
+    {
+      "item_id": "30055"
+    },
+    {
+      "item_id": "30056"
+    },
+    {
+      "item_id": "30057"
+    },
+    {
+      "item_id": "30058"
+    },
+    {
+      "item_id": "30059"
+    },
+    {
+      "item_id": "30060"
+    },
+    {
+      "item_id": "30061"
+    },
+    {
+      "item_id": "30062"
+    },
+    {
+      "item_id": "30063"
+    },
+    {
+      "item_id": "30064"
+    },
+    {
+      "item_id": "30065"
+    },
+    {
+      "item_id": "30066"
+    },
+    {
+      "item_id": "30067"
+    },
+    {
+      "item_id": "30068"
+    },
+    {
+      "item_id": "30069"
+    },
+    {
+      "item_id": "30070"
+    },
+    {
+      "item_id": "30073"
+    },
+    {
+      "item_id": "30074"
+    },
+    {
+      "item_id": "30075"
+    },
+    {
+      "item_id": "30076"
+    },
+    {
+      "item_id": "30078"
+    },
+    {
+      "item_id": "30079"
+    },
+    {
+      "item_id": "30080"
+    },
+    {
+      "item_id": "30082"
+    },
+    {
+      "item_id": "30083"
+    },
+    {
+      "item_id": "30084"
+    },
+    {
+      "item_id": "30085"
+    },
+    {
+      "item_id": "30086"
+    },
+    {
+      "item_id": "30087"
+    },
+    {
+      "item_id": "30089"
+    },
+    {
+      "item_id": "30090"
+    },
+    {
+      "item_id": "30091"
+    },
+    {
+      "item_id": "30092"
+    },
+    {
+      "item_id": "30093"
+    },
+    {
+      "item_id": "30094"
+    },
+    {
+      "item_id": "30096"
+    },
+    {
+      "item_id": "30097"
+    },
+    {
+      "item_id": "30098"
+    },
+    {
+      "item_id": "30099"
+    },
+    {
+      "item_id": "30102"
+    },
+    {
+      "item_id": "30103"
+    },
+    {
+      "item_id": "30104"
+    },
+    {
+      "item_id": "30105"
+    },
+    {
+      "item_id": "30106"
+    },
+    {
+      "item_id": "30107"
+    },
+    {
+      "item_id": "30108"
+    },
+    {
+      "item_id": "30109"
+    },
+    {
+      "item_id": "30110"
+    },
+    {
+      "item_id": "30111"
+    },
+    {
+      "item_id": "30112"
+    },
+    {
+      "item_id": "30113"
+    },
+    {
+      "item_id": "30115"
+    },
+    {
+      "item_id": "30116"
+    },
+    {
+      "item_id": "30117"
+    },
+    {
+      "item_id": "30118"
+    },
+    {
+      "item_id": "30119"
+    },
+    {
+      "item_id": "30121"
+    },
+    {
+      "item_id": "20001"
+    },
+    {
+      "item_id": "20002"
+    },
+    {
+      "item_id": "20003"
+    },
+    {
+      "item_id": "20005"
+    },
+    {
+      "item_id": "20006"
+    },
+    {
+      "item_id": "20008"
+    },
+    {
+      "item_id": "20010"
+    },
+    {
+      "item_id": "20012"
+    },
+    {
+      "item_id": "20013"
+    },
+    {
+      "item_id": "20014"
+    },
+    {
+      "item_id": "20015"
+    },
+    {
+      "item_id": "20017"
+    },
+    {
+      "item_id": "20019"
+    },
+    {
+      "item_id": "20020"
+    },
+    {
+      "item_id": "20021"
+    },
+    {
+      "item_id": "20023"
+    },
+    {
+      "item_id": "20024"
+    },
+    {
+      "item_id": "20025"
+    },
+    {
+      "item_id": "20027"
+    },
+    {
+      "item_id": "20028"
+    },
+    {
+      "item_id": "20031"
+    },
+    {
+      "item_id": "80002"
+    },
+    {
+      "item_id": "80003"
+    },
+    {
+      "item_id": "80004"
+    },
+    {
+      "item_id": "80007"
+    },
+    {
+      "item_id": "80008"
+    },
+    {
+      "item_id": "80009"
+    },
+    {
+      "item_id": "80010"
+    },
+    {
+      "item_id": "80011"
+    },
+    {
+      "item_id": "80019"
+    },
+    {
+      "item_id": "80020"
+    },
+    {
+      "item_id": "80021"
+    },
+    {
+      "item_id": "80022"
+    },
+    {
+      "item_id": "80023"
+    },
+    {
+      "item_id": "80024"
+    },
+    {
+      "item_id": "80025"
+    },
+    {
+      "item_id": "80027"
+    },
+    {
+      "item_id": "80028"
+    },
+    {
+      "item_id": "80029"
+    },
+    {
+      "item_id": "80030"
+    },
+    {
+      "item_id": "80031"
+    },
+    {
+      "item_id": "80032"
+    },
+    {
+      "item_id": "80033"
+    },
+    {
+      "item_id": "80037"
+    },
+    {
+      "item_id": "80038"
+    },
+    {
+      "item_id": "80039"
+    },
+    {
+      "item_id": "80040"
+    },
+    {
+      "item_id": "80041"
+    },
+    {
+      "item_id": "80042"
+    },
+    {
+      "item_id": "80043"
+    },
+    {
+      "item_id": "80044"
+    },
+    {
+      "item_id": "80045"
+    },
+    {
+      "item_id": "80046"
+    },
+    {
+      "item_id": "80047"
+    },
+    {
+      "item_id": "80048"
+    },
+    {
+      "item_id": "80049"
+    },
+    {
+      "item_id": "80050"
+    },
+    {
+      "item_id": "80054"
+    },
+    {
+      "item_id": "80055"
+    },
+    {
+      "item_id": "80056"
+    },
+    {
+      "item_id": "80058"
+    },
+    {
+      "item_id": "80059"
+    },
+    {
+      "item_id": "80060"
+    },
+    {
+      "item_id": "80061"
+    },
+    {
+      "item_id": "80062"
+    },
+    {
+      "item_id": "80063"
+    },
+    {
+      "item_id": "80064"
+    },
+    {
+      "item_id": "80065"
+    },
+    {
+      "item_id": "80071"
+    },
+    {
+      "item_id": "80072"
+    },
+    {
+      "item_id": "80073"
+    },
+    {
+      "item_id": "80074"
+    },
+    {
+      "item_id": "80075"
+    },
+    {
+      "item_id": "80076"
+    },
+    {
+      "item_id": "80077"
+    },
+    {
+      "item_id": "80078"
+    },
+    {
+      "item_id": "80079"
+    },
+    {
+      "item_id": "80080"
+    },
+    {
+      "item_id": "80081"
+    },
+    {
+      "item_id": "80082"
+    },
+    {
+      "item_id": "80084"
+    },
+    {
+      "item_id": "80085"
+    },
+    {
+      "item_id": "80086"
+    },
+    {
+      "item_id": "80087"
+    },
+    {
+      "item_id": "80088"
+    },
+    {
+      "item_id": "80089"
+    },
+    {
+      "item_id": "80090"
+    },
+    {
+      "item_id": "80091"
+    },
+    {
+      "item_id": "80092"
+    },
+    {
+      "item_id": "80093"
+    },
+    {
+      "item_id": "80094"
+    },
+    {
+      "item_id": "80095"
+    },
+    {
+      "item_id": "80096"
+    },
+    {
+      "item_id": "80097"
+    },
+    {
+      "item_id": "80098"
+    },
+    {
+      "item_id": "80099"
+    },
+    {
+      "item_id": "80101"
+    },
+    {
+      "item_id": "80102"
+    },
+    {
+      "item_id": "80103"
+    },
+    {
+      "item_id": "80104"
+    },
+    {
+      "item_id": "80105"
+    },
+    {
+      "item_id": "80106"
+    },
+    {
+      "item_id": "80107"
+    },
+    {
+      "item_id": "80108"
+    },
+    {
+      "item_id": "80109"
+    },
+    {
+      "item_id": "80110"
+    },
+    {
+      "item_id": "80111"
+    },
+    {
+      "item_id": "80112"
+    },
+    {
+      "item_id": "80113"
+    },
+    {
+      "item_id": "80114"
+    },
+    {
+      "item_id": "80115"
+    },
+    {
+      "item_id": "80116"
+    },
+    {
+      "item_id": "80117"
+    },
+    {
+      "item_id": "80118"
+    },
+    {
+      "item_id": "80119"
+    },
+    {
+      "item_id": "80120"
+    },
+    {
+      "item_id": "80121"
+    },
+    {
+      "item_id": "80122"
+    },
+    {
+      "item_id": "80123"
+    },
+    {
+      "item_id": "80124"
+    },
+    {
+      "item_id": "80125"
+    },
+    {
+      "item_id": "80126"
+    },
+    {
+      "item_id": "80127"
+    },
+    {
+      "item_id": "80128"
+    },
+    {
+      "item_id": "80129"
+    },
+    {
+      "item_id": "80130"
+    },
+    {
+      "item_id": "80131"
+    },
+    {
+      "item_id": "80132"
+    },
+    {
+      "item_id": "80133"
+    },
+    {
+      "item_id": "80134"
+    },
+    {
+      "item_id": "80135"
+    }
+  ]
+}

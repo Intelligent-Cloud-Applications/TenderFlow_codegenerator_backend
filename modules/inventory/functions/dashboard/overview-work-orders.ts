@@ -1,6 +1,6 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { handleApiError } from '../../../shared/api-errors';
-import { parseRequiredSingleLoc } from '../../../shared/list-params';
+import { parseListQuery, parseRequiredSingleLoc } from '../../../shared/list-params';
 import {
   HEADERS_JSON,
   loadScopedWorkOrders,
@@ -27,9 +27,13 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
     const { loc } = locParsed;
+    const list = parseListQuery(event);
     const limit = parseOverviewLimit(event.queryStringParameters?.limit);
 
-    const allWorkOrders = await loadScopedWorkOrders(institutionId, loc);
+    const allWorkOrders = await loadScopedWorkOrders(institutionId, loc, {
+      fromDate: list.fromDate,
+      toDate: list.toDate,
+    });
     const workOrders = allWorkOrders.slice(0, limit);
 
     const payload = {

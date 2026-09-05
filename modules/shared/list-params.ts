@@ -516,6 +516,39 @@ export const INSTITUTION_ITEM_NAME_INDEX_NAME = 'institutionId-item_name';
  */
 export const INSTITUTION_ITEM_CODE_INDEX_NAME = 'institutionId-item_code';
 
+/** Build ExclusiveStartKey from the last returned item so fill-loop filters do not skip siblings in the same DynamoDB page. */
+function buildInstitutionIndexExclusiveStartKey(
+  item: Record<string, unknown>,
+  indexName: string,
+): Record<string, unknown> | undefined {
+  const institutionId = item.institutionId ?? item.institution_id;
+  const itemId = item.item_id ?? item.itemId;
+  if (institutionId == null || itemId == null || String(itemId).trim() === '') {
+    return undefined;
+  }
+
+  const key: Record<string, unknown> = {
+    institutionId,
+    item_id: itemId,
+  };
+
+  if (indexName === INSTITUTION_ITEM_CODE_INDEX_NAME) {
+    const code = item.item_code ?? item.itemCode ?? itemId;
+    if (code == null || String(code).trim() === '') return undefined;
+    key.item_code = code;
+    return key;
+  }
+
+  if (indexName === INSTITUTION_ITEM_NAME_INDEX_NAME) {
+    const name = item.item_name ?? item.itemName ?? item.name;
+    if (name == null || String(name).trim() === '') return undefined;
+    key.item_name = name;
+    return key;
+  }
+
+  return undefined;
+}
+
 /**
  * Query items for an institution in `item_name` order via {@link INSTITUTION_ITEM_NAME_INDEX_NAME}.
  * Uses DynamoDB cursors (`ExclusiveStartKey`) — O(page size), not O(catalog size).
@@ -548,6 +581,7 @@ export async function queryItemsAlphabeticalByInstitution(
   let iterations = 0;
   const maxIterations = needsFillLoop ? 50 : 1;
   const batchLimit = needsFillLoop ? 500 : list.limit;
+  let stoppedMidBatch = false;
 
   while (collected.length < list.limit && iterations < maxIterations) {
     const base: ConstructorParameters<typeof QueryCommand>[0] = {
@@ -571,6 +605,7 @@ export async function queryItemsAlphabeticalByInstitution(
 
     const res = await docClient.send(new QueryCommand(base));
     const batch = (res.Items ?? []) as Record<string, unknown>[];
+    stoppedMidBatch = false;
     for (const it of batch) {
       if (useCiSearch && !itemMatchesCaseInsensitiveSearch(it, searchTrim, fields)) {
         continue;
@@ -579,9 +614,17 @@ export async function queryItemsAlphabeticalByInstitution(
         continue;
       }
       collected.push(it);
-      if (collected.length >= list.limit) break;
+      if (collected.length >= list.limit) {
+        // Resume after this match — DynamoDB's LastEvaluatedKey is the batch end and
+        // would skip remaining matches in the same page.
+        lastKey = buildInstitutionIndexExclusiveStartKey(it, indexName) ?? res.LastEvaluatedKey;
+        stoppedMidBatch = true;
+        break;
+      }
     }
-    lastKey = res.LastEvaluatedKey;
+    if (!stoppedMidBatch) {
+      lastKey = res.LastEvaluatedKey;
+    }
     iterations++;
     if (!lastKey) break;
     if (!needsFillLoop) break;

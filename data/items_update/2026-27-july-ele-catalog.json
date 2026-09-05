@@ -1,0 +1,1690 @@
+{
+  "source_file": "2026-27 JULY. (ELE) (1).xlsx",
+  "category": "ELECTRICAL",
+  "count": 279,
+  "sub_categories": [
+    "11 KV MATERIALS",
+    "33 KV MATERIALS",
+    "LT ITEMS",
+    "MS FEBRICATION MATERIALS",
+    "NUT & BOLT/OTHERS",
+    "PSC POLE / JOIST POLE",
+    "TRANSFORMERS"
+  ],
+  "items": [
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "PSC POLE / JOIST POLE",
+      "item_code": "10001",
+      "item_name": "PSC Pole (9 mtr 300 kg)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "PSC POLE / JOIST POLE",
+      "item_code": "10002",
+      "item_name": "PSC Pole (8 mtr 200 kg)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "PSC POLE / JOIST POLE",
+      "item_code": "10003",
+      "item_name": "RS Joist Pole (150x150 mm 13 mtr Long)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "PSC POLE / JOIST POLE",
+      "item_code": "10004",
+      "item_name": "RS Joist Pole (150x150 mm 12 mtr Long)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "PSC POLE / JOIST POLE",
+      "item_code": "10005",
+      "item_name": "RS Joist Pole (150x150 mm 11 mtr Long)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "PSC POLE / JOIST POLE",
+      "item_code": "10006",
+      "item_name": "RS Joist Pole (150x150 mm 10 mtr Long)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "PSC POLE / JOIST POLE",
+      "item_code": "10007",
+      "item_name": "RS Joist Pole (150x150 mm 9 mtr Long)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "PSC POLE / JOIST POLE",
+      "item_code": "10008",
+      "item_name": "RS Joist Pole (150x150 mm 8 mtr Long)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "PSC POLE / JOIST POLE",
+      "item_code": "10009",
+      "item_name": "RS Joist Pole (150x150 mm 5.5 mtr Long)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11001",
+      "item_name": "11 KV AB Switch Polymer (3 Pole-200 amp.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11002",
+      "item_name": "11 KV AB Switch Porcelain (3 Pole-200 amp.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11003",
+      "item_name": "11 KV Operating Pipe(20 ft.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11004",
+      "item_name": "11 KV Master Pipe"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11005",
+      "item_name": "11 KV AB Switch Bearing"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11006",
+      "item_name": "11 KV AB Switch Handle"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11007",
+      "item_name": "11 KV HG Fuse Polymer (3 Pole-200 amp.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11008",
+      "item_name": "11 Kv HG Fuse Porcelain (3 Pole-200 amp.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11009",
+      "item_name": "11 KV AB Switch Polymer (3 Pole-400 amp.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11010",
+      "item_name": "11 KV HG Fuse Polymer (3 Pole-400 amp.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11011",
+      "item_name": "11 KV Lightening Arresstor With Clamp (Polymer)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11012",
+      "item_name": "11 KV Lightening Arresstor (Station Type)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11013",
+      "item_name": "11 KV Polymer Disc (90 KN-B&S)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11014",
+      "item_name": "11 KV Polymer Disc (70 KN-B&S)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11015",
+      "item_name": "11 KV Polymer Disc (45 KN-B&S)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11016",
+      "item_name": "11 KV Polymer Disc (45 KN-T&C)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11017",
+      "item_name": "11 KV Disc Insulator (45 KN-B&S)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11018",
+      "item_name": "11 KV Disc Insulator (45 KN-T&C)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11019",
+      "item_name": "11 KV Hard Wire Fitting (B&S) Single Bolted"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11020",
+      "item_name": "11 KV Hard Wire Fitting (B & S ) 2 Bolted"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11021",
+      "item_name": "11 KV Hard Wire Fitting (T&C)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11022",
+      "item_name": "11 KV  Hard Wire Fitting (T&C)2 Bolted"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11023",
+      "item_name": "11 KV Pin  Insulator"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11024",
+      "item_name": "11 KV G.I Pin"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11025",
+      "item_name": "11 KV Polymer Pin"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11026",
+      "item_name": "11 KV 'V' Cross Arm (G.I)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11027",
+      "item_name": "11 KV 'V' Cross Arm (M.S)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11028",
+      "item_name": "11 KV 'V' Back Clamp"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11029",
+      "item_name": "11 KV 'F' Clamp"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11030",
+      "item_name": "H T Stay Insulator"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11031",
+      "item_name": "H T Stay Rod"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11032",
+      "item_name": "H T Stay plate"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11033",
+      "item_name": "HT Stay Tunbuckle"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11034",
+      "item_name": "HT Stay I hook"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11035",
+      "item_name": "H T Stay Wire (7/10)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11036",
+      "item_name": "34 mm2 AAA Conductor"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11037",
+      "item_name": "55 mm2. Insulated Conductor"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11038",
+      "item_name": "50 mm2 AAA Conductor"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11039",
+      "item_name": "55 mm2 AAA Conductor"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11040",
+      "item_name": "80 mm2 AAA Conductor"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11041",
+      "item_name": "100 mm2 AAA Conductor"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11042",
+      "item_name": "148 mm2 AAA Conductor (IDCO)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11043",
+      "item_name": "232 mm2. PANTHER CONDUCTOR"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11044",
+      "item_name": "300 mm2. Zebra Conductor"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11045",
+      "item_name": "Earthing Pipe (40 mm x 5 ft.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11046",
+      "item_name": "Earthing Pipe (40 mm x 7 ft.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11047",
+      "item_name": "Earthing Pipe (40 mm x 8 ft.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11048",
+      "item_name": "Earthing Pipe (40 mm x 10 ft.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11049",
+      "item_name": "G I Wire For Earthing ( No-8)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11050",
+      "item_name": "Danger Board (11000 Volt)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11051",
+      "item_name": "Bentonite Powder (Earthing Powder)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11052",
+      "item_name": "Coil Earthing"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11053",
+      "item_name": "Barbed Wire"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11054",
+      "item_name": "GI Flat (25 x 3) mm"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11055",
+      "item_name": "GI Flat (25 x 6) mm"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11056",
+      "item_name": "GI Flat (40 x 6) mm"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11057",
+      "item_name": "GI Flat (50 x 6) mm"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11058",
+      "item_name": "GI Flat (75 x 10) mm"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11059",
+      "item_name": "11 KV 3 Core XLPE Cable(35 mmsq.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11060",
+      "item_name": "11 KV 3 Core XLPE Cable(50 mmsq.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11061",
+      "item_name": "11 KV 3 Core XLPE Cable(185 mmsq.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11062",
+      "item_name": "33 KV 3 Core XLPE Cable(400 mmsq.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11063",
+      "item_name": "33 KV 3 Core XLPE Cable(95 mmsq.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11064",
+      "item_name": "Jointing Kit (11 KV 35 mmsq. Out door)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11065",
+      "item_name": "Jointing Kit (11 KV 35 mmsq. In door)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11066",
+      "item_name": "Jointing Kit (11 KV 35 mmsq. Straight through)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11067",
+      "item_name": "Jointing Kit (11 KV 50 mmsq. Out door)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11068",
+      "item_name": "Jointing Kit (11 KV 50 mmsq Indoor)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11069",
+      "item_name": "Jointing Kit (33 KV 95 mmsq Indoor)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11070",
+      "item_name": "Jointing Kit (33 KV 95 mmsq Outdoor)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11071",
+      "item_name": "Jointing Kit (33 KV 120 mmsq  Outdoor)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11072",
+      "item_name": "Jointing Kit (33 KV 300 mmsq  Outdoor)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11073",
+      "item_name": "11 KV  VCB (Out door)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11074",
+      "item_name": "11 KV CT"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11075",
+      "item_name": "11 KV PT"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11076",
+      "item_name": "11 KV VCB Pannel Box"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11077",
+      "item_name": "VCB PG"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11078",
+      "item_name": "CT PG"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11079",
+      "item_name": "PT PG"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11080",
+      "item_name": "11 KV Post Insulator"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11081",
+      "item_name": "11 KV 400 AMP ISOLATOR With All Set"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11082",
+      "item_name": "95 mmsq. 11 KV Insulated cable (Elephant Corrider)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11083",
+      "item_name": "IPC (99 mmsq Cover Conductor)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11084",
+      "item_name": "11 KV Cable Tie ( 99 mmsq Cover Conductor)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11085",
+      "item_name": "11 KV  Mid Span Joint (99 mmsq Cover Conductor)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "11 KV MATERIALS",
+      "item_code": "11086",
+      "item_name": "11 Kv  Dead End Clamp (99 mmsq Cover Conductore)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33001",
+      "item_name": "33 KV AB Switch (3 Pole- 400 amp)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33002",
+      "item_name": "33 KV Operating Pipe(20 ft.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33003",
+      "item_name": "33 KV Master Pipe"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33004",
+      "item_name": "33 KV AB Switch Bearing"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33005",
+      "item_name": "33 KV AB Switch Handle"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33006",
+      "item_name": "33 KV HG Fuse (3 Pole-400 amp)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33007",
+      "item_name": "33 KV Lightening Arrestor (Porcelain)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33008",
+      "item_name": "33 KV Lightening Arrestor (Station type)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33009",
+      "item_name": "33 KV Polymer Disc (120 KN B&S)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33010",
+      "item_name": "33 KV Polymer Disc (90 KN B&S)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33011",
+      "item_name": "33 KV Disc Insulator (90 KN B&S) (Porcelain)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33012",
+      "item_name": "33 KV Disc Insulator (70 KN B&S) (Porcelain)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33013",
+      "item_name": "33 KV Hardwire Fitting (B&S) 4 Bolted"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33014",
+      "item_name": "33 KV Hardwire Fitting (B&S) 3 Bolted"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33015",
+      "item_name": "33 KV Polymer Pin"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33016",
+      "item_name": "33 KV Pin  Insulator (Porcelain )"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33017",
+      "item_name": "33 KV GI Pin"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33018",
+      "item_name": "33 KV 'V'Cross Arm (GI)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33019",
+      "item_name": "33 KV 'V' Back Clamp (GI)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33020",
+      "item_name": "33 KV 'V' Cross Arm (M.S)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33021",
+      "item_name": "33 KV 'V' Back Clamp (M.S)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33022",
+      "item_name": "33 KV 'F' Clamp"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33023",
+      "item_name": "33 KV Stay Insulator"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33024",
+      "item_name": "33 KV Stay Rod"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33025",
+      "item_name": "33 KV Stay Plate"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33026",
+      "item_name": "33 KV Stay Tunbuckle"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33027",
+      "item_name": "33 KV Stay I hook"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33028",
+      "item_name": "33 KV Stay Wire (7/8)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33029",
+      "item_name": "Danger Board (33000 Volt)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33030",
+      "item_name": "PG CLAMP 3 BOLTED (232 mmsq)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33031",
+      "item_name": "PG CLAMP 3 BOLTED (148 mmsq)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33032",
+      "item_name": "PG CLAMP 3 BOLTED (100 mmsq)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33033",
+      "item_name": "P.G CLAMP 2 BOLTED (55 mmsq )"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33034",
+      "item_name": "33 KV Outdoor VCB"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33035",
+      "item_name": "33 KV VCB Pannel box (TFR. Control)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33036",
+      "item_name": "33 KV VCB Pannel box(Feeder Control)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33037",
+      "item_name": "33 KV CT"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33038",
+      "item_name": "33 KV PT"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33039",
+      "item_name": "33 KV Post insulator"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "33 KV MATERIALS",
+      "item_code": "33040",
+      "item_name": "33 KV ISOLATOR (1250 amp. with Earth Switch)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44001",
+      "item_name": "L T Stay Insulator"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44002",
+      "item_name": "L T Stay Rod"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44003",
+      "item_name": "L T Stay Plate"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44004",
+      "item_name": "L T Stay Tunbuckle"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44005",
+      "item_name": "L T Stay I hook"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44006",
+      "item_name": "L T  Stay Wire (7/12)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44007",
+      "item_name": "AB Cable (95mm2 3ph.5wr.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44008",
+      "item_name": "AB Cable (50mm2 3ph.5wr.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44009",
+      "item_name": "AB Cable (50mm2 3ph.4wr.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44010",
+      "item_name": "AB Cable (35mm2 3ph.4wr.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44011",
+      "item_name": "AB Cable (35mm2 3ph.5wr.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44012",
+      "item_name": "AB Cable (35mm2 1ph.2wr.) Neutral insulated"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44013",
+      "item_name": "AB Cable (35mm2 1ph.2wr.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44014",
+      "item_name": "95 mmsq. Insulated Single Cable (For LT)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44015",
+      "item_name": "16 mmsq. Insulated Single Cable(St.Light)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44016",
+      "item_name": "Façade hook (Flat I hook)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44017",
+      "item_name": "Suspension Clamp"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44018",
+      "item_name": "Dead End Clamp"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44019",
+      "item_name": "End hook"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44020",
+      "item_name": "Pearcing Connector (95 Sqmm)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44021",
+      "item_name": "70 mm2 3.5 Core Al. Armoured Cable"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44022",
+      "item_name": "50 mm2 3.5 Core Al. Armoured Cable"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44023",
+      "item_name": "35 mm2 3.5 Core Al. Armoured Cable"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44024",
+      "item_name": "25 mm2 3.5 Core Al. Armoured Cable"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44025",
+      "item_name": "16 mm2  4 Core Al. Armoured Cable"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44026",
+      "item_name": "95 mm2 3.5 Core Al. Armoured Cable"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44027",
+      "item_name": "120 mm2 3.5 Core Al. Armoured Cable"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44028",
+      "item_name": "150 mm2 3.5 Core Al. Armoured Cable"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44029",
+      "item_name": "185 mmsq. 3.5 Core Armoured Cable"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44030",
+      "item_name": "240 mmsq. 3.5 Core Al. Armoured Cable"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44031",
+      "item_name": "300 mmsq. 3.5 Core Al. Armoured Cable"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44032",
+      "item_name": "400 mmsq. 3.5 Core Al. Armoured Cable"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44033",
+      "item_name": "2.5 mmsq. 4 Core Control Cable (Armoured)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44034",
+      "item_name": "2.5 mmsq. 10 Core Control Cable (Armoured)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44035",
+      "item_name": "2.5 mmsq. 7 Core Control Cable (Armoured)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44036",
+      "item_name": "2.5  mmsq. 2 Core Copper Flexible Cable"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44037",
+      "item_name": "1.5 mmsq. 3 Core Control Cable (Armoured)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44038",
+      "item_name": "2.5 mmsq. 12 Core Control Cable (Armoured)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44039",
+      "item_name": "Kit Kat Fuse (100 Amp.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44040",
+      "item_name": "Kit Kat Fuse (63 Amp.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44041",
+      "item_name": "Kit Kat Fuse (32 Amp.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44042",
+      "item_name": "Kit Kat Fuse (16 Amp.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44043",
+      "item_name": "Danger Board (440 Volt)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44044",
+      "item_name": "All. Socket (400 mm)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44045",
+      "item_name": "All. Socket (240 mm)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44046",
+      "item_name": "All. Socket (185 mm)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44047",
+      "item_name": "All. Socket (150 mm)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44048",
+      "item_name": "All. Socket (95 mm)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44049",
+      "item_name": "All. Socket (70 mm)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44050",
+      "item_name": "All. Socket (50 mm)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44051",
+      "item_name": "LT Pin Insulator"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44052",
+      "item_name": "LT G.I  Pin"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44053",
+      "item_name": "Shackle Insulater"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44054",
+      "item_name": "Shackle Bolt"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "LT ITEMS",
+      "item_code": "44055",
+      "item_name": "Stapper"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60001",
+      "item_name": "LA Top Channel (4\" x 4 Ft.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60002",
+      "item_name": "LA Top Channel (4\" x 9 Ft.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60003",
+      "item_name": "AB Switch Channel (3\" x 9 Ft.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60004",
+      "item_name": "HG Fuse Channel  (3\" x 9 Ft.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60005",
+      "item_name": "Base Channel For TFR  (4'' x 9 Ft)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60006",
+      "item_name": "AB Switch Handle Channel"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60007",
+      "item_name": "Belting Angle For Transformer (35X35x5)mm"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60008",
+      "item_name": "Bracing Channel (3'' x 9 Ft.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60009",
+      "item_name": "Crossing Angle (11 Ft.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60010",
+      "item_name": "Cut Point Channel (3\" x 4 Ft.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60011",
+      "item_name": "LT Straight Cross Arm (3'' x 4.5 Ft.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60012",
+      "item_name": "11 kv Straight Crossarm(3'' x 4 Ft.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60013",
+      "item_name": "Top piece ( 3\" x 11\")"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60014",
+      "item_name": "Top piece ( 4\" x  11\")"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60015",
+      "item_name": "Top Bracket  (4'' x 120 mm)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60016",
+      "item_name": "Stay Clamp (4'')"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60017",
+      "item_name": "Stay Clamp (6'')"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60018",
+      "item_name": "Stay Clamp (6.5'')"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60019",
+      "item_name": "Stay Clamp (7'')"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60020",
+      "item_name": "Stay Clamp (8'')"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60021",
+      "item_name": "Anticlimbing  Clamp (Joist Pole)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60022",
+      "item_name": "Anticlimbing Clamp (PSC Pole)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60023",
+      "item_name": "LT Angle With Clamp"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60024",
+      "item_name": "Pole Clamp GI (4\")"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60025",
+      "item_name": "Pole Clamp GI (9\")"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60026",
+      "item_name": "Pole Clamp For Facedhook (Joist Pole/8 Mtr Psc Pole)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60027",
+      "item_name": "FIsh Plate"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60028",
+      "item_name": "Barbed Gate (Double Flyleaf)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60029",
+      "item_name": "11 KV ''T'' Channel"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60030",
+      "item_name": "33 KV ''T'' Channel"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60031",
+      "item_name": "11 KV Cantilever Cannel"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60032",
+      "item_name": "Guarding Channel"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60033",
+      "item_name": "GI MATERIAL"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60034",
+      "item_name": "LA Top Channel (4\" x 9 Ft.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60035",
+      "item_name": "AB Switch Channel (3\" x 9 Ft.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60036",
+      "item_name": "HG Fuse Channel  (3\" x 9 Ft.)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60037",
+      "item_name": "Base Channel For TFR  (4'' x 9 Ft)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60038",
+      "item_name": "Cut Point Channel (3'' x 4 Ft.)  G.I"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60039",
+      "item_name": "4'' X 1700 MM Cut Point Channel"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "MS FEBRICATION MATERIALS",
+      "item_code": "60040",
+      "item_name": "4'' X 1200 MM Cut Point Channel"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "TRANSFORMERS",
+      "item_code": "25001",
+      "item_name": "250 KVA Transformer"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "TRANSFORMERS",
+      "item_code": "16001",
+      "item_name": "160 KVA Transformer"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "TRANSFORMERS",
+      "item_code": "63001",
+      "item_name": "63 KVA Transformer"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "TRANSFORMERS",
+      "item_code": "44056",
+      "item_name": "LT Distribution Box 4 Wire 8 Way"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "TRANSFORMERS",
+      "item_code": "44057",
+      "item_name": "LT Distribution Box 63 AMP. (For 25 KVA)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "TRANSFORMERS",
+      "item_code": "44058",
+      "item_name": "LT Distribution Box 100 AMP. (For 25 KVA)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "TRANSFORMERS",
+      "item_code": "44059",
+      "item_name": "LT Distribution Box 125 AMP. (For 63 KVA)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "TRANSFORMERS",
+      "item_code": "44060",
+      "item_name": "LT Distribution Box 200 AMP. (For 100 KVA)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "TRANSFORMERS",
+      "item_code": "44061",
+      "item_name": "LT Distribution Box 250 amp. (For 250 KVA)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70001",
+      "item_name": "5/8 X 13'' NUT BOLT"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70002",
+      "item_name": "5/8 X 12'' NUT BOLT"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70003",
+      "item_name": "5/8 X 11'' NUT BOLT"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70004",
+      "item_name": "5/8 X 10'' NUT BOLT"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70005",
+      "item_name": "5/8 X 9'' NUT BOLT"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70006",
+      "item_name": "5/8 X 8'' NUT BOLT"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70007",
+      "item_name": "5/8 X 7'' NUT BOLT"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70008",
+      "item_name": "5/8 X 6'' NUT BOLT"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70009",
+      "item_name": "5/8 X 5'' NUT BOLT"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70010",
+      "item_name": "3/8 X 5'' NUT BOLT"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70011",
+      "item_name": "5/8 X 4'' NUT BOLT"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70012",
+      "item_name": "5/8 X 3'' NUT BOLT"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70013",
+      "item_name": "1/2 X 3'' NUT BOLT"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70014",
+      "item_name": "3/8 X 3'' NUT BOLT"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70015",
+      "item_name": "5/8 X 2'' NUT BOLT"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70016",
+      "item_name": "5/8 X 2.5'' NUT BOLT"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70017",
+      "item_name": "5/8 X 1.5'' NUT BOLT"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70018",
+      "item_name": "Earthing Nut bolt"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70019",
+      "item_name": "Washer ( 5/8 )"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70020",
+      "item_name": "Earthing Chamber With Cover"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70021",
+      "item_name": "Barbed Pole"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70022",
+      "item_name": "Cement"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70023",
+      "item_name": "Chips"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70024",
+      "item_name": "Sand"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70025",
+      "item_name": "Suspension Clamp (For Capex)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70026",
+      "item_name": "Steel Strap (For Suspension Clamp)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70027",
+      "item_name": "Circuit Frame For L.T"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70028",
+      "item_name": "Cubical Metering With CTR"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70029",
+      "item_name": "CT/PT  LT Pannel Box"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70030",
+      "item_name": "Spike (For Elephant Corrider)"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70031",
+      "item_name": "Battery With Charger"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70032",
+      "item_name": "22 MM Cable Gland"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70033",
+      "item_name": "25 MM Cable Gland"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70034",
+      "item_name": "2.5 SQMM 0-9 FERUILE"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70035",
+      "item_name": "2.5 SQMM A-Z FERUILE"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70036",
+      "item_name": "100 MM Cable Tie"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70037",
+      "item_name": "200 MM Cable Tie"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70038",
+      "item_name": "300 MM  Cable Tie"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70039",
+      "item_name": "2.5 SQMM Ring Type Socket"
+    },
+    {
+      "category": "ELECTRICAL",
+      "sub_category": "NUT & BOLT/OTHERS",
+      "item_code": "70040",
+      "item_name": "2.5 SQMM Pin Type Socket"
+    }
+  ]
+}

@@ -1,0 +1,736 @@
+{
+  "source_file": "2026-27 JULY (OLIC_R.L) (1).xlsx",
+  "category": "OLIC R.L",
+  "count": 121,
+  "sub_categories": [
+    "OLIC R.L"
+  ],
+  "items": [
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30001",
+      "item_name": "Monoblock Pumpset (10 HP Lubi-3 Star)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30002",
+      "item_name": "Monoblock Pumpset (10 HP Kirloskar-5 Star)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30003",
+      "item_name": "Monoblock Pumpset (12.5 HP Lubi-3 Star)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30004",
+      "item_name": "Monoblock Pumpset (12.5 HP Kirloskar-5 Star)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30005",
+      "item_name": "Monoblock Pumpset (15 HP Lubi-3 Star)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30006",
+      "item_name": "Monoblock Pumpset (15 HP Kirloskar-5 Star)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30007",
+      "item_name": "Monoblock Pumpset (20 HP Lubi-5 Star)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30008",
+      "item_name": "Monoblock Pumpset (20 HP Kirloskar-5 Star)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30009",
+      "item_name": "Starter (BCH-10 HP)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30010",
+      "item_name": "Starter (BCH-15 HP)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30011",
+      "item_name": "Starter (BCH-20 HP)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30012",
+      "item_name": "Control Pannel (8-13 Amp.Relay) for 10 HP"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30013",
+      "item_name": "Control Pannel (13-20 Amp.Relay) for 15 HP"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30014",
+      "item_name": "15 HP Control Pannel Box With All Fitting (MainSwitch & Capacitor)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30015",
+      "item_name": "Spinkler Pipe (2.5 Kg 110 mm) With All Fittings"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30016",
+      "item_name": "Spinkler Pipe (2.5 Kg 110 mm) Plane"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30017",
+      "item_name": "Main Switch (63 AMP.)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30018",
+      "item_name": "Main Switch (100 AMP.)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30019",
+      "item_name": "T.D Cable (3 X 16 MMSQ.)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30020",
+      "item_name": "T.D Cable (3 X 10 MMSQ.)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30021",
+      "item_name": "G.I Pipe (100 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30022",
+      "item_name": "G.I Pipe (150 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30023",
+      "item_name": "NR Valve (100 mm C.I)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30024",
+      "item_name": "Foot Valve (100 mm C.I)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30025",
+      "item_name": "Sluice Valve (100 mm C.I)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30026",
+      "item_name": "M.S Tee (160X160X110) mm (1.25 Mtr Long)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30027",
+      "item_name": "M.S Tee (160X160X110) mm (1 Mtr Long)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30028",
+      "item_name": "M.S Tee (200x200x110) mm (1 Mtr Long)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30029",
+      "item_name": "M.S Tee (200x200x110) mm (1.25 Mtr Long)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30030",
+      "item_name": "M.S Tee (250x250x110) mm (1 Mtr Long)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30031",
+      "item_name": "G.I Bend (100 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30032",
+      "item_name": "G.I Bend (150 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30033",
+      "item_name": "G.I Flange (100 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30034",
+      "item_name": "G.I Flange (150 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30035",
+      "item_name": "Empty Irrigation pannel board"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30036",
+      "item_name": "Motor Hood"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30037",
+      "item_name": "Base Frame for Motor"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30038",
+      "item_name": "Base Frame for Pannel box"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30039",
+      "item_name": "Pvc Endcap (160 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30040",
+      "item_name": "Pvc Endcap (200 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30041",
+      "item_name": "Pvc Endcap (250 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30042",
+      "item_name": "Pvc Tee (160X160X160) mm"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30043",
+      "item_name": "Pvc Tee (200X200X200) mm"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30044",
+      "item_name": "Pvc Tee (200X200X160) mm"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30045",
+      "item_name": "Pvc Tee (250X250X200) mm"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30046",
+      "item_name": "Pvc Tee (200X200X110) mm"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30047",
+      "item_name": "Pvc Tee (250X250X110) mm"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30048",
+      "item_name": "Pvc Tee (250X250X250) mm"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30049",
+      "item_name": "Pvc Tail Piece (110 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30050",
+      "item_name": "Pvc Tail Piece (160 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30051",
+      "item_name": "Pvc Tail Piece (200 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30052",
+      "item_name": "Pvc Elbow (110 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30053",
+      "item_name": "Pvc Elbow (160 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30054",
+      "item_name": "Pvc Elbow (200 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30055",
+      "item_name": "Pvc Elbow (250 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30056",
+      "item_name": "MS Pipe (200 mm - 20 Ft. Long)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30057",
+      "item_name": "MS Pipe (250 mm - 20 Ft. Long)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30058",
+      "item_name": "Pvc Reducer (200X160) mm"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30059",
+      "item_name": "Pvc Reducer (200X110) mm"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30060",
+      "item_name": "Pvc Reducer (250X200) mm"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30061",
+      "item_name": "Pvc Reducer (250X110) mm"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30062",
+      "item_name": "M.S Reducer (200X100) mm"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30063",
+      "item_name": "M.S Reducer (200X160) mm"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30064",
+      "item_name": "Pvc Pipe (160 mm-6mtr Long) 2.5 KGF"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30065",
+      "item_name": "Pvc Pipe (200 mm-6mtr Long) 2.5 KGF"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30066",
+      "item_name": "Pvc Pipe (200 mm-6mtr Long) 4 KGF"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30067",
+      "item_name": "Pvc Pipe (250 mm-6mtr Long) 2.5 KGF"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30068",
+      "item_name": "HDPE Pipe (200 mm PE-80 P.N-4)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30069",
+      "item_name": "HDPE Pipe (160 mm PE-80 P.N-4)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30070",
+      "item_name": "HDPE Endcap (160 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30071",
+      "item_name": "HDPE Endcap (200 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30072",
+      "item_name": "HDPE Tail Piece (160 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30073",
+      "item_name": "HDPE Tail Piece (200 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30074",
+      "item_name": "HDPE Tee (160X160X160) mm"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30075",
+      "item_name": "HDPE Spigot Tee (160X160X110) mm"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30076",
+      "item_name": "HDPE Tee (200X200X160) mm"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30077",
+      "item_name": "HDPE Tee (200X200X200) mm"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30078",
+      "item_name": "HDPE Elbow (200 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30079",
+      "item_name": "HDPE Elbow (160 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30080",
+      "item_name": "HDPE Saddle (200X63 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30081",
+      "item_name": "HDPE Reducer (200X160)mm"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30082",
+      "item_name": "100 mm G.I  L Riser"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30083",
+      "item_name": "Air Release Valve (50 mm C.I)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30084",
+      "item_name": "PVC Saddle (200 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30085",
+      "item_name": "PVC Saddle (250 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30086",
+      "item_name": "GI Nipple (50 mm) (3 Ft Long)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30087",
+      "item_name": "GI  Nipple (50 MM) (2 Ft. Long)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30088",
+      "item_name": "Leather Packing"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30089",
+      "item_name": "Solvent Cement"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30090",
+      "item_name": "M.S Elbow (100 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30091",
+      "item_name": "M.S Elbow(160 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30092",
+      "item_name": "M.S Elbow (200 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30093",
+      "item_name": "M.S Flange (100 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30094",
+      "item_name": "M.S Flange (150 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30095",
+      "item_name": "M.S Flange (200 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30096",
+      "item_name": "M.S Flange (250 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30097",
+      "item_name": "Capacitor (4 KVAR)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30098",
+      "item_name": "Capacitor (5 KVAR)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30099",
+      "item_name": "Capacitor (6 KVAR)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30100",
+      "item_name": "Pvc Socket (160 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30101",
+      "item_name": "Pvc Socket (200 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30102",
+      "item_name": "Pvc Socket (250 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30103",
+      "item_name": "GI Tee With Plug (100X100X25) mm"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30104",
+      "item_name": "GI Reducer (150X100) mm"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30105",
+      "item_name": "M.S Short Tee (250x250x110) mm For Butterfly Valve"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30106",
+      "item_name": "M.S Short Tee (200x200x160) mm For Butterfly Valve"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30107",
+      "item_name": "M.S Tail Piece (160 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30108",
+      "item_name": "M.S Tail Piece (160 mm) Both Site Flange"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30109",
+      "item_name": "M.S Tail Piece (200 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30110",
+      "item_name": "Butterfly Valve (160 mm)With Rod Fitting"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30111",
+      "item_name": "Motor Foundation Bolt"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30112",
+      "item_name": "Pannel Chamber Door"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30113",
+      "item_name": "Pannel Chamber Window"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30114",
+      "item_name": "4  mmsq. Copper Flat Cable"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30115",
+      "item_name": "10 mmsq. Copper Flat Cable"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30116",
+      "item_name": "GI Socket (100 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30117",
+      "item_name": "160 mm PVC Long Bend"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30118",
+      "item_name": "200 mm PVC Long Bend"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30119",
+      "item_name": "100 mm GI Bend (120 Degree)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30120",
+      "item_name": "MS Flange Washer (160 mm)"
+    },
+    {
+      "category": "OLIC R.L",
+      "sub_category": "OLIC R.L",
+      "item_code": "30121",
+      "item_name": "MS Flange Washer (100 mm)"
+    }
+  ]
+}

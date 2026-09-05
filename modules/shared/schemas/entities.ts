@@ -43,6 +43,12 @@ export const WorkOrderWriteSchema = z.object({
   group_work_order_number: optionalString,
   vehicle_no: optionalString,
   sheet_link: optionalString,
+  /** Optional display name for a division Google Sheet (division_sheet records). */
+  sheet_name: optionalString,
+  /** TPWODL rate-contract number (optional for other project types). */
+  rc_number: optionalString,
+  /** Manually entered billing amount (TPWODL); balance = work_order_value/gross − billing. */
+  billing_amount: optionalNumber,
   operation_location: optionalString,
   record_type: optionalString,
   created_by: optionalString,
@@ -247,6 +253,8 @@ export const StockReturnWriteSchema = z.object({
   status: optionalString,
   work_order_number: optionalString,
   returned_from: optionalString,
+  department_name: optionalString,
+  division: optionalString,
   operation_location: optionalString,
   warehouse_label: optionalString,
   store_id: optionalString,

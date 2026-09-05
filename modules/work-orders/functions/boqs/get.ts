@@ -34,6 +34,33 @@ function boqIdPrefixesForWorkOrder(workOrderNumber: string): string[] {
   return [...prefixes];
 }
 
+function parseBoqSlNo(item: Record<string, unknown>): number {
+  const raw = item.sl_no ?? item.serialNumber ?? item.slNo;
+  if (raw != null && String(raw).trim() !== '') {
+    const n = Number(String(raw).trim());
+    if (Number.isFinite(n)) return n;
+  }
+  const boqId = String(item.boq_id ?? item.boqId ?? '').trim();
+  const match = boqId.match(/-(\d+)\s*$/);
+  if (match) {
+    const n = Number(match[1]);
+    if (Number.isFinite(n)) return n;
+  }
+  return Number.POSITIVE_INFINITY;
+}
+
+/** Numeric sl_no order (1,2,…9,10) — DynamoDB boq_id order is lexicographic (1,10,11,2…). */
+function sortBoqItemsBySlNo(items: Record<string, unknown>[]): Record<string, unknown>[] {
+  return [...items].sort((a, b) => {
+    const bySl = parseBoqSlNo(a) - parseBoqSlNo(b);
+    if (bySl !== 0) return bySl;
+    return String(a.boq_id ?? '').localeCompare(String(b.boq_id ?? ''), undefined, {
+      numeric: true,
+      sensitivity: 'base',
+    });
+  });
+}
+
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
     const institutionId = event.pathParameters?.institutionId;
@@ -71,45 +98,55 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     // List BOQs for a specific work order — use sort-key prefix (boq_id is the table sort key;
     // begins_with on boq_id must be in KeyConditionExpression, not FilterExpression).
     if (institutionId && workOrderNumber) {
-      const queryByPrefix = (prefix: string) => docClient.send(new QueryCommand({
-        TableName: TABLE_NAME,
-        KeyConditionExpression: 'institutionId = :i AND begins_with(boq_id, :woPrefix)',
-        ExpressionAttributeValues: {
-          ':i': institutionId,
-          ':woPrefix': prefix,
-        },
-        Limit: list.limit,
-        ExclusiveStartKey: list.exclusiveStartKey,
-      }));
+      const queryByPrefix = (prefix: string, exclusiveStartKey?: Record<string, unknown>) =>
+        docClient.send(new QueryCommand({
+          TableName: TABLE_NAME,
+          KeyConditionExpression: 'institutionId = :i AND begins_with(boq_id, :woPrefix)',
+          ExpressionAttributeValues: {
+            ':i': institutionId,
+            ':woPrefix': prefix,
+          },
+          ExclusiveStartKey: exclusiveStartKey,
+        }));
 
-      let res: Awaited<ReturnType<typeof queryByPrefix>> | undefined;
       let items: Record<string, unknown>[] = [];
 
       for (const prefix of boqIdPrefixesForWorkOrder(workOrderNumber)) {
         if (items.length > 0) break;
-        res = await queryByPrefix(prefix);
-        items = (res.Items ?? []) as Record<string, unknown>[];
+        let lastKey: Record<string, unknown> | undefined;
+        for (;;) {
+          const page = await queryByPrefix(prefix, lastKey);
+          items.push(...((page.Items ?? []) as Record<string, unknown>[]));
+          lastKey = page.LastEvaluatedKey as Record<string, unknown> | undefined;
+          if (!lastKey) break;
+        }
       }
 
-      if (items.length === 0 && !list.exclusiveStartKey) {
-        res = await docClient.send(new QueryCommand({
-          TableName: TABLE_NAME,
-          KeyConditionExpression: 'institutionId = :i',
-          FilterExpression: 'work_order_number = :wo OR woNumber = :wo',
-          ExpressionAttributeValues: {
-            ':i': institutionId,
-            ':wo': workOrderNumber,
-          },
-          Limit: list.limit,
-          ExclusiveStartKey: list.exclusiveStartKey,
-        }));
-        items = (res.Items ?? []) as Record<string, unknown>[];
+      if (items.length === 0) {
+        let lastKey: Record<string, unknown> | undefined;
+        for (;;) {
+          const page = await docClient.send(new QueryCommand({
+            TableName: TABLE_NAME,
+            KeyConditionExpression: 'institutionId = :i',
+            FilterExpression: 'work_order_number = :wo OR woNumber = :wo',
+            ExpressionAttributeValues: {
+              ':i': institutionId,
+              ':wo': workOrderNumber,
+            },
+            ExclusiveStartKey: lastKey,
+          }));
+          items.push(...((page.Items ?? []) as Record<string, unknown>[]));
+          lastKey = page.LastEvaluatedKey as Record<string, unknown> | undefined;
+          if (!lastKey) break;
+        }
       }
 
+      const sorted = sortBoqItemsBySlNo(items);
+      // Work-order BOQ lists are small; return the full ordered set (ignore DynamoDB page cursors).
       return {
         statusCode: 200,
         headers: HEADERS,
-        body: formatListResponse(items, res?.LastEvaluatedKey, list),
+        body: formatListResponse(sorted, undefined, { ...list, limit: Math.max(list.limit, sorted.length || list.limit) }),
       };
     }
 

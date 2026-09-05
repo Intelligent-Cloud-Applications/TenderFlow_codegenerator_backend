@@ -74,6 +74,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       );
 
       const sheetLink = String(result.Item?.sheet_link ?? result.Item?.sheetLink ?? '').trim();
+      const sheetName = String(result.Item?.sheet_name ?? result.Item?.sheetName ?? '').trim();
 
       return {
         statusCode: 200,
@@ -83,6 +84,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
           department_name: departmentName,
           division: divisionName,
           sheet_link: sheetLink,
+          sheet_name: sheetName,
         }),
       };
     }
@@ -98,6 +100,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
       const parsed = JSON.parse(event.body) as Record<string, unknown>;
       const sheetLink = normalizeSheetLink(parsed.sheet_link ?? parsed.sheetLink ?? '');
+      const sheetName = String(parsed.sheet_name ?? parsed.sheetName ?? '').trim();
 
       const existing = await docClient.send(
         new GetCommand({
@@ -112,6 +115,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       const now = new Date().toISOString();
       const canonicalDepartment = pickCanonicalStageLabel([departmentName]);
       const canonicalDivision = pickCanonicalStageLabel([divisionName]);
+      const preservedName = sheetName
+        || String(existing.Item?.sheet_name ?? existing.Item?.sheetName ?? '').trim();
 
       await docClient.send(
         new PutCommand({
@@ -123,6 +128,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
             department_name: canonicalDepartment,
             division: canonicalDivision,
             sheet_link: sheetLink,
+            sheet_name: preservedName,
             created_at: (existing.Item?.created_at as string | undefined) ?? now,
             updated_at: now,
           },
@@ -138,6 +144,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
           department_name: canonicalDepartment,
           division: canonicalDivision,
           sheet_link: sheetLink,
+          sheet_name: preservedName,
         }),
       };
     }
