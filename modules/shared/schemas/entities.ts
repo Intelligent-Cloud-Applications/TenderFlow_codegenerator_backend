@@ -49,6 +49,8 @@ export const WorkOrderWriteSchema = z.object({
   rc_number: optionalString,
   /** Manually entered billing amount (TPWODL); balance = work_order_value/gross − billing. */
   billing_amount: optionalNumber,
+  amendment_ro_date: optionalString,
+  remarks: optionalString,
   operation_location: optionalString,
   record_type: optionalString,
   created_by: optionalString,
@@ -126,6 +128,10 @@ export const ItemWriteSchema = z.object({
   institutionId,
   item_id: z.string().min(1),
   item_code: optionalString,
+  /** HSN/SAC code printed on vendor invoices. */
+  hsn_code: optionalString,
+  /** Default IGST rate (%) used on purchase entry lines. */
+  gst_rate: optionalNumber,
   item_name: optionalString,
   item_unit: optionalString,
   item_rate: optionalNumber,

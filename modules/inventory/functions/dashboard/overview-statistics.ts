@@ -14,6 +14,7 @@ import {
   resolveCompletionBucket,
   isOngoingProjectStatus,
   isPendingNotVerifiedStatus,
+  isVerifiedWorkOrderStatus,
   isClosedWorkOrderStatus,
   countByLabel,
   hasLinkedWorkOrder,
@@ -61,6 +62,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
           : Promise.resolve([] as Record<string, unknown>[]),
       ]);
 
+    const verifiedWorkOrders = allWorkOrders.filter((wo) => isVerifiedWorkOrderStatus(wo.status));
+
     let completionNotStarted = 0;
     let completionInProgress = 0;
     let completionCompleted = 0;
@@ -71,28 +74,33 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     let billingValue = 0;
 
     for (const wo of allWorkOrders) {
+      if (isPendingNotVerifiedStatus(wo.status)) pendingNotVerified += 1;
+    }
+
+    for (const wo of verifiedWorkOrders) {
       const bucket = resolveCompletionBucket(wo.status);
       if (bucket === 'notStarted') completionNotStarted += 1;
       else if (bucket === 'inProgress') completionInProgress += 1;
       else if (bucket === 'completed') completionCompleted += 1;
 
-      if (isPendingNotVerifiedStatus(wo.status)) pendingNotVerified += 1;
       if (isClosedWorkOrderStatus(wo.status)) closedCount += 1;
-
       if (isOngoingProjectStatus(wo.status)) ongoingProjects += 1;
 
       projectedValue += toNumber(wo.projected_value ?? wo.work_order_value);
       billingValue += toNumber(wo.billing_amount);
     }
 
+    projectedValue = Math.round((projectedValue + Number.EPSILON) * 100) / 100;
+    billingValue = Math.round((billingValue + Number.EPSILON) * 100) / 100;
+
     const workOrdersByDepartment = countByLabel(
-      allWorkOrders.map((wo) => ({ name: wo.department_name || 'N/A' })),
+      verifiedWorkOrders.map((wo) => ({ name: wo.department_name || 'N/A' })),
     );
     const workOrdersByDivision = countByLabel(
-      allWorkOrders.map((wo) => ({ name: wo.division || 'N/A' })),
+      verifiedWorkOrders.map((wo) => ({ name: wo.division || 'N/A' })),
     );
 
-    const scopedWoNumbers = new Set(allWorkOrders.map((wo) => wo.work_order_number));
+    const scopedWoNumbers = new Set(verifiedWorkOrders.map((wo) => wo.work_order_number));
 
     const totalPurchaseOrdersAgainstWO = purchaseOrderRows.filter((row) => {
       if (!hasLinkedWorkOrder(row)) return false;
@@ -122,7 +130,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       institutionId,
       location: loc,
       summary: {
-        totalWorkOrders: allWorkOrders.length,
+        totalWorkOrders: verifiedWorkOrders.length,
         totalInventoryItems: itemRows.length,
         criticalStockAlerts: stockAlerts.length,
         totalProjectedValue: projectedValue,

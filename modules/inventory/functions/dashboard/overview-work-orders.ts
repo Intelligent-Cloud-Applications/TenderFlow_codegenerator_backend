@@ -3,6 +3,7 @@ import { handleApiError } from '../../../shared/api-errors';
 import { parseListQuery, parseRequiredSingleLoc } from '../../../shared/list-params';
 import {
   HEADERS_JSON,
+  isVerifiedWorkOrderStatus,
   loadScopedWorkOrders,
   parseOverviewLimit,
 } from './overview-shared';
@@ -30,10 +31,10 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const list = parseListQuery(event);
     const limit = parseOverviewLimit(event.queryStringParameters?.limit);
 
-    const allWorkOrders = await loadScopedWorkOrders(institutionId, loc, {
+    const allWorkOrders = (await loadScopedWorkOrders(institutionId, loc, {
       fromDate: list.fromDate,
       toDate: list.toDate,
-    });
+    })).filter((wo) => isVerifiedWorkOrderStatus(wo.status));
     const workOrders = allWorkOrders.slice(0, limit);
 
     const payload = {

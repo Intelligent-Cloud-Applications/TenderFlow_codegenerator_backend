@@ -57,6 +57,11 @@ export function toNumber(value: unknown): number {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
+export function roundMoney(value: unknown): number {
+  const parsed = toNumber(value);
+  return Math.round((parsed + Number.EPSILON) * 100) / 100;
+}
+
 export function toStringValue(value: unknown, fallback = ''): string {
   const text = String(value ?? '').trim();
   return text || fallback;
@@ -158,12 +163,12 @@ export function resolveWorkOrderProjectedValue(row: Record<string, unknown>): nu
     : true;
 
   if (isGstIncluded) {
-    if (gross > 0) return gross;
+    if (gross > 0) return roundMoney(gross);
     if (listAmount > 0 && (cgst > 0 || sgst > 0)) {
-      return listAmount + (listAmount * (cgst + sgst)) / 100;
+      return roundMoney(listAmount + (listAmount * (cgst + sgst)) / 100);
     }
   }
-  return listAmount;
+  return roundMoney(listAmount);
 }
 
 /**
@@ -185,8 +190,7 @@ export function resolveCompletionBucket(
 
 export function isOngoingProjectStatus(status: unknown): boolean {
   const key = normalizeStatusKey(status);
-  if (!key || key === 'draft' || key === 'completed') return false;
-  return true;
+  return key === 'verified' || key === 'inprogress' || key === 'notstarted';
 }
 
 export function resolveWorkOrderDateRaw(row: Record<string, unknown>): unknown {
@@ -317,6 +321,16 @@ export function matchesOverviewLocation(row: Record<string, unknown>, loc: strin
 export function isPendingNotVerifiedStatus(status: unknown): boolean {
   const key = normalizeStatusKey(status);
   return !key || key === 'pending' || key === 'draft' || key === 'boqpending';
+}
+
+export function isVerifiedWorkOrderStatus(status: unknown): boolean {
+  const key = normalizeStatusKey(status);
+  return (
+    key === 'verified'
+    || key === 'inprogress'
+    || key === 'completed'
+    || key === 'notstarted'
+  );
 }
 
 export function isClosedWorkOrderStatus(status: unknown): boolean {

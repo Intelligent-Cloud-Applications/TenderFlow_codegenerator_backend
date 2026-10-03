@@ -2,6 +2,7 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import {
   BatchGetCommand,
   PutCommand,
+  QueryCommand,
   TransactWriteCommand,
   TransactWriteCommandInput,
 } from '@aws-sdk/lib-dynamodb';
@@ -9,8 +10,10 @@ import { randomUUID } from 'crypto';
 import { inventoryDocClient } from '../../dynamo-client';
 import { handleApiError } from '../../../shared/api-errors';
 import { coalesceToSnakeCase, pickCoalesced } from '../../../shared/field-schema';
+import { ACTION_TYPE_INDEX_NAME } from '../../../shared/list-params';
 import { buildStoreStockDeltaUpdate } from '../../store-stock-mutation';
 import { resolveStoreIdForInstitution } from '../../store-resolution';
+import { lineTaxDetails, parseLineTax, type PurchaseLineTax } from '../../purchase-tax';
 
 const docClient = inventoryDocClient;
 
@@ -31,7 +34,7 @@ const HEADERS = {
   'Access-Control-Allow-Origin': '*',
 };
 
-type PurchaseLineInput = {
+type PurchaseLineInput = PurchaseLineTax & {
   item_id: string;
   qty: number;
   rate: number;
@@ -58,6 +61,97 @@ function resolveWarehouseStockField(warehouseId: string): 'bhubaneshwar' | 'bhwa
 function toFiniteNumber(value: unknown, fallback = 0): number {
   const n = typeof value === 'number' ? value : Number(value);
   return Number.isFinite(n) ? n : fallback;
+}
+
+function normalizeInvoiceNumber(value: unknown): string {
+  return String(value ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+function parseActionDetailsRecord(raw: unknown): Record<string, unknown> {
+  if (raw == null) return {};
+  if (typeof raw === 'string') {
+    try {
+      const parsed = JSON.parse(raw) as unknown;
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+        ? (parsed as Record<string, unknown>)
+        : {};
+    } catch {
+      return {};
+    }
+  }
+  if (typeof raw === 'object' && !Array.isArray(raw)) {
+    return { ...(raw as Record<string, unknown>) };
+  }
+  return {};
+}
+
+function readActionInvoiceNumber(action: Record<string, unknown>): string {
+  const details = parseActionDetailsRecord(action.action_details ?? action.actionDetails);
+  const purchaseDetails = details.purchase_details && typeof details.purchase_details === 'object' && !Array.isArray(details.purchase_details)
+    ? (details.purchase_details as Record<string, unknown>)
+    : details.purchaseDetails && typeof details.purchaseDetails === 'object' && !Array.isArray(details.purchaseDetails)
+      ? (details.purchaseDetails as Record<string, unknown>)
+      : {};
+  return normalizeInvoiceNumber(
+    purchaseDetails.invoice_number
+    ?? purchaseDetails.invoiceNumber
+    ?? details.invoice_number
+    ?? details.invoiceNumber
+    ?? action.invoice_number
+    ?? action.invoiceNumber,
+  );
+}
+
+function readActionVendorName(action: Record<string, unknown>): string {
+  const details = parseActionDetailsRecord(action.action_details ?? action.actionDetails);
+  const purchaseDetails = details.purchase_details && typeof details.purchase_details === 'object' && !Array.isArray(details.purchase_details)
+    ? (details.purchase_details as Record<string, unknown>)
+    : details.purchaseDetails && typeof details.purchaseDetails === 'object' && !Array.isArray(details.purchaseDetails)
+      ? (details.purchaseDetails as Record<string, unknown>)
+      : {};
+  return String(
+    purchaseDetails.vendor_name
+    ?? purchaseDetails.vendorName
+    ?? details.vendor_name
+    ?? details.vendorName
+    ?? action.vendor_name
+    ?? '',
+  ).trim().toLowerCase();
+}
+
+/** Invoice numbers are unique per vendor; different vendors may reuse the same number. */
+async function invoiceNumberAlreadyExists(
+  institutionId: string,
+  invoiceNumber: string,
+  vendorName: string,
+): Promise<boolean> {
+  const wanted = normalizeInvoiceNumber(invoiceNumber);
+  const wantedVendor = vendorName.trim().toLowerCase();
+  if (!wanted || !wantedVendor || !ACTIONS_TABLE) return false;
+
+  let lastKey: Record<string, unknown> | undefined;
+  do {
+    const page = await docClient.send(
+      new QueryCommand({
+        TableName: ACTIONS_TABLE,
+        IndexName: ACTION_TYPE_INDEX_NAME,
+        KeyConditionExpression: 'action_type = :at',
+        FilterExpression: 'institutionId = :instId',
+        ExpressionAttributeValues: {
+          ':at': 'purchase_entry',
+          ':instId': institutionId,
+        },
+        ExclusiveStartKey: lastKey,
+        Limit: 500,
+      }),
+    );
+    for (const item of (page.Items ?? []) as Record<string, unknown>[]) {
+      if (readActionInvoiceNumber(item) === wanted && readActionVendorName(item) === wantedVendor) return true;
+    }
+    lastKey = page.LastEvaluatedKey as Record<string, unknown> | undefined;
+  } while (lastKey);
+
+  return false;
 }
 
 function parsePurchaseLines(raw: unknown): PurchaseLineInput[] | { error: string } {
@@ -99,6 +193,7 @@ function parsePurchaseLines(raw: unknown): PurchaseLineInput[] | { error: string
       group_id,
       group_name,
       group_amount,
+      ...parseLineTax(rec, amount),
     });
   }
 
@@ -245,6 +340,20 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const contact_number = String(
       pickCoalesced(data, 'contact_number') ?? data.contactNumber ?? data.phoneNumber ?? '',
     ).trim();
+    const attachment_url = String(
+      pickCoalesced(data, 'attachment_url')
+      ?? data.attachmentUrl
+      ?? data.document_url
+      ?? data.documentUrl
+      ?? '',
+    ).trim();
+    const attachment_name = String(
+      pickCoalesced(data, 'attachment_name')
+      ?? data.attachmentName
+      ?? data.document_name
+      ?? data.documentName
+      ?? '',
+    ).trim();
     const action_by = String(
       pickCoalesced(data, 'action_by') ?? data.actionBy ?? 'unknown',
     ).trim() || 'unknown';
@@ -254,6 +363,17 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         statusCode: 400,
         headers: HEADERS,
         body: JSON.stringify({ error: 'Invoice number is required' }),
+      };
+    }
+    if (await invoiceNumberAlreadyExists(institutionId, invoice_number, vendor_name)) {
+      return {
+        statusCode: 409,
+        headers: HEADERS,
+        body: JSON.stringify({
+          error: `Invoice number ${invoice_number} is already recorded. Duplicate invoice numbers are not allowed.`,
+          code: 'DUPLICATE_INVOICE_NUMBER',
+          invoice_number,
+        }),
       };
     }
     if (!invoice_date) {
@@ -353,6 +473,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
           store_id: storeId,
           warehouse_id: warehouseId,
           remarks: remarksText,
+          ...lineTaxDetails(line),
           ...(line.group_id
             ? {
                 group_id: line.group_id,
@@ -368,6 +489,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
             address,
             ...(gst_number ? { gst_number } : {}),
             ...(contact_number ? { contact_number } : {}),
+            ...(attachment_url ? { attachment_url } : {}),
+            ...(attachment_url && attachment_name ? { attachment_name } : {}),
             remarks: remarksText,
             ...(line.group_id
               ? {

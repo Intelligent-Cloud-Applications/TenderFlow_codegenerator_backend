@@ -1,0 +1,25 @@
+{
+  "mode": "dry-run",
+  "at": "2026-09-20T14:14:23.943Z",
+  "institution": "PABITRA001",
+  "actions_table": "tenderflow_actions",
+  "delete_count": 0,
+  "keep_count": 46,
+  "delete_summary": {
+    "byType": {},
+    "byMonth": {}
+  },
+  "keep_summary": {
+    "byType": {
+      "create_item": 6,
+      "issue_item": 16,
+      "create_Issue": 2,
+      "purchase_entry": 22
+    },
+    "byMonth": {
+      "2026-09": 46
+    }
+  },
+  "deleted": [],
+  "stocks_august_like": 0
+}

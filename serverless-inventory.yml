@@ -591,6 +591,32 @@ functions:
           method: get
           cors: true
 
+  updatePurchaseInvoice:
+    handler: modules/inventory/functions/purchase-invoices/update.main
+    timeout: 29
+    events:
+      - http:
+          path: /purchase-invoices/{institutionId}
+          method: put
+          cors: true
+      - http:
+          path: /purchase-invoices/{institutionId}/{invoiceId}
+          method: put
+          cors: true
+
+  deletePurchaseInvoice:
+    handler: modules/inventory/functions/purchase-invoices/delete.main
+    timeout: 29
+    events:
+      - http:
+          path: /purchase-invoices/{institutionId}
+          method: delete
+          cors: true
+      - http:
+          path: /purchase-invoices/{institutionId}/{invoiceId}
+          method: delete
+          cors: true
+
   # Dashboard & Reporting
   getDashboard:
     handler: modules/inventory/functions/dashboard/get.main

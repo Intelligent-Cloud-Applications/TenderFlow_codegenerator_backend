@@ -8,6 +8,11 @@ import {
   AdminSetUserPasswordCommand,
 } from '@aws-sdk/client-cognito-identity-provider';
 import { CognitoIdentityClient, GetIdCommand } from '@aws-sdk/client-cognito-identity';
+import {
+  AuthenticationDetails,
+  CognitoUser,
+  CognitoUserPool,
+} from 'amazon-cognito-identity-js';
 import { handleApiError } from '../../modules/shared/api-errors';
 import { coalesceToSnakeCase, pickCoalesced } from '../../modules/shared/field-schema';
 import { PutCommand } from '@aws-sdk/lib-dynamodb';
@@ -45,6 +50,50 @@ const HEADERS = {
   'Content-Type': 'application/json',
   'Access-Control-Allow-Origin': '*',
 };
+
+function isAuthFlowNotEnabled(error: unknown): boolean {
+  const err = error as { name?: string; message?: string };
+  return (
+    err?.name === 'InvalidParameterException' &&
+    /auth flow not enabled/i.test(String(err.message || ''))
+  );
+}
+
+/** SRP sign-in for app clients that only allow the default USER_SRP_AUTH flow. */
+function getIdTokenViaSrp(username: string, password: string): Promise<string> {
+  const pool = new CognitoUserPool({ UserPoolId: poolId(), ClientId: clientId() });
+  const user = new CognitoUser({ Username: username, Pool: pool });
+  const details = new AuthenticationDetails({ Username: username, Password: password });
+  return new Promise((resolve, reject) => {
+    user.authenticateUser(details, {
+      onSuccess: (session) => resolve(session.getIdToken().getJwtToken()),
+      onFailure: (err) => reject(err),
+      newPasswordRequired: () =>
+        reject(new Error('Created user requires a new password; cannot resolve identity')),
+    });
+  });
+}
+
+async function getIdTokenForCreatedUser(username: string, password: string): Promise<string | undefined> {
+  try {
+    const auth = await cognito.send(
+      new AdminInitiateAuthCommand({
+        UserPoolId: poolId(),
+        ClientId: clientId(),
+        AuthFlow: 'ADMIN_USER_PASSWORD_AUTH',
+        AuthParameters: {
+          USERNAME: username,
+          PASSWORD: password,
+        },
+      }),
+    );
+    return auth.AuthenticationResult?.IdToken;
+  } catch (error) {
+    if (!isAuthFlowNotEnabled(error)) throw error;
+    console.warn('create-staff: ADMIN_USER_PASSWORD_AUTH disabled on client; falling back to SRP');
+    return getIdTokenViaSrp(username, password);
+  }
+}
 
 function normalizeRole(role: unknown): string {
   if (role == null || String(role).trim().length === 0) return 'staff';
@@ -186,20 +235,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       }
     }
 
-    // Admin auth works server-side without enabling USER_PASSWORD_AUTH on the public client.
-    const auth = await cognito.send(
-      new AdminInitiateAuthCommand({
-        UserPoolId: poolId(),
-        ClientId: clientId(),
-        AuthFlow: 'ADMIN_USER_PASSWORD_AUTH',
-        AuthParameters: {
-          USERNAME: emailId,
-          PASSWORD: password,
-        },
-      }),
-    );
-
-    const idToken = auth.AuthenticationResult?.IdToken;
+    const idToken = await getIdTokenForCreatedUser(emailId, password);
     if (!idToken) {
       return {
         statusCode: 500,

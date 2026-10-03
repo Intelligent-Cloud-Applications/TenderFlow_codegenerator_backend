@@ -90,6 +90,8 @@ export const SNAKE_FIELD_ALIASES: Record<string, readonly string[]> = {
   invoice_number: ['invoiceNumber'],
   invoice_date: ['invoiceDate'],
   receive_date: ['receiveDate'],
+  attachment_url: ['attachmentUrl'],
+  attachment_name: ['attachmentName'],
   current_qty: ['currentQty'],
   new_qty: ['newQty'],
   adjusted_qty: ['delta', 'adjQty'],
