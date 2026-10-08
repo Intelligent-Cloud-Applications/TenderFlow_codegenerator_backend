@@ -1,0 +1,426 @@
+service: tenderflow-clusters-${self:provider.stage}
+frameworkVersion: "3"
+useDotenv: true
+
+plugins:
+  - serverless-dotenv-plugin
+  - serverless-esbuild
+  - serverless-plugin-common-excludes
+
+package:
+  excludeDevDependencies: false
+  individually: true
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  lambdaHashingVersion: "20201221"
+  region: ${self:custom.regions.${self:provider.stage}}
+  stage: ${opt:stage, 'prod'}
+  deploymentBucket:
+    name: tenderflow-clusters-${self:provider.stage}
+  environment:
+    STAGE: ${self:provider.stage}
+    # New cluster tables (prod = tenderflow_*, every other stage = beta_tenderflow_*)
+    CLUSTERS_TABLE: ${env:CLUSTERS_TABLE, 'tenderflow_clusters'}
+    BETA_CLUSTERS_TABLE: ${env:BETA_CLUSTERS_TABLE, 'beta_tenderflow_clusters'}
+    CLUSTER_BOQ_ALLOCATIONS_TABLE: ${env:CLUSTER_BOQ_ALLOCATIONS_TABLE, 'tenderflow_cluster_boq_allocations'}
+    BETA_CLUSTER_BOQ_ALLOCATIONS_TABLE: ${env:BETA_CLUSTER_BOQ_ALLOCATIONS_TABLE, 'beta_tenderflow_cluster_boq_allocations'}
+    CLUSTER_DOCUMENTS_TABLE: ${env:CLUSTER_DOCUMENTS_TABLE, 'tenderflow_cluster_documents'}
+    BETA_CLUSTER_DOCUMENTS_TABLE: ${env:BETA_CLUSTER_DOCUMENTS_TABLE, 'beta_tenderflow_cluster_documents'}
+    CLUSTER_BENEFICIARIES_TABLE: ${env:CLUSTER_BENEFICIARIES_TABLE, 'tenderflow_cluster_beneficiaries'}
+    BETA_CLUSTER_BENEFICIARIES_TABLE: ${env:BETA_CLUSTER_BENEFICIARIES_TABLE, 'beta_tenderflow_cluster_beneficiaries'}
+    CLUSTER_WO_SUMMARY_TABLE: ${env:CLUSTER_WO_SUMMARY_TABLE, 'tenderflow_cluster_wo_summary'}
+    BETA_CLUSTER_WO_SUMMARY_TABLE: ${env:BETA_CLUSTER_WO_SUMMARY_TABLE, 'beta_tenderflow_cluster_wo_summary'}
+    CLUSTERS_DYNAMODB_REGION: ${env:CLUSTERS_DYNAMODB_REGION, ''}
+    # Existing tables read by the cluster service
+    WORK_ORDERS_TABLE: ${env:WORK_ORDERS_TABLE}
+    BETA_WORK_ORDERS_TABLE: ${env:BETA_WORK_ORDERS_TABLE}
+    BOQ_ITEMS_TABLE: ${env:BOQ_ITEMS_TABLE}
+    BETA_BOQ_ITEMS_TABLE: ${env:BETA_BOQ_ITEMS_TABLE}
+    ACTIONS_TABLE: ${env:ACTIONS_TABLE}
+    BETA_ACTIONS_TABLE: ${env:BETA_ACTIONS_TABLE}
+    PROFILE_TABLE: ${env:PROFILE_TABLE}
+    BETA_PROFILE_TABLE: ${env:BETA_PROFILE_TABLE}
+    PROFILE_DYNAMODB_REGION: ${env:PROFILE_DYNAMODB_REGION, ''}
+    DOCUMENTS_BUCKET: ${env:DOCUMENTS_BUCKET, 'tenderflow-documents-prod'}
+    BETA_DOCUMENTS_BUCKET: ${env:BETA_DOCUMENTS_BUCKET, 'tenderflow-documents-beta'}
+    CLUSTER_UPLOAD_MAX_BYTES: ${env:CLUSTER_UPLOAD_MAX_BYTES, '26214400'}
+    CLUSTER_URL_TTL_SECONDS: ${env:CLUSTER_URL_TTL_SECONDS, '900'}
+    COGNITO_USER_POOL_ID: ${env:COGNITO_USER_POOL_ID}
+    BETA_COGNITO_USER_POOL_ID: ${env:BETA_COGNITO_USER_POOL_ID}
+    COGNITO_IDENTITY_POOL_ID: ${env:COGNITO_IDENTITY_POOL_ID, ''}
+    BETA_COGNITO_IDENTITY_POOL_ID: ${env:BETA_COGNITO_IDENTITY_POOL_ID, ''}
+
+  iam:
+    role:
+      statements:
+        - Effect: "Allow"
+          Action:
+            - "dynamodb:GetItem"
+            - "dynamodb:PutItem"
+            - "dynamodb:UpdateItem"
+            - "dynamodb:DeleteItem"
+            - "dynamodb:Query"
+            - "dynamodb:BatchGetItem"
+            - "dynamodb:BatchWriteItem"
+            - "dynamodb:ConditionCheckItem"
+          Resource:
+            - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.tables.clusters}"
+            - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.tables.clusters}/index/*"
+            - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.tables.allocations}"
+            - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.tables.allocations}/index/*"
+            - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.tables.documents}"
+            - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.tables.beneficiaries}"
+            - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.tables.summaries}"
+        # Existing tables (work orders, BOQ, actions, profile) — read + audit writes
+        - Effect: "Allow"
+          Action:
+            - "dynamodb:GetItem"
+            - "dynamodb:BatchGetItem"
+            - "dynamodb:Query"
+            - "dynamodb:PutItem"
+          Resource: "*"
+        - Effect: "Allow"
+          Action:
+            - "cognito-identity:GetId"
+          Resource: "*"
+        - Effect: "Allow"
+          Action:
+            - "s3:GetObject"
+            - "s3:PutObject"
+            - "s3:DeleteObject"
+          Resource:
+            - "arn:aws:s3:::${env:DOCUMENTS_BUCKET, 'tenderflow-documents-prod'}/clusters/*"
+            - "arn:aws:s3:::${env:BETA_DOCUMENTS_BUCKET, 'tenderflow-documents-beta'}/clusters/*"
+
+custom:
+  dotenv:
+    # STAGE must come from `--stage` / provider.stage, not .env or .env.local
+    exclude:
+      - STAGE
+  regions:
+    prod: us-east-1
+    dev: us-east-2
+  tablePrefixes:
+    prod: tenderflow
+    dev: beta_tenderflow
+  tablePrefix: ${self:custom.tablePrefixes.${self:provider.stage}, 'beta_tenderflow'}
+  tables:
+    clusters: ${self:custom.tablePrefix}_clusters
+    allocations: ${self:custom.tablePrefix}_cluster_boq_allocations
+    documents: ${self:custom.tablePrefix}_cluster_documents
+    beneficiaries: ${self:custom.tablePrefix}_cluster_beneficiaries
+    summaries: ${self:custom.tablePrefix}_cluster_wo_summary
+  # Attributes copied into the cluster GSIs (DynamoDB max 20 per index, 100 across all indexes)
+  clusterListAttributes:
+    - work_order_number
+    - name
+    - status
+    - department_name
+    - division
+    - project_type
+    - survey_date
+    - surveyed_by
+    - section
+    - subdivision
+    - block
+    - village
+    - gst_included
+    - beneficiary_count
+    - document_count
+    - allocated_value
+    - executed_pct
+    - material_cost
+    - billed_amount
+    - created_at
+  esbuild:
+    bundle: true
+    minify: false
+    sourcemap: true
+    outputWorkFolder: .esbuild-build
+    concurrency: 4
+    zipConcurrency: 1
+    exclude:
+      - aws-sdk
+    target: node20
+    platform: node
+    packager: "npm"
+    watch:
+      pattern:
+        - 'modules/clusters/functions/**/*.ts'
+      ignore:
+        - 'modules/clusters/functions/**/*.test.ts'
+        - 'modules/clusters/functions/**/*.spec.ts'
+    external:
+      - '@aws-sdk/client-dynamodb'
+      - '@aws-sdk/lib-dynamodb'
+      - '@aws-sdk/client-s3'
+      - '@aws-sdk/s3-request-presigner'
+      - '@aws-sdk/client-cognito-identity'
+
+functions:
+  # ─── Clusters ────────────────────────────────────────────────
+  createCluster:
+    handler: modules/clusters/functions/clusters/create.main
+    events:
+      - http:
+          path: /clusters
+          method: post
+          cors: true
+
+  listClustersByWorkOrder:
+    handler: modules/clusters/functions/clusters/list-by-work-order.main
+    events:
+      - http:
+          path: /clusters
+          method: get
+          cors: true
+
+  searchClusters:
+    handler: modules/clusters/functions/clusters/search.main
+    events:
+      - http:
+          path: /clusters/search
+          method: get
+          cors: true
+
+  getCluster:
+    handler: modules/clusters/functions/clusters/get.main
+    events:
+      - http:
+          path: /clusters/{clusterId}
+          method: get
+          cors: true
+
+  updateCluster:
+    handler: modules/clusters/functions/clusters/update.main
+    events:
+      - http:
+          path: /clusters/{clusterId}
+          method: put
+          cors: true
+
+  deleteCluster:
+    handler: modules/clusters/functions/clusters/delete.main
+    timeout: 29
+    events:
+      - http:
+          path: /clusters/{clusterId}
+          method: delete
+          cors: true
+
+  # ─── BOQ allocation / execution ──────────────────────────────
+  updateClusterAllocation:
+    handler: modules/clusters/functions/allocations/update.main
+    events:
+      - http:
+          path: /clusters/{clusterId}/allocation
+          method: put
+          cors: true
+
+  updateClusterExecuted:
+    handler: modules/clusters/functions/allocations/update-executed.main
+    events:
+      - http:
+          path: /clusters/{clusterId}/executed
+          method: put
+          cors: true
+
+  getWorkOrderAllocation:
+    handler: modules/clusters/functions/allocations/work-order-summary.main
+    events:
+      - http:
+          path: /clusters/allocation/{workOrderNumber}
+          method: get
+          cors: true
+
+  # ─── Billing ─────────────────────────────────────────────────
+  updateClusterBilling:
+    handler: modules/clusters/functions/billing/update.main
+    events:
+      - http:
+          path: /clusters/{clusterId}/billing
+          method: put
+          cors: true
+
+  getClusterRollup:
+    handler: modules/clusters/functions/billing/rollup.main
+    timeout: 29
+    events:
+      - http:
+          path: /clusters/rollup
+          method: get
+          cors: true
+
+  # ─── Documents ───────────────────────────────────────────────
+  createClusterDocumentUploadUrl:
+    handler: modules/clusters/functions/documents/upload-url.main
+    events:
+      - http:
+          path: /clusters/{clusterId}/documents/upload-url
+          method: post
+          cors: true
+
+  confirmClusterDocument:
+    handler: modules/clusters/functions/documents/confirm.main
+    events:
+      - http:
+          path: /clusters/{clusterId}/documents
+          method: post
+          cors: true
+
+  listClusterDocuments:
+    handler: modules/clusters/functions/documents/list.main
+    events:
+      - http:
+          path: /clusters/{clusterId}/documents
+          method: get
+          cors: true
+
+  getClusterDocumentUrl:
+    handler: modules/clusters/functions/documents/download-url.main
+    events:
+      - http:
+          path: /clusters/{clusterId}/documents/{documentId}/url
+          method: get
+          cors: true
+
+  deleteClusterDocument:
+    handler: modules/clusters/functions/documents/delete.main
+    events:
+      - http:
+          path: /clusters/{clusterId}/documents/{documentId}
+          method: delete
+          cors: true
+
+  listClusterDocumentTypes:
+    handler: modules/clusters/functions/documents/list-types.main
+    events:
+      - http:
+          path: /clusters/document-types
+          method: get
+          cors: true
+
+resources:
+  Resources:
+    ClustersTable:
+      Type: AWS::DynamoDB::Table
+      DeletionPolicy: Retain
+      UpdateReplacePolicy: Retain
+      Properties:
+        TableName: ${self:custom.tables.clusters}
+        BillingMode: PAY_PER_REQUEST
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: true
+        AttributeDefinitions:
+          - { AttributeName: institutionId, AttributeType: S }
+          - { AttributeName: cluster_id, AttributeType: S }
+          - { AttributeName: inst_wo, AttributeType: S }
+          - { AttributeName: inst_dept, AttributeType: S }
+          - { AttributeName: inst_div, AttributeType: S }
+          - { AttributeName: sort_date, AttributeType: S }
+        KeySchema:
+          - { AttributeName: institutionId, KeyType: HASH }
+          - { AttributeName: cluster_id, KeyType: RANGE }
+        GlobalSecondaryIndexes:
+          - IndexName: inst_wo-sort_date-index
+            KeySchema:
+              - { AttributeName: inst_wo, KeyType: HASH }
+              - { AttributeName: sort_date, KeyType: RANGE }
+            Projection:
+              ProjectionType: INCLUDE
+              NonKeyAttributes: ${self:custom.clusterListAttributes}
+          - IndexName: inst_dept-sort_date-index
+            KeySchema:
+              - { AttributeName: inst_dept, KeyType: HASH }
+              - { AttributeName: sort_date, KeyType: RANGE }
+            Projection:
+              ProjectionType: INCLUDE
+              NonKeyAttributes: ${self:custom.clusterListAttributes}
+          - IndexName: inst_div-sort_date-index
+            KeySchema:
+              - { AttributeName: inst_div, KeyType: HASH }
+              - { AttributeName: sort_date, KeyType: RANGE }
+            Projection:
+              ProjectionType: INCLUDE
+              NonKeyAttributes: ${self:custom.clusterListAttributes}
+          - IndexName: institutionId-sort_date-index
+            KeySchema:
+              - { AttributeName: institutionId, KeyType: HASH }
+              - { AttributeName: sort_date, KeyType: RANGE }
+            Projection:
+              ProjectionType: INCLUDE
+              NonKeyAttributes: ${self:custom.clusterListAttributes}
+
+    ClusterBoqAllocationsTable:
+      Type: AWS::DynamoDB::Table
+      DeletionPolicy: Retain
+      UpdateReplacePolicy: Retain
+      Properties:
+        TableName: ${self:custom.tables.allocations}
+        BillingMode: PAY_PER_REQUEST
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: true
+        AttributeDefinitions:
+          - { AttributeName: inst_wo, AttributeType: S }
+          - { AttributeName: line_key, AttributeType: S }
+          - { AttributeName: cluster_id, AttributeType: S }
+          - { AttributeName: boq_id, AttributeType: S }
+        KeySchema:
+          - { AttributeName: inst_wo, KeyType: HASH }
+          - { AttributeName: line_key, KeyType: RANGE }
+        GlobalSecondaryIndexes:
+          - IndexName: cluster_id-boq_id-index
+            KeySchema:
+              - { AttributeName: cluster_id, KeyType: HASH }
+              - { AttributeName: boq_id, KeyType: RANGE }
+            Projection: { ProjectionType: ALL }
+
+    ClusterDocumentsTable:
+      Type: AWS::DynamoDB::Table
+      DeletionPolicy: Retain
+      UpdateReplacePolicy: Retain
+      Properties:
+        TableName: ${self:custom.tables.documents}
+        BillingMode: PAY_PER_REQUEST
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: true
+        AttributeDefinitions:
+          - { AttributeName: cluster_id, AttributeType: S }
+          - { AttributeName: document_id, AttributeType: S }
+        KeySchema:
+          - { AttributeName: cluster_id, KeyType: HASH }
+          - { AttributeName: document_id, KeyType: RANGE }
+
+    ClusterBeneficiariesTable:
+      Type: AWS::DynamoDB::Table
+      DeletionPolicy: Retain
+      UpdateReplacePolicy: Retain
+      Properties:
+        TableName: ${self:custom.tables.beneficiaries}
+        BillingMode: PAY_PER_REQUEST
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: true
+        AttributeDefinitions:
+          - { AttributeName: cluster_id, AttributeType: S }
+          - { AttributeName: beneficiary_key, AttributeType: S }
+        KeySchema:
+          - { AttributeName: cluster_id, KeyType: HASH }
+          - { AttributeName: beneficiary_key, KeyType: RANGE }
+
+    ClusterWorkOrderSummaryTable:
+      Type: AWS::DynamoDB::Table
+      DeletionPolicy: Retain
+      UpdateReplacePolicy: Retain
+      Properties:
+        TableName: ${self:custom.tables.summaries}
+        BillingMode: PAY_PER_REQUEST
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: true
+        AttributeDefinitions:
+          - { AttributeName: institutionId, AttributeType: S }
+          - { AttributeName: work_order_number, AttributeType: S }
+        KeySchema:
+          - { AttributeName: institutionId, KeyType: HASH }
+          - { AttributeName: work_order_number, KeyType: RANGE }

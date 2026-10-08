@@ -7,6 +7,7 @@ import {
   type TransactWriteCommandInput,
 } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
+import { applyClusterLink } from '../../cluster-link';
 import { handleApiError } from '../../../shared/api-errors';
 import {
   buildUpdateExpressionParts,
@@ -117,6 +118,15 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
 
     const updateData = prepareUpdatePayload(parsedBody);
+    if ('cluster_id' in updateData) {
+      const linked: Record<string, unknown> = { work_order_number: existing.work_order_number, ...updateData };
+      const link = await applyClusterLink(institutionId, linked);
+      if (!link.ok) {
+        return { statusCode: 400, headers: HEADERS, body: JSON.stringify({ error: link.error }) };
+      }
+      updateData.cluster_id = linked.cluster_id ?? '';
+      updateData.cluster_name = linked.cluster_name ?? '';
+    }
     const oldStatus = String(existing.status ?? '').trim().toLowerCase();
     const newStatus = String(updateData.status ?? existing.status ?? '').trim().toLowerCase();
     const wasDraft = oldStatus === 'draft';

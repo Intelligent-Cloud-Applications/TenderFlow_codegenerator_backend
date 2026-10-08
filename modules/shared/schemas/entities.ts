@@ -217,6 +217,8 @@ export const StockRequisitionWriteSchema = z.object({
   materials: jsonArray.optional(),
   items: jsonArray.optional(),
   total_amount: optionalNumber,
+  cluster_id: optionalString,
+  cluster_name: optionalString,
   created_at: isoTimestamp.optional(),
   updated_at: isoTimestamp.optional(),
 }).strict();
@@ -248,6 +250,8 @@ export const StockIssueWriteSchema = z.object({
   store_name: optionalString,
   action_by: optionalString,
   materials: jsonArray.optional(),
+  cluster_id: optionalString,
+  cluster_name: optionalString,
   created_at: isoTimestamp.optional(),
   updated_at: isoTimestamp.optional(),
 }).strict();
@@ -265,6 +269,8 @@ export const StockReturnWriteSchema = z.object({
   warehouse_label: optionalString,
   store_id: optionalString,
   materials: jsonArray.optional(),
+  cluster_id: optionalString,
+  cluster_name: optionalString,
   created_at: isoTimestamp.optional(),
   updated_at: isoTimestamp.optional(),
 }).strict();

@@ -8,6 +8,7 @@ import {
 } from '@aws-sdk/lib-dynamodb';
 import { TransactionCanceledException } from '@aws-sdk/client-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
+import { applyClusterLink } from '../../cluster-link';
 import { randomUUID } from 'crypto';
 import { handleApiError } from '../../../shared/api-errors';
 import { coalesceToSnakeCase, pickCoalesced } from '../../../shared/field-schema';
@@ -355,6 +356,10 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
             created_at: data.created_at ?? now,
             updated_at: now,
         };
+        const link = await applyClusterLink(institutionId, item);
+        if (!link.ok) {
+            return { statusCode: 400, headers: HEADERS, body: JSON.stringify({ error: link.error }) };
+        }
 
         const aggregated = isDraft ? [] : aggregateReturnQuantities(data.materials);
         if ('error' in aggregated) {

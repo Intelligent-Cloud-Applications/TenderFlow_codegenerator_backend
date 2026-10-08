@@ -1,6 +1,7 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { PutCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
+import { applyClusterLink } from '../../cluster-link';
 import { handleApiError } from '../../../shared/api-errors';
 import { prepareCreateRecord, validationErrorResponse } from '../../../shared/schemas';
 import {
@@ -102,6 +103,10 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     });
     if (!prep.ok) {
       return { ...validationErrorResponse(prep), headers: HEADERS };
+    }
+    const link = await applyClusterLink(institutionId, prep.data);
+    if (!link.ok) {
+      return { statusCode: 400, headers: HEADERS, body: JSON.stringify({ error: link.error }) };
     }
 
     await docClient.send(
