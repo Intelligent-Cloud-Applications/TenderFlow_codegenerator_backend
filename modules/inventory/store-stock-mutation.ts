@@ -28,6 +28,11 @@ function sumMap(map: Record<string, number>): number {
   return Object.values(map).reduce((sum, qty) => sum + qty, 0);
 }
 
+function solePositiveKey(map: Record<string, number>): string | undefined {
+  const keys = Object.keys(map).filter((key) => (map[key] ?? 0) > 0);
+  return keys.length === 1 ? keys[0] : undefined;
+}
+
 function readWarehouseQuantityMap(
   item: Record<string, unknown>,
   warehouseField: WarehouseField,
@@ -88,6 +93,20 @@ export function readStoreAvailableQty(
         const id = normalizeStoreKey(row.warehouseId ?? row.location ?? row.warehouse);
         if (id === target) return Number(row.qty) || 0;
       }
+    }
+
+    // Stock is often stored under one location key that does not equal the store id.
+    const soleLocation = solePositiveKey(locationMap);
+    if (soleLocation) return locationMap[soleLocation] ?? 0;
+    const soleWarehouse = solePositiveKey(warehouseMap);
+    if (soleWarehouse) return warehouseMap[soleWarehouse] ?? 0;
+    const scalar = Number(item[warehouseField] ?? item[warehouseField === 'bhwanipatna' ? 'bhawanipatna' : 'bhubaneswar'] ?? 0);
+    if (Number.isFinite(scalar) && scalar > 0) return scalar;
+
+    // Legacy rows keep on-hand qty only on item_qty / qty, with no per-store map.
+    if (sumMap(locationMap) === 0 && sumMap(warehouseMap) === 0) {
+      const explicit = Number(item.item_qty ?? item.qty ?? 0);
+      if (Number.isFinite(explicit) && explicit > 0) return explicit;
     }
     return 0;
   }
@@ -166,16 +185,20 @@ export function buildStoreStockDeltaUpdate(params: {
   let scalarWarehouseValue: number | undefined;
 
   if (trimmedStoreId) {
-    const locationKey = resolveMapKey(location, trimmedStoreId) ?? trimmedStoreId;
-    location[locationKey] = nextStoreQty;
+    const matchedLocation = resolveMapKey(location, trimmedStoreId);
+    const locationKey = matchedLocation ?? solePositiveKey(location) ?? trimmedStoreId;
+    location[locationKey] = matchedLocation || locationKey === trimmedStoreId
+      ? nextStoreQty
+      : Math.max(0, (location[locationKey] ?? 0) + delta);
 
-    if (warehouseField === 'bhubaneshwar') {
-      const warehouseKey = resolveMapKey(bhubaneshwar, trimmedStoreId) ?? trimmedStoreId;
-      bhubaneshwar[warehouseKey] = nextStoreQty;
-    } else {
-      const warehouseKey = resolveMapKey(bhwanipatna, trimmedStoreId) ?? trimmedStoreId;
-      bhwanipatna[warehouseKey] = nextStoreQty;
-    }
+    const warehouseMap = warehouseField === 'bhubaneshwar' ? bhubaneshwar : bhwanipatna;
+    const matchedWarehouse = resolveMapKey(warehouseMap, trimmedStoreId);
+    const warehouseKey = matchedWarehouse ?? solePositiveKey(warehouseMap) ?? trimmedStoreId;
+    const nextWarehouseQty = matchedWarehouse || warehouseKey === trimmedStoreId
+      ? nextStoreQty
+      : Math.max(0, (warehouseMap[warehouseKey] ?? 0) + delta);
+    if (warehouseField === 'bhubaneshwar') bhubaneshwar[warehouseKey] = nextWarehouseQty;
+    else bhwanipatna[warehouseKey] = nextWarehouseQty;
   } else if (Object.keys(readPerStoreQuantityMap(item[warehouseField])).length > 0) {
     const warehouseMap = { ...readPerStoreQuantityMap(item[warehouseField]) };
     const currentSum = sumMap(warehouseMap);

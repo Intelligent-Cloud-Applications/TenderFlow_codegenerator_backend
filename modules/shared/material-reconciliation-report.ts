@@ -97,6 +97,44 @@ function readWorkOrder(record: Record<string, unknown>): string {
   ).trim();
 }
 
+function readClusterId(record: Record<string, unknown>): string {
+  return String(record.cluster_id ?? record.clusterId ?? '').trim();
+}
+
+function readClusterName(record: Record<string, unknown>): string {
+  return String(record.cluster_name ?? record.clusterName ?? '').trim();
+}
+
+function requisitionKeys(record: Record<string, unknown>): string[] {
+  return [record.requisition_id, record.requisition_number, record.requisition_no]
+    .map((value) => String(value ?? '').trim())
+    .filter(Boolean);
+}
+
+export function matchesCluster(
+  record: Record<string, unknown>,
+  clusterId: string | undefined,
+  clusterName: string | undefined,
+  requisitions: Record<string, unknown>[],
+): boolean {
+  const id = String(clusterId || '').trim();
+  const name = String(clusterName || '').trim().toLowerCase();
+  if (!id && !name) return true;
+  const rowId = readClusterId(record);
+  const rowName = readClusterName(record).toLowerCase();
+  if (id && rowId === id) return true;
+  if (name && rowName && (rowName === name || rowName.includes(name) || name.includes(rowName))) return true;
+  const refs = new Set(requisitionKeys(record));
+  if (refs.size === 0) return false;
+  return requisitions.some((requisition) => {
+    const reqId = readClusterId(requisition);
+    const reqName = readClusterName(requisition).toLowerCase();
+    const sameCluster = (id && reqId === id) || (name && reqName === name);
+    if (!sameCluster) return false;
+    return requisitionKeys(requisition).some((key) => refs.has(key));
+  });
+}
+
 function readMaterialKey(material: Record<string, unknown>): string {
   return String(material.item_id ?? material.itemId ?? material.item_name ?? material.itemName ?? '').trim();
 }
@@ -550,6 +588,7 @@ export type SiteReconciliationItemRow = {
 export type SiteReconciliationMeta = {
   site_name: string;
   work_order: string;
+  cluster_name: string;
   block_name: string;
   scheme_name: string;
   group_name: string;
@@ -904,6 +943,8 @@ function dedupeSiteNames(sites: string[]): string[] {
 export function buildSiteReconciliationReport(input: {
   siteName: string;
   workOrder?: string;
+  clusterId?: string;
+  clusterName?: string;
   groupName?: string;
   groupWorkOrderNo?: string;
   requisitions: Record<string, unknown>[];
@@ -924,12 +965,15 @@ export function buildSiteReconciliationReport(input: {
   const workOrderFilter = String(input.workOrder || '').trim();
   const groupNameFilter = String(input.groupName || '').trim();
   const groupWorkOrderFilter = String(input.groupWorkOrderNo || '').trim();
+  const clusterId = String(input.clusterId || '').trim() || undefined;
+  const clusterName = String(input.clusterName || '').trim() || undefined;
   const search = normalizeText(input.search);
 
   const scopedIssues = input.issues.filter((issue) => {
     if (isDraftStatus(issue.status) || isCancelledStatus(issue.status)) return false;
     if (!matchesSite(issue, siteName)) return false;
     if (!matchesWorkOrder(issue, workOrderFilter || undefined)) return false;
+    if (!matchesCluster(issue, clusterId, clusterName, input.requisitions)) return false;
     if (!matchesGroupName(issue, groupNameFilter || undefined)) return false;
     if (!matchesGroupWorkOrderNo(issue, groupWorkOrderFilter || undefined)) return false;
     return true;
@@ -939,6 +983,7 @@ export function buildSiteReconciliationReport(input: {
     if (isDraftStatus(ret.status) || isCancelledStatus(ret.status)) return false;
     if (!matchesSite(ret, siteName)) return false;
     if (!matchesWorkOrder(ret, workOrderFilter || undefined)) return false;
+    if (!matchesCluster(ret, clusterId, clusterName, input.requisitions)) return false;
     if (!matchesGroupName(ret, groupNameFilter || undefined)) return false;
     if (!matchesGroupWorkOrderNo(ret, groupWorkOrderFilter || undefined)) return false;
     return true;
@@ -948,6 +993,7 @@ export function buildSiteReconciliationReport(input: {
     if (isDraftStatus(req.status) || isCancelledStatus(req.status)) return false;
     if (!matchesSite(req, siteName)) return false;
     if (!matchesWorkOrder(req, workOrderFilter || undefined)) return false;
+    if (!matchesCluster(req, clusterId, clusterName, input.requisitions)) return false;
     if (!matchesGroupName(req, groupNameFilter || undefined)) return false;
     if (!matchesGroupWorkOrderNo(req, groupWorkOrderFilter || undefined)) return false;
     return true;
@@ -1272,6 +1318,7 @@ export function buildSiteReconciliationReport(input: {
     meta: {
       site_name: siteName,
       work_order: resolvedWorkOrder,
+      cluster_name: clusterName || '',
       block_name: blockName,
       scheme_name: schemeName,
       group_name: groupName,

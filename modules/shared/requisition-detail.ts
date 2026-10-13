@@ -278,12 +278,17 @@ function filterPriorRequisitionsForScope(
   siteName: string,
   groupName: string,
   excludeRequisitionId: string,
+  clusterId = '',
+  clusterName = '',
 ): Record<string, unknown>[] {
   const targetWo = normalizeText(workOrder);
   if (!targetWo) return [];
 
   const targetSite = normalizeText(siteName);
   const targetGroup = normalizeText(groupName);
+  const targetClusterId = clusterId.trim();
+  const targetClusterName = normalizeText(clusterName);
+  const hasCluster = Boolean(targetClusterId || targetClusterName);
   const excludeId = excludeRequisitionId.trim();
 
   return requisitions.filter((requisition) => {
@@ -291,6 +296,14 @@ function filterPriorRequisitionsForScope(
     const reqId = String(requisition.requisition_id ?? '').trim();
     if (excludeId && reqId === excludeId) return false;
     if (normalizeText(requisition.linked_work_order) !== targetWo) return false;
+
+    if (hasCluster) {
+      const reqClusterId = String(requisition.cluster_id ?? '').trim();
+      const reqClusterName = normalizeText(requisition.cluster_name);
+      const reqSite = normalizeText(readRequisitionSiteName(requisition));
+      return (Boolean(targetClusterId) && reqClusterId === targetClusterId)
+        || (Boolean(targetClusterName) && (reqClusterName === targetClusterName || reqSite === targetClusterName));
+    }
 
     if (targetSite) {
       const reqSite = normalizeText(readRequisitionSiteName(requisition));
@@ -472,6 +485,8 @@ export async function enrichRequisitionDetail(
   const workOrder = String(requisition.linked_work_order ?? '').trim();
   const groupName = String(requisition.group_name ?? '').trim();
   const siteName = readRequisitionSiteName(requisition);
+  const clusterId = String(requisition.cluster_id ?? '').trim();
+  const clusterName = String(requisition.cluster_name ?? '').trim();
   const requisitionId = String(requisition.requisition_id ?? '').trim();
   const rawItems = Array.isArray(requisition.items) ? requisition.items : [];
 
@@ -532,6 +547,8 @@ export async function enrichRequisitionDetail(
     siteName,
     groupName,
     requisitionId,
+    clusterId,
+    clusterName,
   );
 
   const enrichedItems = normalizedRawItems.map((item) => {

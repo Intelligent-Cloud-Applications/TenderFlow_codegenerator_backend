@@ -349,8 +349,10 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
                 dateFields: ['created_at', 'issue_date', 'date'],
             });
         const now = new Date().toISOString();
+        const issueDate = String(data.issue_date ?? data.date ?? '').trim().slice(0, 10);
         const item = {
             ...data,
+            ...(issueDate ? { date: issueDate, issue_date: issueDate } : {}),
             institutionId,
             issue_id,
             challan_id: String(data.challan_id ?? issue_id),

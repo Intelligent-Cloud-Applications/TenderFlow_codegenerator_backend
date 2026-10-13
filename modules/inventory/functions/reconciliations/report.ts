@@ -10,6 +10,7 @@ import {
 } from '../../../shared/list-params';
 import {
   buildSiteReconciliationReport,
+  matchesCluster,
   listGroupFiltersForWorkOrderSite,
   listSitesForWorkOrder,
   listWorkOrdersFromRecords,
@@ -116,6 +117,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const groupWorkOrderNo = String(
       q.groupWorkOrderNo ?? q.group_work_order_no ?? q.groupWorkOrder ?? '',
     ).trim() || undefined;
+    const clusterId = String(q.clusterId ?? q.cluster_id ?? '').trim() || undefined;
+    const clusterName = String(q.clusterName ?? q.cluster_name ?? '').trim() || undefined;
 
     const tables = materialReconciliationTableNames();
     const [requisitions, issues, returns] = await Promise.all([
@@ -151,11 +154,21 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
+    const clusterRequisitions = clusterId || clusterName
+      ? scopedRequisitions.filter((row) => matchesCluster(row, clusterId, clusterName, scopedRequisitions))
+      : scopedRequisitions;
+    const clusterIssues = clusterId || clusterName
+      ? scopedIssues.filter((row) => matchesCluster(row, clusterId, clusterName, scopedRequisitions))
+      : scopedIssues;
+    const clusterReturns = clusterId || clusterName
+      ? scopedReturns.filter((row) => matchesCluster(row, clusterId, clusterName, scopedRequisitions))
+      : scopedReturns;
+
     const sitesForWorkOrder = listSitesForWorkOrder(
       workOrder,
-      scopedRequisitions,
-      scopedIssues,
-      scopedReturns,
+      clusterRequisitions,
+      clusterIssues,
+      clusterReturns,
     );
 
     if (!siteName) {
@@ -177,9 +190,9 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const groupFilters = listGroupFiltersForWorkOrderSite(
       workOrder,
       siteName,
-      scopedRequisitions,
-      scopedIssues,
-      scopedReturns,
+      clusterRequisitions,
+      clusterIssues,
+      clusterReturns,
     );
 
     const { qtyByWoItem, metaByWoItem, rateByWoItem } = await loadBoqLookupForWorkOrders(
@@ -191,6 +204,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const siteReport = buildSiteReconciliationReport({
       siteName,
       workOrder,
+      clusterId,
+      clusterName,
       groupName,
       groupWorkOrderNo,
       requisitions: scopedRequisitions,
@@ -235,6 +250,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         filters: {
           site_name: siteName,
           work_order: workOrder,
+          ...(clusterId ? { cluster_id: clusterId } : {}),
+          ...(clusterName ? { cluster_name: clusterName } : {}),
           ...(groupName ? { group_name: groupName } : {}),
           ...(groupWorkOrderNo ? { group_work_order_no: groupWorkOrderNo } : {}),
           ...(list.search ? { search: list.search } : {}),
