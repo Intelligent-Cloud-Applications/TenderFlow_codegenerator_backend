@@ -51,6 +51,16 @@ provider:
     BETA_STOCK_ADJUSTMENT_TABLE: ${env:BETA_STOCK_ADJUSTMENT_TABLE}
     DOCUMENTS_BUCKET: ${env:DOCUMENTS_BUCKET, 'tenderflow-documents-prod'}
     BETA_DOCUMENTS_BUCKET: ${env:BETA_DOCUMENTS_BUCKET, 'tenderflow-documents-beta'}
+    CLUSTERS_TABLE: ${env:CLUSTERS_TABLE, 'tenderflow_clusters'}
+    BETA_CLUSTERS_TABLE: ${env:BETA_CLUSTERS_TABLE, 'beta_tenderflow_clusters'}
+    CLUSTER_BOQ_ALLOCATIONS_TABLE: ${env:CLUSTER_BOQ_ALLOCATIONS_TABLE, 'tenderflow_cluster_boq_allocations'}
+    BETA_CLUSTER_BOQ_ALLOCATIONS_TABLE: ${env:BETA_CLUSTER_BOQ_ALLOCATIONS_TABLE, 'beta_tenderflow_cluster_boq_allocations'}
+    CLUSTER_DOCUMENTS_TABLE: ${env:CLUSTER_DOCUMENTS_TABLE, 'tenderflow_cluster_documents'}
+    BETA_CLUSTER_DOCUMENTS_TABLE: ${env:BETA_CLUSTER_DOCUMENTS_TABLE, 'beta_tenderflow_cluster_documents'}
+    CLUSTER_BENEFICIARIES_TABLE: ${env:CLUSTER_BENEFICIARIES_TABLE, 'tenderflow_cluster_beneficiaries'}
+    BETA_CLUSTER_BENEFICIARIES_TABLE: ${env:BETA_CLUSTER_BENEFICIARIES_TABLE, 'beta_tenderflow_cluster_beneficiaries'}
+    CLUSTER_WO_SUMMARY_TABLE: ${env:CLUSTER_WO_SUMMARY_TABLE, 'tenderflow_cluster_wo_summary'}
+    BETA_CLUSTER_WO_SUMMARY_TABLE: ${env:BETA_CLUSTER_WO_SUMMARY_TABLE, 'beta_tenderflow_cluster_wo_summary'}
     COGNITO_USER_POOL_ID: ${env:COGNITO_USER_POOL_ID}
     BETA_COGNITO_USER_POOL_ID: ${env:BETA_COGNITO_USER_POOL_ID}
     COGNITO_CLIENT_ID: ${env:COGNITO_CLIENT_ID}
@@ -85,6 +95,7 @@ provider:
             - "textract:GetDocumentAnalysis"
             - "s3:GetObject"
             - "s3:PutObject"
+            - "s3:DeleteObject"
           Resource: "*"
 
 custom:

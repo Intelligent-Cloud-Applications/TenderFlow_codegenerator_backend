@@ -39,7 +39,7 @@ function decodePathSegment(value: string | undefined): string | undefined {
  * DELETE /work-orders/{institutionId}/{workOrderNumber}
  *
  * Permanently purges the work order and all related records (BOQ, POs, actions,
- * requisitions, reconciliations, stock issues/returns).
+ * requisitions, reconciliations, stock issues/returns, and clusters).
  */
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {

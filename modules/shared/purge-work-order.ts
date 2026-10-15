@@ -1,6 +1,9 @@
+import { DeleteObjectsCommand, S3Client } from '@aws-sdk/client-s3';
 import { QueryCommand, BatchWriteCommand, GetCommand } from '@aws-sdk/lib-dynamodb';
 import type { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 import { WORK_ORDER_ID_INDEX_NAME, type ExtraFilter } from './list-params';
+
+const s3 = new S3Client({});
 
 const BATCH_WRITE_LIMIT = 25;
 const QUERY_PAGE_SIZE = 500;
@@ -233,6 +236,12 @@ export type PurgeWorkOrderTables = {
   reconciliations: string;
   stockIssues: string;
   stockReturns: string;
+  clusters: string;
+  clusterAllocations: string;
+  clusterDocuments: string;
+  clusterBeneficiaries: string;
+  clusterSummaries: string;
+  documentsBucket: string;
 };
 
 export function resolvePurgeWorkOrderTables(isProd: boolean): PurgeWorkOrderTables | null {
@@ -257,10 +266,109 @@ export function resolvePurgeWorkOrderTables(isProd: boolean): PurgeWorkOrderTabl
     )!,
     stockIssues: resolveTableName(isProd, process.env.STOCK_ISSUE_TABLE, process.env.BETA_STOCK_ISSUE_TABLE)!,
     stockReturns: resolveTableName(isProd, process.env.STOCK_RETURN_TABLE, process.env.BETA_STOCK_RETURN_TABLE)!,
+    clusters: resolveTableName(isProd, process.env.CLUSTERS_TABLE, process.env.BETA_CLUSTERS_TABLE) || (isProd ? 'tenderflow_clusters' : 'beta_tenderflow_clusters'),
+    clusterAllocations: resolveTableName(isProd, process.env.CLUSTER_BOQ_ALLOCATIONS_TABLE, process.env.BETA_CLUSTER_BOQ_ALLOCATIONS_TABLE) || (isProd ? 'tenderflow_cluster_boq_allocations' : 'beta_tenderflow_cluster_boq_allocations'),
+    clusterDocuments: resolveTableName(isProd, process.env.CLUSTER_DOCUMENTS_TABLE, process.env.BETA_CLUSTER_DOCUMENTS_TABLE) || (isProd ? 'tenderflow_cluster_documents' : 'beta_tenderflow_cluster_documents'),
+    clusterBeneficiaries: resolveTableName(isProd, process.env.CLUSTER_BENEFICIARIES_TABLE, process.env.BETA_CLUSTER_BENEFICIARIES_TABLE) || (isProd ? 'tenderflow_cluster_beneficiaries' : 'beta_tenderflow_cluster_beneficiaries'),
+    clusterSummaries: resolveTableName(isProd, process.env.CLUSTER_WO_SUMMARY_TABLE, process.env.BETA_CLUSTER_WO_SUMMARY_TABLE) || (isProd ? 'tenderflow_cluster_wo_summary' : 'beta_tenderflow_cluster_wo_summary'),
+    documentsBucket: resolveTableName(isProd, process.env.DOCUMENTS_BUCKET, process.env.BETA_DOCUMENTS_BUCKET) || (isProd ? 'tenderflow-documents-prod' : 'tenderflow-documents-beta'),
   };
 
   if (Object.values(tables).some((t) => !t)) return null;
   return tables;
+}
+
+async function queryAllByPartition(
+  docClient: DynamoDBDocumentClient,
+  tableName: string,
+  keyName: string,
+  keyValue: string,
+): Promise<Record<string, unknown>[]> {
+  const collected: Record<string, unknown>[] = [];
+  let lastKey: Record<string, unknown> | undefined;
+  let pages = 0;
+  while (pages < MAX_QUERY_PAGES) {
+    const page = await docClient.send(new QueryCommand({
+      TableName: tableName,
+      KeyConditionExpression: '#k = :v',
+      ExpressionAttributeNames: { '#k': keyName },
+      ExpressionAttributeValues: { ':v': keyValue },
+      ExclusiveStartKey: lastKey,
+    }));
+    collected.push(...((page.Items ?? []) as Record<string, unknown>[]));
+    lastKey = page.LastEvaluatedKey as Record<string, unknown> | undefined;
+    pages += 1;
+    if (!lastKey) break;
+  }
+  return collected;
+}
+
+/** Clusters, their BOQ lines, documents, beneficiaries, and the work-order roll-up. */
+async function purgeClustersForWorkOrder(
+  docClient: DynamoDBDocumentClient,
+  institutionId: string,
+  workOrderNumber: string,
+  tables: PurgeWorkOrderTables,
+): Promise<Record<string, number>> {
+  const clusterRows = (await queryAllByPartition(docClient, tables.clusters, 'institutionId', institutionId))
+    .filter((row) => {
+      const clusterId = String(row.cluster_id ?? '');
+      return String(row.work_order_number ?? '') === workOrderNumber
+        || clusterId.startsWith(`NAME#${workOrderNumber}#`);
+    });
+  const clusterIds = clusterRows
+    .map((row) => String(row.cluster_id ?? ''))
+    .filter((id) => id.startsWith('CL_'));
+
+  let documents = 0;
+  let beneficiaries = 0;
+  for (const clusterId of clusterIds) {
+    const docs = await queryAllByPartition(docClient, tables.clusterDocuments, 'cluster_id', clusterId);
+    const keys = docs.map((row) => String(row.s3_key ?? '')).filter(Boolean).map((Key) => ({ Key }));
+    for (let i = 0; i < keys.length; i += 1000) {
+      await s3.send(new DeleteObjectsCommand({
+        Bucket: tables.documentsBucket,
+        Delete: { Objects: keys.slice(i, i + 1000), Quiet: true },
+      }));
+    }
+    documents += await batchDeleteByKeys(
+      docClient,
+      tables.clusterDocuments,
+      docs.map((row) => ({ cluster_id: clusterId, document_id: row.document_id })),
+    );
+    const people = await queryAllByPartition(docClient, tables.clusterBeneficiaries, 'cluster_id', clusterId);
+    beneficiaries += await batchDeleteByKeys(
+      docClient,
+      tables.clusterBeneficiaries,
+      people.map((row) => ({ cluster_id: clusterId, beneficiary_key: row.beneficiary_key })),
+    );
+  }
+
+  const allocations = await queryAllByPartition(
+    docClient,
+    tables.clusterAllocations,
+    'inst_wo',
+    `${institutionId}#${workOrderNumber}`,
+  );
+
+  return {
+    clusters: await batchDeleteByKeys(
+      docClient,
+      tables.clusters,
+      clusterRows.map((row) => ({ institutionId, cluster_id: row.cluster_id })),
+    ),
+    clusterAllocations: await batchDeleteByKeys(
+      docClient,
+      tables.clusterAllocations,
+      allocations.map((row) => ({ inst_wo: row.inst_wo, line_key: row.line_key })),
+    ),
+    clusterDocuments: documents,
+    clusterBeneficiaries: beneficiaries,
+    clusterSummaries: await batchDeleteByKeys(docClient, tables.clusterSummaries, [{
+      institutionId,
+      work_order_number: workOrderNumber,
+    }]),
+  };
 }
 
 /**
@@ -333,6 +441,8 @@ export async function purgeWorkOrderData(
       })),
     );
   }
+
+  Object.assign(deleted, await purgeClustersForWorkOrder(docClient, institutionId, wo, tables));
 
   const existingWo = await docClient.send(
     new GetCommand({

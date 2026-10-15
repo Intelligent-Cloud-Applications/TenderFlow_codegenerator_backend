@@ -12,6 +12,7 @@
 | 6 | ITEMS | institutionId | item_id |
 | 7 | STOCKS | institutionId | stock_id |
 | 8 | ACTIONS | institutionId | action_id |
+| 9 | EXPENSES | institutionId | expense_id |
 
 ---
 
@@ -79,6 +80,14 @@
 | **Primary Key (PK)** | institutionId |
 | **Sort Key (SK)** | action_id |
 
+### 9. EXPENSES
+| Key | Attribute |
+|-----|-----------|
+| **Primary Key (PK)** | institutionId |
+| **Sort Key (SK)** | expense_id |
+| **Table (prod)** | tenderflow_expenses (us-east-1) |
+| **Table (beta)** | beta_tenderflow_expenses (us-east-2) |
+
 ---
 
 ## Environment Variable Mapping
@@ -93,6 +102,7 @@
 | ITEMS | ITEMS_TABLE | BETA_ITEMS_TABLE |
 | STOCKS | STOCKS_TABLE | BETA_STOCKS_TABLE |
 | ACTIONS | ACTIONS_TABLE | BETA_ACTIONS_TABLE |
+| EXPENSES | EXPENSES_TABLE | BETA_EXPENSES_TABLE |
 
 ---
 
