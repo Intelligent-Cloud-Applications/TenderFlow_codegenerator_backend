@@ -33,6 +33,10 @@ export function validateIssueTypeFields(record: Record<string, unknown>): string
       return 'Authorised By is required for a manual issue.';
     }
   }
+  const driverContact = String(record.driver_contact ?? record.driverContact ?? '').trim();
+  if (driverContact && !/^\d{10}$/.test(driverContact)) {
+    return 'Driver contact number must be 10 digits.';
+  }
   return null;
 }
 
