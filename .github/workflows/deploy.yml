@@ -1,19 +1,18 @@
+# Deploys are paused. Pushing dev, beta, or prod does not deploy.
+# dev = local, beta = beta, prod = production.
+
 name: Deploy Backend
 
 on:
-  push:
-    branches:
-      - prod
-      - dev
   workflow_dispatch:
     inputs:
       stage:
         description: Deployment stage
         required: true
-        default: dev
+        default: beta
         type: choice
         options:
-          - dev
+          - beta
           - prod
 
 jobs:
@@ -21,7 +20,7 @@ jobs:
     name: Deploy Production
     runs-on: ubuntu-latest
     environment: AWS
-    if: github.ref == 'refs/heads/prod' || (github.event_name == 'workflow_dispatch' && github.event.inputs.stage == 'prod')
+    if: false && (github.ref == 'refs/heads/prod' || (github.event_name == 'workflow_dispatch' && github.event.inputs.stage == 'prod'))
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -55,7 +54,7 @@ jobs:
     name: Deploy Beta
     runs-on: ubuntu-latest
     environment: AWS
-    if: github.ref == 'refs/heads/dev' || (github.event_name == 'workflow_dispatch' && github.event.inputs.stage == 'dev')
+    if: false && (github.ref == 'refs/heads/beta' || (github.event_name == 'workflow_dispatch' && github.event.inputs.stage == 'beta'))
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4

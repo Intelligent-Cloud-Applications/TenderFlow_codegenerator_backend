@@ -66,6 +66,7 @@ export function urlTtlSeconds(): number {
 }
 
 export const DEFAULT_DOCUMENT_TYPES = [
+  'Recording',
   'Survey diagram',
   'Estimate',
   'Site photo',

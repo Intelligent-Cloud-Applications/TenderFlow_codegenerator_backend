@@ -451,6 +451,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         institutionId,
         action_id,
         action_type: 'purchase_entry',
+        source_type: 'receipt',
+        source_id: invoice_number,
         action_status: 'Completed',
         action_by,
         adj_flow: 'inward',

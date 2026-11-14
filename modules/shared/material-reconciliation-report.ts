@@ -102,7 +102,7 @@ function readClusterId(record: Record<string, unknown>): string {
 }
 
 function readClusterName(record: Record<string, unknown>): string {
-  return String(record.cluster_name ?? record.clusterName ?? '').trim();
+  return String(record.village_name ?? record.village ?? record.cluster_name ?? record.clusterName ?? '').trim();
 }
 
 function requisitionKeys(record: Record<string, unknown>): string[] {

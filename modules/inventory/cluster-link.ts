@@ -52,7 +52,7 @@ export async function applyClusterLink(
       new GetCommand({
         TableName: table,
         Key: { institutionId, cluster_id: clusterId },
-        ProjectionExpression: '#n, work_order_number',
+        ProjectionExpression: '#n, village, work_order_number',
         ExpressionAttributeNames: { '#n': 'name' },
       }),
     );
@@ -69,6 +69,6 @@ export async function applyClusterLink(
   if (wo && cluster.work_order_number && String(cluster.work_order_number) !== wo) {
     return { ok: false, error: `Cluster ${cluster.name ?? clusterId} belongs to work order ${cluster.work_order_number}, not ${wo}` };
   }
-  record.cluster_name = String(cluster.name ?? record.cluster_name);
+  record.cluster_name = String(cluster.village ?? cluster.name ?? record.cluster_name);
   return { ok: true };
 }

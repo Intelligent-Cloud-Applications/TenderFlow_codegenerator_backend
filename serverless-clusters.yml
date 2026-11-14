@@ -62,6 +62,7 @@ provider:
             - "dynamodb:UpdateItem"
             - "dynamodb:DeleteItem"
             - "dynamodb:Query"
+            - "dynamodb:Scan"
             - "dynamodb:BatchGetItem"
             - "dynamodb:BatchWriteItem"
             - "dynamodb:ConditionCheckItem"
@@ -301,6 +302,12 @@ functions:
           path: /clusters/document-types
           method: get
           cors: true
+
+  purgeExpiredRecordings:
+    handler: modules/clusters/functions/documents/purge-expired-recordings.main
+    timeout: 120
+    events:
+      - schedule: rate(3 days)
 
 resources:
   Resources:

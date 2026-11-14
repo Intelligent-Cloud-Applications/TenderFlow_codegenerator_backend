@@ -109,37 +109,44 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
           ExclusiveStartKey: exclusiveStartKey,
         }));
 
-      let items: Record<string, unknown>[] = [];
+      const byId = new Map<string, Record<string, unknown>>();
+      const addItems = (rows: Record<string, unknown>[]) => {
+        for (const row of rows) {
+          const id = String(row.boq_id ?? row.boqId ?? '').trim();
+          byId.set(id || JSON.stringify(row), row);
+        }
+      };
 
+      // Older lines use WO-02-… ids. Newly added lines use BOQ-WO/02-… ids.
+      // Keep every prefix match; stopping at the first hit hides the other set.
       for (const prefix of boqIdPrefixesForWorkOrder(workOrderNumber)) {
-        if (items.length > 0) break;
         let lastKey: Record<string, unknown> | undefined;
         for (;;) {
           const page = await queryByPrefix(prefix, lastKey);
-          items.push(...((page.Items ?? []) as Record<string, unknown>[]));
+          addItems((page.Items ?? []) as Record<string, unknown>[]);
           lastKey = page.LastEvaluatedKey as Record<string, unknown> | undefined;
           if (!lastKey) break;
         }
       }
 
-      if (items.length === 0) {
-        let lastKey: Record<string, unknown> | undefined;
-        for (;;) {
-          const page = await docClient.send(new QueryCommand({
-            TableName: TABLE_NAME,
-            KeyConditionExpression: 'institutionId = :i',
-            FilterExpression: 'work_order_number = :wo OR woNumber = :wo',
-            ExpressionAttributeValues: {
-              ':i': institutionId,
-              ':wo': workOrderNumber,
-            },
-            ExclusiveStartKey: lastKey,
-          }));
-          items.push(...((page.Items ?? []) as Record<string, unknown>[]));
-          lastKey = page.LastEvaluatedKey as Record<string, unknown> | undefined;
-          if (!lastKey) break;
-        }
+      let lastKey: Record<string, unknown> | undefined;
+      for (;;) {
+        const page = await docClient.send(new QueryCommand({
+          TableName: TABLE_NAME,
+          KeyConditionExpression: 'institutionId = :i',
+          FilterExpression: 'work_order_number = :wo OR woNumber = :wo',
+          ExpressionAttributeValues: {
+            ':i': institutionId,
+            ':wo': workOrderNumber,
+          },
+          ExclusiveStartKey: lastKey,
+        }));
+        addItems((page.Items ?? []) as Record<string, unknown>[]);
+        lastKey = page.LastEvaluatedKey as Record<string, unknown> | undefined;
+        if (!lastKey) break;
       }
+
+      const items = [...byId.values()];
 
       const sorted = sortBoqItemsBySlNo(items);
       // Work-order BOQ lists are small; return the full ordered set (ignore DynamoDB page cursors).

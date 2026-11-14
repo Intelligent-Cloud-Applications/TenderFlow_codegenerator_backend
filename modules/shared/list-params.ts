@@ -197,8 +197,9 @@ export function normalizeTextForSearch(s: string): string {
   return s
     .trim()
     .toLowerCase()
+    .replace(/[()[\]{},./\\|&_-]+/g, ' ')
     .replace(/\s+/g, ' ')
-    .replace(/\s*([()&])\s*/g, '$1');
+    .trim();
 }
 
 function decodeQueryParam(raw: string | undefined): string | undefined {

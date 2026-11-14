@@ -30,6 +30,8 @@ export function normalizeDetails(input: DetailInput): Record<string, unknown> {
   if (input.block !== undefined) out.block = upper(input.block);
   if (input.gram_panchayat !== undefined) out.gram_panchayat = upper(input.gram_panchayat);
   if (input.village !== undefined) out.village = upper(input.village);
+  if (!out.village && out.name) out.village = out.name;
+  if (!out.name && out.village) out.name = out.village;
   if (input.feeder !== undefined) out.feeder = upper(input.feeder);
   if (input.surveyed_by !== undefined) out.surveyed_by = upper(input.surveyed_by);
   if (input.survey_date !== undefined) out.survey_date = plain(input.survey_date);

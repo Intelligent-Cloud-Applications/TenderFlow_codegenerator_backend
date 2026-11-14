@@ -370,6 +370,8 @@ function buildPurchaseAction(params: {
     institutionId,
     action_id,
     action_type: 'purchase_entry',
+    source_type: 'receipt',
+    source_id: invoice_number,
     action_status: 'Completed',
     action_by,
     adj_flow: 'inward',
@@ -752,6 +754,37 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       .filter(Boolean)
       .sort()[0] || now;
     const newInvoiceId = `${vendor_name}::${invoice_number}::${invoice_date || formatDisplayDate(created_at)}`;
+
+    if (ACTIONS_TABLE) {
+      try {
+        await docClient.send(
+          new PutCommand({
+            TableName: ACTIONS_TABLE,
+            Item: {
+              institutionId,
+              action_id: `PE-EDIT-${Date.now()}-${randomUUID().slice(0, 8)}`,
+              action_type: 'receipt_edit',
+              source_type: 'receipt',
+              source_id: invoice_number,
+              action_status: 'Completed',
+              adj_flow: 'adjustment',
+              details: `Purchase invoice ${invoice_number} edited`,
+              action_by,
+              action_details: {
+                old_qty_by_item: Object.fromEntries(oldQtyByItem),
+                new_qty_by_item: Object.fromEntries(newQtyByItem),
+                user: action_by,
+                time: now,
+              },
+              created_at: now,
+              updated_at: now,
+            },
+          }),
+        );
+      } catch (auditErr) {
+        console.error('[purchase-invoices/update] audit write failed', auditErr);
+      }
+    }
 
     return {
       statusCode: 200,

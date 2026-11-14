@@ -34,6 +34,7 @@ const detailFields = {
   survey_date: isoDate,
   status: z.enum(CLUSTER_STATUSES).optional(),
   remarks: optional(2000),
+  recording_link: optional(2000),
   beneficiaries: z.array(BeneficiarySchema).max(2000).optional(),
   scope_items: z.array(ScopeItemSchema).max(100).optional(),
 };
@@ -62,6 +63,7 @@ export const UpdateClusterSchema = z.object({
   survey_date: isoDate,
   status: z.enum(CLUSTER_STATUSES).optional(),
   remarks: optional(2000),
+  recording_link: optional(2000),
   beneficiaries: z.array(BeneficiarySchema).max(2000).optional(),
   scope_items: z.array(ScopeItemSchema).max(100).optional(),
 });

@@ -3,7 +3,6 @@ import { QueryCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
 import {
   ACTION_TYPE_INDEX_NAME,
-  buildCreatedAtFilter,
   buildOperationLocationFilter,
   formatOffsetListResponse,
   HEADERS_JSON,
@@ -93,15 +92,22 @@ function readQueryFilter(
   return undefined;
 }
 
-function formatDisplayDate(value: unknown): string {
+function toIstDateKey(value: unknown): string {
   const raw = String(value ?? '').trim();
-  if (!raw) return '—';
+  if (!raw || raw === '—') return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
   const d = new Date(raw);
   if (Number.isNaN(d.getTime())) return raw.slice(0, 10);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(d);
+}
+
+function formatDisplayDate(value: unknown): string {
+  return toIstDateKey(value) || '—';
 }
 
 function parseSortTs(value: unknown): number {
@@ -392,6 +398,14 @@ async function queryAllPurchaseEntryActions(
   return items;
 }
 
+function invoiceDateKeys(invoice: PurchaseInvoice): string[] {
+  return [
+    toIstDateKey(invoice.created_at),
+    invoice.invoice_date ? toIstDateKey(invoice.invoice_date) : '',
+    invoice.receive_date ? toIstDateKey(invoice.receive_date) : '',
+  ].filter(Boolean);
+}
+
 function matchesInvoiceFilters(
   invoice: PurchaseInvoice,
   options: {
@@ -399,6 +413,8 @@ function matchesInvoiceFilters(
     itemQuery?: string;
     invoiceNumber?: string;
     entryDate?: string;
+    fromDate?: string;
+    toDate?: string;
     search?: string;
   },
 ): boolean {
@@ -409,17 +425,23 @@ function matchesInvoiceFilters(
     if (!String(invoice.invoice_number || '').toLowerCase().includes(wanted)) return false;
   }
 
-  if (options.entryDate) {
-    const createdDay = formatDisplayDate(invoice.created_at);
-    const invoiceDay = invoice.invoice_date ? formatDisplayDate(invoice.invoice_date) : '';
-    const receiveDay = invoice.receive_date ? formatDisplayDate(invoice.receive_date) : '';
-    if (
-      createdDay !== options.entryDate
-      && invoiceDay !== options.entryDate
-      && receiveDay !== options.entryDate
-    ) {
-      return false;
-    }
+  const keys = invoiceDateKeys(invoice);
+  const fromDay = options.fromDate?.trim() || '';
+  const toDay = options.toDate?.trim() || '';
+  const exactDay = options.entryDate?.trim()
+    || (fromDay && !toDay ? fromDay : '')
+    || (toDay && !fromDay ? toDay : '')
+    || (fromDay && toDay && fromDay === toDay ? fromDay : '');
+
+  if (exactDay) {
+    if (!keys.includes(exactDay)) return false;
+  } else if (fromDay || toDay) {
+    const inRange = keys.some((key) => {
+      if (fromDay && key < fromDay) return false;
+      if (toDay && key > toDay) return false;
+      return true;
+    });
+    if (!inRange) return false;
   }
 
   if (options.itemQuery) {
@@ -488,14 +510,9 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const invoiceNumberFilter = readQueryFilter(q, 'invoiceNumber', 'invoice_number', 'invoice');
     const entryDateFilter = readQueryFilter(q, 'entryDate', 'date');
 
-    const dateFilter = buildCreatedAtFilter(list.fromDate, list.toDate, 'created_at');
     const locFilter = loc ? buildOperationLocationFilter(loc) : undefined;
-    const extra = mergeFilterExpressions(dateFilter, locFilter);
 
-    let actions = await queryAllPurchaseEntryActions(
-      institutionId,
-      extra.FilterExpression ? extra : undefined,
-    );
+    let actions = await queryAllPurchaseEntryActions(institutionId, locFilter);
 
     if (loc) {
       actions = actions.filter((row) => matchesOperationLocation(row, loc));
@@ -520,6 +537,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         itemQuery: itemFilter,
         invoiceNumber: invoiceNumberFilter,
         entryDate: entryDateFilter,
+        fromDate: list.fromDate,
+        toDate: list.toDate,
         search: list.search,
       }),
     );

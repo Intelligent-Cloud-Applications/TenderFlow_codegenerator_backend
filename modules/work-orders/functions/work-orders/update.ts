@@ -19,6 +19,7 @@ const TABLE_NAME = process.env.STAGE === 'prod'
 const HEADERS = {
   'Content-Type': 'application/json',
   'Access-Control-Allow-Origin': '*',
+  'Cache-Control': 'no-store',
 };
 
 function stripWrappingQuotes(value: string): string {
@@ -97,19 +98,17 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
 
     const parsed = JSON.parse(event.body) as Record<string, unknown>;
-    // Merge existing + incoming, then persist snake_case only so legacy camelCase
-    // duplicates (woNumber, blockName, deptName, …) are stripped on every update.
-    const merged = {
+    // Apply only the incoming fields onto the stored row. Coalescing the whole
+    // stored item rewrites aliases (for example `date` over `wo_date`) and can
+    // put the previous values back.
+    const incoming = coalesceToSnakeCase(parsed, { deep: true });
+    const workOrder: Record<string, unknown> = {
       ...(existing.Item as Record<string, unknown>),
-      ...parsed,
+      ...incoming,
       institutionId,
       work_order_number: workOrderNumber,
       updated_at: new Date().toISOString(),
     };
-
-    const workOrder = coalesceToSnakeCase(merged, { deep: true });
-    workOrder.institutionId = institutionId;
-    workOrder.work_order_number = workOrderNumber;
 
     // Preserve created_at from the existing row when present
     const existingCreatedAt = (existing.Item as Record<string, unknown>).created_at;
@@ -141,10 +140,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       headers: HEADERS,
       body: JSON.stringify({
         message: 'Work Order updated successfully',
-        data: {
-          work_order_number: workOrderNumber,
-          wo_date: workOrder.wo_date,
-        },
+        data: workOrder,
       }),
     };
   } catch (error) {

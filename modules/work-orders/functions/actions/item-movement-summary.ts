@@ -336,6 +336,21 @@ function storeFilterMatches(
   return false;
 }
 
+function isManualIssueAction(row: Record<string, unknown>, details: Record<string, unknown>): boolean {
+  const raw = String(
+    row.source_type
+    ?? details.source_type
+    ?? details.issue_type
+    ?? details.issueType
+    ?? row.issue_type
+    ?? '',
+  )
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, '_');
+  return raw === 'manual';
+}
+
 function movementMatchesFilters(
   contribution: MovementContribution,
   operationLocation?: string,
@@ -826,6 +841,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       openingBalance: number;
       inward: number;
       outward: number;
+      manualOutward: number;
     };
 
     const byItem = new Map<string, ItemAgg>();
@@ -856,7 +872,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     function ensureItemAgg(id: string): ItemAgg {
       let agg = byItem.get(id);
       if (!agg) {
-        agg = { itemId: id, openingBalance: 0, inward: 0, outward: 0 };
+        agg = { itemId: id, openingBalance: 0, inward: 0, outward: 0, manualOutward: 0 };
         byItem.set(id, agg);
       }
       return agg;
@@ -928,8 +944,12 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         if (ms < startMs) {
           agg.openingBalance += signed;
         } else if (ms <= endMs) {
-          if (c.direction === 'inward') agg.inward += c.qty;
-          else agg.outward += c.qty;
+          if (c.direction === 'inward') {
+            agg.inward += c.qty;
+          } else {
+            agg.outward += c.qty;
+            if (isManualIssueAction(row, details)) agg.manualOutward += c.qty;
+          }
         }
       }
     }
@@ -957,7 +977,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
 
     const items = Array.from(byItem.values())
-      .filter((it) => it.openingBalance !== 0 || it.inward !== 0 || it.outward !== 0)
+      .filter((it) => it.openingBalance !== 0 || it.inward !== 0 || it.outward !== 0 || it.manualOutward !== 0)
       .map((it) => ({
         ...it,
         closingBalance: it.openingBalance + it.inward - it.outward,

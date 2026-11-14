@@ -16,6 +16,7 @@ import { parseYearFromDate, resolveDocumentNumber } from '../../../shared/docume
 import { resolveTemporaryDraftDocumentNumber } from '../../../shared/temp-draft-id';
 import { buildStoreStockDeltaUpdate } from '../../store-stock-mutation';
 import { resolveStoreIdForInstitution } from '../../store-resolution';
+import { inferIssueType, validateIssueTypeFields } from '../../issue-type';
 
 const docClient = inventoryDocClient;
 
@@ -258,6 +259,8 @@ async function putIssueItemActions(params: {
                 institutionId,
                 action_id,
                 action_type: 'issue_item',
+                source_type: inferIssueType(data),
+                source_id: issue_id,
                 item_id: itemId,
                 action_status: 'Completed',
                 details: `Item issued from ${labelOverride} for challan ${challanNo}`,
@@ -319,6 +322,22 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         }
 
         const institutionId = String(data.institutionId).trim();
+        const issueType = inferIssueType(data);
+        data.issue_type = issueType;
+        if (!String(data.purpose ?? "").trim()) {
+            const purposeFallback = String(
+                data.issue_purpose ?? data.Purpose ?? data.issuePurpose ?? "",
+            ).trim();
+            if (purposeFallback) data.purpose = purposeFallback;
+        }
+        const typeError = validateIssueTypeFields(data);
+        if (typeError) {
+            return {
+                statusCode: 400,
+                headers: HEADERS,
+                body: JSON.stringify({ error: typeError }),
+            };
+        }
         const year = parseYearFromDate(String(data.issue_date ?? data.date ?? ''));
         const existingIssues = await queryAllIssuesForInstitution(institutionId);
         const statusRaw = String(data.status ?? 'pending').trim().toLowerCase();
