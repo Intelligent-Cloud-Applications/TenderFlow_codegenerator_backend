@@ -9,6 +9,7 @@ const plain = (value: string | undefined): string => (value ?? '').trim();
 export interface DetailInput {
   name?: string;
   subdivision?: string;
+  division?: string;
   section?: string;
   block?: string;
   gram_panchayat?: string;
@@ -26,6 +27,7 @@ export function normalizeDetails(input: DetailInput): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   if (input.name !== undefined) out.name = upper(input.name);
   if (input.subdivision !== undefined) out.subdivision = upper(input.subdivision);
+  if (input.division !== undefined) out.division = upper(input.division);
   if (input.section !== undefined) out.section = upper(input.section);
   if (input.block !== undefined) out.block = upper(input.block);
   if (input.gram_panchayat !== undefined) out.gram_panchayat = upper(input.gram_panchayat);

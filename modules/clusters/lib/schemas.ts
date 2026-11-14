@@ -25,6 +25,7 @@ export const ScopeItemSchema = z.object({
 const detailFields = {
   name: required(120),
   subdivision: optional(120),
+  division: optional(120),
   section: optional(120),
   block: required(120),
   gram_panchayat: optional(120),
@@ -54,6 +55,7 @@ export const UpdateClusterSchema = z.object({
   version: z.number().int().min(0).optional(),
   name: required(120).optional(),
   subdivision: optional(120),
+  division: optional(120),
   section: optional(120),
   block: required(120).optional(),
   gram_panchayat: optional(120),

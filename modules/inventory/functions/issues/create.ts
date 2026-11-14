@@ -13,7 +13,7 @@ import { randomUUID } from 'crypto';
 import { handleApiError } from '../../../shared/api-errors';
 import { coalesceToSnakeCase, pickCoalesced } from '../../../shared/field-schema';
 import { parseYearFromDate, resolveDocumentNumber } from '../../../shared/document-number';
-import { resolveTemporaryDraftDocumentNumber } from '../../../shared/temp-draft-id';
+import { isTemporaryDraftDocumentNumber, resolveTemporaryDraftDocumentNumber } from '../../../shared/temp-draft-id';
 import { buildStoreStockDeltaUpdate } from '../../store-stock-mutation';
 import { resolveStoreIdForInstitution } from '../../store-resolution';
 import { inferIssueType, validateIssueTypeFields } from '../../issue-type';
@@ -278,6 +278,7 @@ async function putIssueItemActions(params: {
                     amount: m.amount,
                     site_name: m.site_name,
                     operation_location: warehouseId,
+                    issue_type: inferIssueType(data),
                     ...(siteName ? { site_name: siteName, requesting_location: siteName, issued_location: siteName } : {}),
                     ...(finalStoreId !== undefined ? { store_id: finalStoreId } : {}),
                     new_total_qty: balanceAfterIssue,
@@ -342,26 +343,24 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         const existingIssues = await queryAllIssuesForInstitution(institutionId);
         const statusRaw = String(data.status ?? 'pending').trim().toLowerCase();
         const isDraft = statusRaw === 'draft' || data.is_draft === true;
-        const issue_id = isDraft
+        const requestedIssueId = String(
+            data.issue_id
+            ?? data.challan_id
+            ?? data.challan_no
+            ?? '',
+        ).trim();
+        const issue_id = isDraft && requestedIssueId && !isTemporaryDraftDocumentNumber(requestedIssueId)
+            ? requestedIssueId
+            : isDraft
             ? resolveTemporaryDraftDocumentNumber(
-                String(
-                    data.issue_id
-                    ?? data.challan_id
-                    ?? data.challan_no
-                    ?? '',
-                ),
+                requestedIssueId,
                 existingIssues,
                 ['issue_id', 'challan_id', 'challan_no'],
             )
             : await resolveDocumentNumber({
                 prefix: 'CHL',
                 institutionId,
-                requested: String(
-                    data.issue_id
-                    ?? data.challan_id
-                    ?? data.challan_no
-                    ?? '',
-                ),
+                requested: requestedIssueId,
                 year,
                 existing: existingIssues,
                 idFields: ['issue_id', 'challan_id', 'challan_no'],
@@ -374,8 +373,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
             ...(issueDate ? { date: issueDate, issue_date: issueDate } : {}),
             institutionId,
             issue_id,
-            challan_id: String(data.challan_id ?? issue_id),
-            challan_no: String(data.challan_no ?? issue_id),
+            challan_id: issue_id,
+            challan_no: issue_id,
             status: isDraft ? 'draft' : (data.status ?? 'pending'),
             is_draft: isDraft,
             created_at: data.created_at ?? now,

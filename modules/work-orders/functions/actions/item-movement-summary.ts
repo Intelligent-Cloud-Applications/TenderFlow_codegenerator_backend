@@ -858,6 +858,22 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       if (!itemId) continue;
       const qty = getQuantity('issue_item', row);
       if (qty <= 0) continue;
+      const located = resolveActionLocationAndStore(row, details);
+      if (
+        !movementMatchesFilters(
+          {
+            qty,
+            direction: 'outward',
+            ...(located.locNorm !== undefined ? { locNorm: located.locNorm } : {}),
+            ...(located.storeId !== undefined ? { storeId: located.storeId } : {}),
+          },
+          operationLocation,
+          storeId,
+          storeName,
+        )
+      ) {
+        continue;
+      }
       const challan = String(
         details.challan_no ??
           details.challan_id ??
