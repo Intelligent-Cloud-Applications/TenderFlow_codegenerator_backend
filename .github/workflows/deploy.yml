@@ -1,4 +1,4 @@
-# Pushing dev deploys the beta stage (us-east-2). Production stays manual.
+# Pushing dev deploys beta (us-east-2). Pushing prod deploys production (us-east-1).
 
 name: Deploy Backend
 
@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - dev
+      - prod
   workflow_dispatch:
     inputs:
       stage:
@@ -22,7 +23,7 @@ jobs:
     name: Deploy Production
     runs-on: ubuntu-latest
     environment: AWS
-    if: github.event_name == 'workflow_dispatch' && github.event.inputs.stage == 'prod'
+    if: github.ref == 'refs/heads/prod' || (github.event_name == 'workflow_dispatch' && github.event.inputs.stage == 'prod')
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
