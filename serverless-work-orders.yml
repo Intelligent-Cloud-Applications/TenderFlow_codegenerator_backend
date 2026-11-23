@@ -202,6 +202,14 @@ functions:
           method: get
           cors: true
 
+  getWorkOrderStats:
+    handler: modules/work-orders/functions/work-orders/stats.main
+    events:
+      - http:
+          path: /work-orders/{institutionId}/{workOrderNumber}/stats
+          method: get
+          cors: true
+
   listWorkOrderPicker:
     handler: modules/work-orders/functions/work-orders/list-picker.main
     events:

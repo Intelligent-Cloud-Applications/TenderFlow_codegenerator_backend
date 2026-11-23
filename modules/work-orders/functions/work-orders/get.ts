@@ -35,6 +35,7 @@ const SEARCH_FIELDS = [
   'deptName',
   'department_name',
   'division',
+  'sub_division',
 ];
 
 const LOG = '[work-orders/get]';

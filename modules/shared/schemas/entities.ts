@@ -23,6 +23,7 @@ export const WorkOrderWriteSchema = z.object({
   wo_date: optionalString,
   department_name: optionalString,
   division: optionalString,
+  sub_division: optionalString,
   contractor_name: optionalString,
   tender_notice_number: optionalString,
   tender_value: optionalNumber,
