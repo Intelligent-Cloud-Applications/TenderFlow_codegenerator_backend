@@ -6,15 +6,25 @@ import { resolveWorkOrdersTable, workOrdersDocClient } from '../../dynamo-client
 
 const docClient = workOrdersDocClient;
 
-const ACTIONS_TABLE_NAME = resolveWorkOrdersTable(
-  process.env.ACTIONS_TABLE,
-  process.env.BETA_ACTIONS_TABLE,
-);
-
 const REQUISITIONS_TABLE_NAME =
   process.env.STAGE === 'prod'
     ? process.env.STOCK_REQUISITION_TABLE
     : process.env.BETA_STOCK_REQUISITION_TABLE || process.env.STOCK_REQUISITION_TABLE;
+
+const STOCK_ISSUE_TABLE_NAME =
+  process.env.STAGE === 'prod'
+    ? process.env.STOCK_ISSUE_TABLE
+    : process.env.BETA_STOCK_ISSUE_TABLE || process.env.STOCK_ISSUE_TABLE;
+
+const STOCK_RETURN_TABLE_NAME =
+  process.env.STAGE === 'prod'
+    ? process.env.STOCK_RETURN_TABLE
+    : process.env.BETA_STOCK_RETURN_TABLE || process.env.STOCK_RETURN_TABLE;
+
+const ACTIONS_TABLE_NAME = resolveWorkOrdersTable(
+  process.env.ACTIONS_TABLE,
+  process.env.BETA_ACTIONS_TABLE,
+);
 
 function stripWrappingQuotes(value: string): string {
   const trimmed = value.trim();
@@ -68,7 +78,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
         for (const item of items) {
           const reqNum = String(item.requisition_number || item.requisition_id || '').trim();
-          if (reqNum && reqNum !== '—') {
+          if (reqNum && reqNum !== '—' && reqNum !== '-') {
             reqNumbers.add(reqNum);
           }
         }
@@ -76,27 +86,90 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       } while (lastEvaluatedKey);
     }
 
-    // 2. Fetch Actions for this work order using DynamoDB GSI work_order_id
-    if (ACTIONS_TABLE_NAME) {
+    // 2. Fetch Issue Challans matching this work order directly from stock_issue table
+    if (STOCK_ISSUE_TABLE_NAME) {
       let lastEvaluatedKey: Record<string, unknown> | undefined;
       do {
         const queryParams: ConstructorParameters<typeof QueryCommand>[0] = {
-          TableName: ACTIONS_TABLE_NAME,
-          IndexName: 'work_order_id',
-          KeyConditionExpression: 'work_order_id = :wo',
-          FilterExpression: 'institutionId = :inst',
+          TableName: STOCK_ISSUE_TABLE_NAME,
+          KeyConditionExpression: 'institutionId = :inst',
+          FilterExpression: 'work_order_number = :wo OR work_order_no = :wo OR linked_work_order = :wo OR group_work_order_no = :wo',
           ExpressionAttributeValues: {
-            ':wo': workOrderNumber,
             ':inst': institutionId,
+            ':wo': workOrderNumber,
           },
           ExclusiveStartKey: lastEvaluatedKey,
         };
 
+        const result = await docClient.send(new QueryCommand(queryParams));
+        const items = result.Items ?? [];
+
+        for (const item of items) {
+          // Exclude drafts if is_draft is true
+          if (item.is_draft === true) continue;
+          const status = String(item.status || '').toLowerCase().trim();
+          if (status === 'draft') continue;
+
+          const challanNo = String(item.challan_no || item.challan_id || item.issue_id || '').trim();
+          if (challanNo && challanNo !== '—' && challanNo !== '-') {
+            challanNumbers.add(challanNo);
+          }
+        }
+        lastEvaluatedKey = result.LastEvaluatedKey;
+      } while (lastEvaluatedKey);
+    }
+
+    // 3. Fetch Stock Returns matching this work order directly from stock_return table
+    if (STOCK_RETURN_TABLE_NAME) {
+      let lastEvaluatedKey: Record<string, unknown> | undefined;
+      do {
+        const queryParams: ConstructorParameters<typeof QueryCommand>[0] = {
+          TableName: STOCK_RETURN_TABLE_NAME,
+          KeyConditionExpression: 'institutionId = :inst',
+          FilterExpression: 'work_order_number = :wo OR work_order_no = :wo OR linked_work_order = :wo',
+          ExpressionAttributeValues: {
+            ':inst': institutionId,
+            ':wo': workOrderNumber,
+          },
+          ExclusiveStartKey: lastEvaluatedKey,
+        };
+
+        const result = await docClient.send(new QueryCommand(queryParams));
+        const items = result.Items ?? [];
+
+        for (const item of items) {
+          const status = String(item.status || '').toLowerCase().trim();
+          if (status === 'draft') continue;
+
+          const returnNo = String(item.return_id || item.challan_number || '').trim();
+          if (returnNo && returnNo !== '—' && returnNo !== '-') {
+            returnNumbers.add(returnNo);
+          }
+        }
+        lastEvaluatedKey = result.LastEvaluatedKey;
+      } while (lastEvaluatedKey);
+    }
+
+    // 4. Also check ACTIONS table for any additional created records
+    if (ACTIONS_TABLE_NAME) {
+      let lastEvaluatedKey: Record<string, unknown> | undefined;
+      do {
         let result;
         try {
-          result = await docClient.send(new QueryCommand(queryParams));
+          result = await docClient.send(
+            new QueryCommand({
+              TableName: ACTIONS_TABLE_NAME,
+              IndexName: 'work_order_id',
+              KeyConditionExpression: 'work_order_id = :wo',
+              FilterExpression: 'institutionId = :inst',
+              ExpressionAttributeValues: {
+                ':wo': workOrderNumber,
+                ':inst': institutionId,
+              },
+              ExclusiveStartKey: lastEvaluatedKey,
+            }),
+          );
         } catch {
-          // If the GSI query fails or table structure differs, fallback to querying by institutionId
           result = await docClient.send(
             new QueryCommand({
               TableName: ACTIONS_TABLE_NAME,
@@ -120,7 +193,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
             }
           }
 
-          // Double check if action belongs to this work order
           const possibleKeys = [
             details.workOrderNumber,
             details.work_order_number,
@@ -155,7 +227,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
                 a.requisition_id ||
                 '',
             ).trim();
-            if (reqNo && reqNo !== '—') reqNumbers.add(reqNo);
+            if (reqNo && reqNo !== '—' && reqNo !== '-') reqNumbers.add(reqNo);
           } else if (actionType === 'create_Issue') {
             const challanNo = String(
               details.challan_id ||
@@ -165,7 +237,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
                 a.challan_number ||
                 '',
             ).trim();
-            if (challanNo && challanNo !== '—') challanNumbers.add(challanNo);
+            if (challanNo && challanNo !== '—' && challanNo !== '-') challanNumbers.add(challanNo);
           } else if (
             actionType === 'create_Return' ||
             (actionType === 'create_Reconciliation' && details.reconciliation_type === 'return')
@@ -177,7 +249,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
                 a.challan_number ||
                 '',
             ).trim();
-            if (retNo && retNo !== '—') returnNumbers.add(retNo);
+            if (retNo && retNo !== '—' && retNo !== '-') returnNumbers.add(retNo);
           }
         }
 
