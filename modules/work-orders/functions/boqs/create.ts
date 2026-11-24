@@ -1,3 +1,4 @@
+import { BOQ_TYPES, type BoqType } from '../../../shared/boq-types';
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, PutCommand } from '@aws-sdk/lib-dynamodb';
@@ -17,9 +18,7 @@ const HEADERS = {
   'Access-Control-Allow-Origin': '*',
 };
 
-type BoqType = 'supply' | 'service' | 'local_purchase';
-
-const ALLOWED_TYPES: BoqType[] = ['supply', 'service', 'local_purchase'];
+const ALLOWED_TYPES: BoqType[] = [...BOQ_TYPES];
 
 function stripWrappingQuotes(value: string): string {
   const trimmed = value.trim();

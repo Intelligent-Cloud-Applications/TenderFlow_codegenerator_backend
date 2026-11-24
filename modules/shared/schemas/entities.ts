@@ -1,3 +1,4 @@
+import { BOQ_TYPES } from '../boq-types';
 import { z } from 'zod';
 
 /** Partition key — always camelCase by convention. */
@@ -65,7 +66,7 @@ export const BoqItemWriteSchema = z.object({
   institutionId,
   boq_id: z.string().min(1),
   work_order_number: z.string().min(1),
-  boq_type: z.enum(['supply', 'service', 'local_purchase']),
+  boq_type: z.enum(BOQ_TYPES),
   item_description: optionalString,
   unit: optionalString,
   quantity: optionalNumber,

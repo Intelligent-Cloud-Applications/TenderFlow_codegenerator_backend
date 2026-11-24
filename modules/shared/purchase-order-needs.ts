@@ -1,3 +1,4 @@
+import { isSupplyBoqType } from './boq-types';
 /**
  * Server-side computation for "Work Orders Needing Purchase Order".
  * Mirrors frontend `lib/purchaseOrderNeeds.ts` shortage logic.
@@ -91,7 +92,7 @@ function getNestedCollections(row: Record<string, unknown>): unknown[][] {
 
 function isSupplyBoqRow(row: Record<string, unknown>): boolean {
   const boqType = normalizeText(row.boq_type ?? row.boqType);
-  if (boqType) return boqType === 'supply';
+  if (boqType) return isSupplyBoqType(boqType);
   const hasInventoryLink = Boolean(
     String(row.item_id || row.itemId || row.group_id || row.groupId || '').trim(),
   );

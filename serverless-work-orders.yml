@@ -89,10 +89,6 @@ provider:
             - "cognito-idp:SignUp"
             - "cognito-idp:AdminDeleteUser"
             - "cognito-identity:GetId"
-            - "textract:AnalyzeDocument"
-            - "textract:DetectDocumentText"
-            - "textract:StartDocumentAnalysis"
-            - "textract:GetDocumentAnalysis"
             - "s3:GetObject"
             - "s3:PutObject"
             - "s3:DeleteObject"
@@ -132,7 +128,6 @@ custom:
       - '@aws-sdk/client-cognito-identity'
       - '@aws-sdk/client-dynamodb'
       - '@aws-sdk/lib-dynamodb'
-      - '@aws-sdk/client-textract'
       - '@aws-sdk/client-s3'
       - '@aws-sdk/s3-request-presigner'
 
@@ -421,28 +416,6 @@ functions:
     events:
       - http:
           path: /work-orders/upload-url
-          method: post
-          cors: true
-
-  # OCR Extraction
-  extractOCR:
-    handler: modules/work-orders/functions/work-orders/ocr-extract.main
-    timeout: 60
-    memorySize: 1024
-    events:
-      - http:
-          path: /work-orders/ocr/extract
-          method: post
-          cors: true
-
-  # OCR one page per request (avoids API Gateway 30s timeout on multi-page Textract)
-  extractOCRPage:
-    handler: modules/work-orders/functions/work-orders/ocr-extract-page.main
-    timeout: 60
-    memorySize: 1024
-    events:
-      - http:
-          path: /work-orders/ocr/extract-page
           method: post
           cors: true
 
