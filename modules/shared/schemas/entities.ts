@@ -33,6 +33,7 @@ export const WorkOrderWriteSchema = z.object({
   project_type: optionalString,
   project_name: optionalString,
   completion_date: optionalString,
+  gst_percent: optionalNumber,
   cgst: optionalNumber,
   sgst: optionalNumber,
   gross_value: optionalNumber,

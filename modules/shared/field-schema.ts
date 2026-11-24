@@ -151,6 +151,7 @@ const PASSTHROUGH_SCALAR_KEYS = new Set([
   'division',
   'location',
   'email',
+  'gst_percent',
   'cgst',
   'sgst',
   'rate',
