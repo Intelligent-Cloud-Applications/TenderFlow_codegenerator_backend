@@ -460,22 +460,32 @@ async function respondCodeOrderedList(
   };
 
   try {
-    const result = await queryItemsByCodeByInstitution(
-      docClient,
-      TABLE_NAME!,
-      institutionId,
-      list,
-      {
-        indexName: INSTITUTION_ITEM_CODE_INDEX_NAME,
-        ...listOptions,
-      },
-    );
+    // Total across all pages (first page only; the client keeps it while paging).
+    const totalPromise = list.exclusiveStartKey
+      ? Promise.resolve<number | undefined>(undefined)
+      : countByInstitution(docClient, TABLE_NAME!, institutionId, list, {
+        searchFields: listOptions.searchFields,
+      });
+    const [result, total] = await Promise.all([
+      queryItemsByCodeByInstitution(
+        docClient,
+        TABLE_NAME!,
+        institutionId,
+        list,
+        {
+          indexName: INSTITUTION_ITEM_CODE_INDEX_NAME,
+          ...listOptions,
+        },
+      ),
+      totalPromise,
+    ]);
 
     return respondList(
       institutionId,
       result.Items ?? [],
       result.LastEvaluatedKey,
       list,
+      total,
     );
   } catch (error) {
     if (!isMissingCodeIndexError(error)) throw error;
@@ -483,16 +493,17 @@ async function respondCodeOrderedList(
 
   // Main table RANGE is item_id — already code-ordered when item_id === Excel CODE.
   try {
-    const result = await queryByInstitution(
-      docClient,
-      TABLE_NAME!,
-      institutionId,
-      list,
-      {
+    const [result, total] = await Promise.all([
+      queryByInstitution(docClient, TABLE_NAME!, institutionId, list, {
         searchFields: listOptions.searchFields,
-      },
-    );
-    return respondList(institutionId, result.Items ?? [], result.LastEvaluatedKey, list);
+      }),
+      list.exclusiveStartKey
+        ? Promise.resolve<number | undefined>(undefined)
+        : countByInstitution(docClient, TABLE_NAME!, institutionId, list, {
+          searchFields: listOptions.searchFields,
+        }),
+    ]);
+    return respondList(institutionId, result.Items ?? [], result.LastEvaluatedKey, list, total);
   } catch {
     return respondCodeOrderedListMemory(institutionId, list, category, subCategory);
   }

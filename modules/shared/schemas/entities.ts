@@ -106,6 +106,8 @@ export const PurchaseOrderWriteSchema = z.object({
   created_by: optionalString,
   status: optionalString,
   total_amount: optionalNumber,
+  gst_percent: optionalNumber,
+  is_gst_included: optionalBoolean,
   items: jsonArray.optional(),
   notes: optionalString,
   approved_by: optionalString,
