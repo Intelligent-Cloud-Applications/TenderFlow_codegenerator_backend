@@ -3,6 +3,7 @@ import { DeleteCommand, GetCommand, PutCommand } from '@aws-sdk/lib-dynamodb';
 import { randomUUID } from 'crypto';
 import { inventoryDocClient } from '../../dynamo-client';
 import { handleApiError } from '../../../shared/api-errors';
+import { syncRecordCounter } from '../../../shared/work-order-counters';
 import { inferIssueType } from '../../issue-type';
 import { resolveIssueKeys } from './params';
 
@@ -41,15 +42,17 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     );
     const existing = existingRes.Item as Record<string, unknown> | undefined;
 
-    await docClient.send(
+    const removed = await docClient.send(
       new DeleteCommand({
         TableName: TABLE_NAME!,
         Key: {
           institutionId,
           issue_id: issueId,
         },
+        ReturnValues: 'ALL_OLD',
       }),
     );
+    await syncRecordCounter(docClient, institutionId, 'challan', removed.Attributes, undefined);
 
     if (ACTIONS_TABLE && existing) {
       const now = new Date().toISOString();

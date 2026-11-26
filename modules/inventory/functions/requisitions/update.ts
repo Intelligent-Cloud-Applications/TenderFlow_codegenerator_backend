@@ -1,8 +1,9 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
-import { UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import { GetCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
 import { applyClusterLink } from '../../cluster-link';
 import { handleApiError } from '../../../shared/api-errors';
+import { syncRecordCounter } from '../../../shared/work-order-counters';
 import { buildUpdateExpressionParts } from '../../../shared/field-schema';
 import { prepareUpdateRecord, validationErrorResponse } from '../../../shared/schemas';
 import { resolveRequisitionKeys } from './params';
@@ -60,6 +61,10 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     expressionAttributeNames['#updated_at'] = 'updated_at';
     expressionAttributeValues[':updated_at'] = new Date().toISOString();
 
+    const previous = await docClient.send(
+      new GetCommand({ TableName: TABLE_NAME!, Key: { institutionId, requisition_id: requisitionId } }),
+    );
+
     const result = await docClient.send(
       new UpdateCommand({
         TableName: TABLE_NAME!,
@@ -73,6 +78,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         ReturnValues: 'ALL_NEW',
       }),
     );
+
+    await syncRecordCounter(docClient, institutionId, 'requisition', previous.Item, result.Attributes);
 
     return {
       statusCode: 200,

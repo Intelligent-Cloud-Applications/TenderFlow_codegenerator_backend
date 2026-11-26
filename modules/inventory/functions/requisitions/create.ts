@@ -3,6 +3,7 @@ import { PutCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
 import { applyClusterLink } from '../../cluster-link';
 import { handleApiError } from '../../../shared/api-errors';
+import { syncRecordCounter } from '../../../shared/work-order-counters';
 import { prepareCreateRecord, validationErrorResponse } from '../../../shared/schemas';
 import {
   parseYearFromDate,
@@ -109,12 +110,14 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       return { statusCode: 400, headers: HEADERS, body: JSON.stringify({ error: link.error }) };
     }
 
-    await docClient.send(
+    const written = await docClient.send(
       new PutCommand({
         TableName: TABLE_NAME!,
         Item: prep.data,
+        ReturnValues: 'ALL_OLD',
       }),
     );
+    await syncRecordCounter(docClient, institutionId, 'requisition', written.Attributes, prep.data);
 
     return {
       statusCode: 201,

@@ -1,7 +1,7 @@
 import { allocationGroup, type LineContext, type LineSnapshot } from '../../lib/allocations';
 import { requireManage, resolveActor } from '../../lib/auth';
 import { normalizeDetails } from '../../lib/cluster-record';
-import { TABLES } from '../../lib/config';
+import { docClient, TABLES } from '../../lib/config';
 import { handler, ok, parse, parseBody } from '../../lib/http';
 import { instDept, instDiv, instWo, nameMarkerKey, newId, sortDate } from '../../lib/keys';
 import { executionTotals, roundQty } from '../../lib/money';
@@ -17,6 +17,7 @@ import {
 import { CreateClusterSchema } from '../../lib/schemas';
 import { runTransactions, type TxGroup } from '../../lib/tx';
 import { assertOperable, getBoqItems, getWorkOrder } from '../../lib/work-order';
+import { adjustWorkOrderCounter } from '../../../shared/work-order-counters';
 
 export const main = handler('clusters/create', async (event) => {
   const input = parse(CreateClusterSchema, parseBody(event));
@@ -131,6 +132,8 @@ export const main = handler('clusters/create', async (event) => {
     }
     throw error;
   }
+
+  await adjustWorkOrderCounter(docClient, institutionId, wo.workOrderNumber, 'clusters_count', 1);
 
   await audit(institutionId, actor, 'create_Cluster', wo.workOrderNumber, `Cluster ${details.name} created`, {
     cluster_id: clusterId,

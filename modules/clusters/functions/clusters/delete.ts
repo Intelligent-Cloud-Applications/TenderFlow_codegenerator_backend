@@ -1,7 +1,7 @@
 import { DeleteObjectsCommand } from '@aws-sdk/client-s3';
 import { releaseLineGroup, type LineContext } from '../../lib/allocations';
 import { requireSuperAdmin, resolveActor } from '../../lib/auth';
-import { documentsBucket, s3Client, TABLES, type ClusterStatus } from '../../lib/config';
+import { docClient, documentsBucket, s3Client, TABLES, type ClusterStatus } from '../../lib/config';
 import { handler, HttpError, ok, pathParam, queryParam, requireQuery } from '../../lib/http';
 import { nameMarkerKey } from '../../lib/keys';
 import { toPaise } from '../../lib/money';
@@ -15,6 +15,7 @@ import {
   summaryItem,
 } from '../../lib/repo';
 import { runTransactions } from '../../lib/tx';
+import { adjustWorkOrderCounter } from '../../../shared/work-order-counters';
 
 /**
  * DELETE /clusters/{clusterId}?institutionId[&confirm_name]
@@ -73,6 +74,8 @@ export const main = handler('clusters/delete', async (event) => {
       ),
     ],
   );
+
+  await adjustWorkOrderCounter(docClient, institutionId, workOrderNumber, 'clusters_count', -1);
 
   const [documents, beneficiaries] = await Promise.all([
     listDocuments(clusterId, true),

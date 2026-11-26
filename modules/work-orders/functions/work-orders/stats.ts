@@ -1,7 +1,8 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
-import { QueryCommand } from '@aws-sdk/lib-dynamodb';
+import { GetCommand, QueryCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { HEADERS_JSON } from '../../../shared/list-params';
 import { handleApiError } from '../../../shared/api-errors';
+import { COUNTER_FIELDS, counterWorkOrders, type RecordKind, type WorkOrderCounterType } from '../../../shared/work-order-counters';
 import { resolveWorkOrdersTable, workOrdersDocClient } from '../../dynamo-client';
 
 const docClient = workOrdersDocClient;
@@ -21,10 +22,69 @@ const STOCK_RETURN_TABLE_NAME =
     ? process.env.STOCK_RETURN_TABLE
     : process.env.BETA_STOCK_RETURN_TABLE || process.env.STOCK_RETURN_TABLE;
 
-const ACTIONS_TABLE_NAME = resolveWorkOrdersTable(
-  process.env.ACTIONS_TABLE,
-  process.env.BETA_ACTIONS_TABLE,
+const WORK_ORDERS_TABLE_NAME = resolveWorkOrdersTable(
+  process.env.WORK_ORDERS_TABLE,
+  process.env.BETA_WORK_ORDERS_TABLE,
 );
+
+const CLUSTERS_TABLE_NAME = resolveWorkOrdersTable(
+  process.env.CLUSTERS_TABLE,
+  process.env.BETA_CLUSTERS_TABLE,
+);
+
+type Counts = Record<WorkOrderCounterType, number>;
+
+function respond(workOrderNumber: string, counts: Counts): APIGatewayProxyResult {
+  return {
+    statusCode: 200,
+    headers: HEADERS_JSON,
+    body: JSON.stringify({
+      workOrderNumber,
+      requisitions: Math.max(0, counts.requisitions_count),
+      challans: Math.max(0, counts.challans_count),
+      returns: Math.max(0, counts.returns_count),
+      clusters: Math.max(0, counts.clusters_count),
+    }),
+  };
+}
+
+async function queryInstitution(tableName: string, institutionId: string): Promise<Record<string, unknown>[]> {
+  const items: Record<string, unknown>[] = [];
+  let lastKey: Record<string, unknown> | undefined;
+  do {
+    const page = await docClient.send(
+      new QueryCommand({
+        TableName: tableName,
+        KeyConditionExpression: 'institutionId = :inst',
+        ExpressionAttributeValues: { ':inst': institutionId },
+        ExclusiveStartKey: lastKey,
+      }),
+    );
+    items.push(...((page.Items ?? []) as Record<string, unknown>[]));
+    lastKey = page.LastEvaluatedKey;
+  } while (lastKey);
+  return items;
+}
+
+async function countRecords(
+  tableName: string | undefined,
+  kind: RecordKind,
+  institutionId: string,
+  workOrderNumber: string,
+): Promise<number> {
+  if (!tableName) return 0;
+  const rows = await queryInstitution(tableName, institutionId);
+  return rows.filter((row) => counterWorkOrders(kind, row).has(workOrderNumber)).length;
+}
+
+/** Cluster rows only (`CL_` ids); name-marker rows share the table. */
+async function countClusters(institutionId: string, workOrderNumber: string): Promise<number> {
+  if (!CLUSTERS_TABLE_NAME) return 0;
+  const rows = await queryInstitution(CLUSTERS_TABLE_NAME, institutionId);
+  return rows.filter(
+    (row) => String(row.cluster_id ?? '').startsWith('CL_') && String(row.work_order_number ?? '') === workOrderNumber,
+  ).length;
+}
 
 function stripWrappingQuotes(value: string): string {
   const trimmed = value.trim();
@@ -52,221 +112,52 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const institutionId = stripWrappingQuotes(decodeURIComponent(rawInstitutionId));
     const workOrderNumber = stripWrappingQuotes(decodeURIComponent(rawWorkOrderNumber));
-    const normalizedWo = workOrderNumber.toLowerCase().trim();
+    const key = { institutionId, work_order_number: workOrderNumber };
+    const woItem = (await docClient.send(new GetCommand({ TableName: WORK_ORDERS_TABLE_NAME, Key: key }))).Item;
 
-    const reqNumbers = new Set<string>();
-    const challanNumbers = new Set<string>();
-    const returnNumbers = new Set<string>();
-
-    // 1. Fetch Requisitions matching this work order
-    if (REQUISITIONS_TABLE_NAME) {
-      let lastEvaluatedKey: Record<string, unknown> | undefined;
-      do {
-        const queryParams: ConstructorParameters<typeof QueryCommand>[0] = {
-          TableName: REQUISITIONS_TABLE_NAME,
-          KeyConditionExpression: 'institutionId = :inst',
-          FilterExpression: 'linked_work_order = :wo OR work_order_number = :wo OR work_order_no = :wo',
-          ExpressionAttributeValues: {
-            ':inst': institutionId,
-            ':wo': workOrderNumber,
-          },
-          ExclusiveStartKey: lastEvaluatedKey,
-        };
-
-        const result = await docClient.send(new QueryCommand(queryParams));
-        const items = result.Items ?? [];
-
-        for (const item of items) {
-          const reqNum = String(item.requisition_number || item.requisition_id || '').trim();
-          if (reqNum && reqNum !== '—' && reqNum !== '-') {
-            reqNumbers.add(reqNum);
-          }
-        }
-        lastEvaluatedKey = result.LastEvaluatedKey;
-      } while (lastEvaluatedKey);
+    // Fast path: counters are already maintained on the work order row.
+    if (woItem && COUNTER_FIELDS.every((field) => typeof woItem[field] === 'number')) {
+      return respond(workOrderNumber, woItem as unknown as Counts);
     }
 
-    // 2. Fetch Issue Challans matching this work order directly from stock_issue table
-    if (STOCK_ISSUE_TABLE_NAME) {
-      let lastEvaluatedKey: Record<string, unknown> | undefined;
-      do {
-        const queryParams: ConstructorParameters<typeof QueryCommand>[0] = {
-          TableName: STOCK_ISSUE_TABLE_NAME,
-          KeyConditionExpression: 'institutionId = :inst',
-          FilterExpression: 'work_order_number = :wo OR work_order_no = :wo OR linked_work_order = :wo OR group_work_order_no = :wo',
-          ExpressionAttributeValues: {
-            ':inst': institutionId,
-            ':wo': workOrderNumber,
-          },
-          ExclusiveStartKey: lastEvaluatedKey,
-        };
-
-        const result = await docClient.send(new QueryCommand(queryParams));
-        const items = result.Items ?? [];
-
-        for (const item of items) {
-          // Exclude drafts if is_draft is true
-          if (item.is_draft === true) continue;
-          const status = String(item.status || '').toLowerCase().trim();
-          if (status === 'draft') continue;
-
-          const challanNo = String(item.challan_no || item.challan_id || item.issue_id || '').trim();
-          if (challanNo && challanNo !== '—' && challanNo !== '-') {
-            challanNumbers.add(challanNo);
-          }
-        }
-        lastEvaluatedKey = result.LastEvaluatedKey;
-      } while (lastEvaluatedKey);
-    }
-
-    // 3. Fetch Stock Returns matching this work order directly from stock_return table
-    if (STOCK_RETURN_TABLE_NAME) {
-      let lastEvaluatedKey: Record<string, unknown> | undefined;
-      do {
-        const queryParams: ConstructorParameters<typeof QueryCommand>[0] = {
-          TableName: STOCK_RETURN_TABLE_NAME,
-          KeyConditionExpression: 'institutionId = :inst',
-          FilterExpression: 'work_order_number = :wo OR work_order_no = :wo OR linked_work_order = :wo',
-          ExpressionAttributeValues: {
-            ':inst': institutionId,
-            ':wo': workOrderNumber,
-          },
-          ExclusiveStartKey: lastEvaluatedKey,
-        };
-
-        const result = await docClient.send(new QueryCommand(queryParams));
-        const items = result.Items ?? [];
-
-        for (const item of items) {
-          const status = String(item.status || '').toLowerCase().trim();
-          if (status === 'draft') continue;
-
-          const returnNo = String(item.return_id || item.challan_number || '').trim();
-          if (returnNo && returnNo !== '—' && returnNo !== '-') {
-            returnNumbers.add(returnNo);
-          }
-        }
-        lastEvaluatedKey = result.LastEvaluatedKey;
-      } while (lastEvaluatedKey);
-    }
-
-    // 4. Also check ACTIONS table for any additional created records
-    if (ACTIONS_TABLE_NAME) {
-      let lastEvaluatedKey: Record<string, unknown> | undefined;
-      do {
-        let result;
-        try {
-          result = await docClient.send(
-            new QueryCommand({
-              TableName: ACTIONS_TABLE_NAME,
-              IndexName: 'work_order_id',
-              KeyConditionExpression: 'work_order_id = :wo',
-              FilterExpression: 'institutionId = :inst',
-              ExpressionAttributeValues: {
-                ':wo': workOrderNumber,
-                ':inst': institutionId,
-              },
-              ExclusiveStartKey: lastEvaluatedKey,
-            }),
-          );
-        } catch {
-          result = await docClient.send(
-            new QueryCommand({
-              TableName: ACTIONS_TABLE_NAME,
-              KeyConditionExpression: 'institutionId = :inst',
-              ExclusiveStartKey: lastEvaluatedKey,
-              ExpressionAttributeValues: {
-                ':inst': institutionId,
-              },
-            }),
-          );
-        }
-
-        const items = result.Items ?? [];
-        for (const a of items) {
-          let details = (a.action_details || a.actionDetails || {}) as Record<string, unknown>;
-          if (typeof details === 'string') {
-            try {
-              details = JSON.parse(details);
-            } catch {
-              details = {};
-            }
-          }
-
-          const possibleKeys = [
-            details.workOrderNumber,
-            details.work_order_number,
-            details.work_order_no,
-            details.workOrderNo,
-            details.workOrderPoNo,
-            details.wo_no,
-            details.linked_work_order,
-            a.work_order_number,
-            a.work_order_no,
-            a.workOrderNumber,
-            a.workOrderNo,
-            a.work_order_id,
-            a.linked_work_order,
-            details.linked_wo,
-          ];
-          const matchesWo = possibleKeys.some(
-            (k) => k && String(k).trim().toLowerCase() === normalizedWo,
-          );
-          if (!matchesWo) continue;
-
-          const actionType = String(a.action_type || '');
-          if (
-            actionType === 'create_Requisition' ||
-            actionType === 'verify_Requisition' ||
-            actionType === 'update_Requisition'
-          ) {
-            const reqNo = String(
-              details.requisition_number ||
-                details.requisition_id ||
-                a.requisition_number ||
-                a.requisition_id ||
-                '',
-            ).trim();
-            if (reqNo && reqNo !== '—' && reqNo !== '-') reqNumbers.add(reqNo);
-          } else if (actionType === 'create_Issue') {
-            const challanNo = String(
-              details.challan_id ||
-                details.challan_no ||
-                details.challan_number ||
-                a.challan_id ||
-                a.challan_number ||
-                '',
-            ).trim();
-            if (challanNo && challanNo !== '—' && challanNo !== '-') challanNumbers.add(challanNo);
-          } else if (
-            actionType === 'create_Return' ||
-            (actionType === 'create_Reconciliation' && details.reconciliation_type === 'return')
-          ) {
-            const retNo = String(
-              details.return_id ||
-                details.challan_number ||
-                a.return_id ||
-                a.challan_number ||
-                '',
-            ).trim();
-            if (retNo && retNo !== '—' && retNo !== '-') returnNumbers.add(retNo);
-          }
-        }
-
-        lastEvaluatedKey = result.LastEvaluatedKey;
-      } while (lastEvaluatedKey);
-    }
-
-    return {
-      statusCode: 200,
-      headers: HEADERS_JSON,
-      body: JSON.stringify({
-        workOrderNumber,
-        requisitions: reqNumbers.size,
-        challans: challanNumbers.size,
-        returns: returnNumbers.size,
-      }),
+    // Backfill: count the live records once.
+    const [requisitions, challans, returns, clusters] = await Promise.all([
+      countRecords(REQUISITIONS_TABLE_NAME, 'requisition', institutionId, workOrderNumber),
+      countRecords(STOCK_ISSUE_TABLE_NAME, 'challan', institutionId, workOrderNumber),
+      countRecords(STOCK_RETURN_TABLE_NAME, 'return', institutionId, workOrderNumber),
+      countClusters(institutionId, workOrderNumber),
+    ]);
+    const counts: Counts = {
+      requisitions_count: requisitions,
+      challans_count: challans,
+      returns_count: returns,
+      clusters_count: clusters,
     };
+
+    // Save only when every source was counted, and never create a missing work order.
+    const complete = Boolean(
+      REQUISITIONS_TABLE_NAME && STOCK_ISSUE_TABLE_NAME && STOCK_RETURN_TABLE_NAME && CLUSTERS_TABLE_NAME,
+    );
+    if (woItem && complete) {
+      try {
+        const saved = await docClient.send(
+          new UpdateCommand({
+            TableName: WORK_ORDERS_TABLE_NAME,
+            Key: key,
+            // if_not_exists keeps a counter that is already being maintained.
+            UpdateExpression: `SET ${COUNTER_FIELDS.map((f) => `${f} = if_not_exists(${f}, :${f})`).join(', ')}`,
+            ConditionExpression: 'attribute_exists(work_order_number)',
+            ExpressionAttributeValues: Object.fromEntries(COUNTER_FIELDS.map((f) => [`:${f}`, counts[f]])),
+            ReturnValues: 'ALL_NEW',
+          }),
+        );
+        return respond(workOrderNumber, saved.Attributes as unknown as Counts);
+      } catch (backfillError) {
+        console.error('[work-orders/stats] counter backfill failed', backfillError);
+      }
+    }
+
+    return respond(workOrderNumber, counts);
   } catch (error) {
     return handleApiError(error, event, 'work-orders/stats');
   }

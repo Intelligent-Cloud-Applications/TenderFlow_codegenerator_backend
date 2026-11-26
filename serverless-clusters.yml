@@ -74,6 +74,13 @@ provider:
             - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.tables.documents}"
             - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.tables.beneficiaries}"
             - "arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.tables.summaries}"
+        # Record counters on the work order row (clusters_count)
+        - Effect: "Allow"
+          Action:
+            - "dynamodb:UpdateItem"
+          Resource:
+            - "arn:aws:dynamodb:${self:provider.region}:*:table/${env:WORK_ORDERS_TABLE}"
+            - "arn:aws:dynamodb:${self:provider.region}:*:table/${env:BETA_WORK_ORDERS_TABLE}"
         # Existing tables (work orders, BOQ, actions, profile) — read + audit writes
         - Effect: "Allow"
           Action:

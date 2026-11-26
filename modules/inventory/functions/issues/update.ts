@@ -11,6 +11,7 @@ import { randomUUID } from 'crypto';
 import { inventoryDocClient } from '../../dynamo-client';
 import { applyClusterLink } from '../../cluster-link';
 import { handleApiError } from '../../../shared/api-errors';
+import { syncRecordCounter } from '../../../shared/work-order-counters';
 import { coalesceToSnakeCase, pickCoalesced } from '../../../shared/field-schema';
 import { buildStoreStockDeltaUpdate } from '../../store-stock-mutation';
 import { resolveStoreIdForInstitution } from '../../store-resolution';
@@ -238,6 +239,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     });
 
     await docClient.send(new TransactWriteCommand({ TransactItems: transactItems }));
+    await syncRecordCounter(docClient, institutionId, 'challan', existing, next);
 
     if (ACTIONS_TABLE) {
       try {
