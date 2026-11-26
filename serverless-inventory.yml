@@ -325,6 +325,9 @@ functions:
 
   getRequisitions:
     handler: modules/inventory/functions/requisitions/get.main
+    # all=true exports read and return every matching record
+    timeout: 29
+    memorySize: 1024
     events:
       - http:
           path: /requisitions

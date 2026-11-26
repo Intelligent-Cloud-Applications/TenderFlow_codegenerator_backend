@@ -3,6 +3,7 @@ import { GetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import {
   buildOperationLocationFilter,
   formatListResponse,
+  MAX_PAGE_LIMIT,
   formatOffsetListResponse,
   HEADERS_JSON,
   matchesOperationLocation,
@@ -248,6 +249,36 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         filter: extra.FilterExpression,
         hasNames: Boolean(extra.ExpressionAttributeNames),
       });
+    }
+
+    if (list.all && institutionFilter) {
+      const collected: Record<string, unknown>[] = [];
+      let lastKey: Record<string, unknown> | undefined;
+      do {
+        const page = await queryByInstitution(
+          docClient,
+          TABLE_NAME!,
+          institutionFilter,
+          { ...list, limit: MAX_PAGE_LIMIT, exclusiveStartKey: lastKey },
+          { searchFields: SEARCH_FIELDS, extra },
+        );
+        collected.push(...((page.Items ?? []) as Record<string, unknown>[]));
+        lastKey = page.LastEvaluatedKey as Record<string, unknown> | undefined;
+      } while (lastKey);
+
+      const everyWorkOrder = sortRecordsByDateDesc(
+        collected.filter((item) => !isDivisionSheetRecord(item.work_order_number ?? item.woNumber)),
+        ['wo_date', 'woDate', 'created_at', 'createdAt'],
+        (a, b) => String(b.work_order_number ?? b.woNumber ?? '').localeCompare(
+          String(a.work_order_number ?? a.woNumber ?? ''),
+        ),
+      );
+
+      return {
+        statusCode: 200,
+        headers: HEADERS_JSON,
+        body: formatOffsetListResponse(everyWorkOrder, list),
+      };
     }
 
     const result = institutionFilter

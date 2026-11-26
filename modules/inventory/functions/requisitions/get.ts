@@ -25,6 +25,10 @@ const TABLE_NAME = process.env.STAGE === 'prod'
   ? process.env.STOCK_REQUISITION_TABLE
   : process.env.BETA_STOCK_REQUISITION_TABLE;
 
+const WORK_ORDERS_TABLE = process.env.STAGE === 'prod'
+  ? process.env.WORK_ORDERS_TABLE
+  : process.env.BETA_WORK_ORDERS_TABLE;
+
 const SEARCH_FIELDS = [
   'requisition_id',
   'requisition_number',
@@ -158,6 +162,35 @@ function buildRequisitionStats(rows: Record<string, unknown>[]) {
   };
 }
 
+/** Requisitions do not store a department, so it comes from the linked work order. */
+async function workOrderNumbersInDepartment(
+  institutionId: string,
+  department: string,
+): Promise<Set<string>> {
+  const wanted = department.toLowerCase();
+  const numbers = new Set<string>();
+  let key: Record<string, unknown> | undefined;
+
+  do {
+    const page = await docClient.send(
+      new QueryCommand({
+        TableName: WORK_ORDERS_TABLE!,
+        KeyConditionExpression: 'institutionId = :i',
+        ExpressionAttributeValues: { ':i': institutionId },
+        ExclusiveStartKey: key,
+      }),
+    );
+    for (const row of (page.Items ?? []) as Record<string, unknown>[]) {
+      const name = String(row.department_name ?? row.dept_name ?? '').trim().toLowerCase();
+      if (name === wanted) numbers.add(String(row.work_order_number ?? '').trim());
+    }
+    key = page.LastEvaluatedKey as Record<string, unknown> | undefined;
+  } while (key);
+
+  numbers.delete('');
+  return numbers;
+}
+
 async function queryAllByInstitution(
   institutionId: string,
   extra?: ExtraFilter,
@@ -250,6 +283,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const workOrderFilter = readQueryFilter(q, 'workOrder', 'linkedWorkOrder', 'linked_work_order');
     const groupFilter = readQueryFilter(q, 'groupName', 'group', 'group_name');
     const divisionFilter = readQueryFilter(q, 'division');
+    const departmentFilter = readQueryFilter(q, 'department');
     const statusFilter = normalizeStatusFilter(readQueryFilter(q, 'status'));
     const purpose = String(readQueryFilter(q, 'purpose') ?? '').toLowerCase().trim();
     const verificationQueue = purpose === 'verification';
@@ -261,12 +295,22 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         mergeFilterExpressions(locFilter, dateFilter),
       );
 
+      const departmentWorkOrders = departmentFilter
+        ? await workOrderNumbersInDepartment(institutionId, departmentFilter)
+        : undefined;
+
       const matching = allItems
         .filter((item) => {
           if (!forNumbering && !matchesOperationLocation(item, loc)) return false;
           if (!forNumbering && isDraftRequisition(item)) return false;
           if (verificationQueue && !isVerificationQueueStatus(item)) return false;
           if (workOrderFilter && String(item.linked_work_order ?? '').trim() !== workOrderFilter) {
+            return false;
+          }
+          if (
+            departmentWorkOrders
+            && !departmentWorkOrders.has(String(item.linked_work_order ?? '').trim())
+          ) {
             return false;
           }
           if (groupFilter && String(item.group_name ?? '').trim() !== groupFilter) {
