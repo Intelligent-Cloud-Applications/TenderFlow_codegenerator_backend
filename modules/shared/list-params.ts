@@ -336,6 +336,7 @@ export function formatOffsetListResponse(
   allRows: unknown[],
   list: ParsedListQuery,
   filterOptions?: Record<string, unknown>,
+  extraFields?: Record<string, unknown>,
 ): string {
   const start = list.offset ?? 0;
   const page = allRows.slice(start, start + list.limit);
@@ -348,6 +349,7 @@ export function formatOffsetListResponse(
     nextToken: hasMore ? encodeNextToken({ offset: nextOffset }) : undefined,
     hasMore,
     total: allRows.length,
+    ...extraFields,
     ...(filterOptions ? { filter_options: filterOptions } : {}),
     filters: {
       ...(list.isSearchRoute && { searchRoute: true }),

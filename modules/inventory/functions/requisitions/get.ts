@@ -134,6 +134,30 @@ function matchesStatusFilter(
   return raw.includes(statusFilter.replace(/_/g, ' '));
 }
 
+/** Totals over every matching requisition, not only the returned page. */
+function buildRequisitionStats(rows: Record<string, unknown>[]) {
+  let verified = 0;
+  let totalQty = 0;
+  let totalAmount = 0;
+
+  for (const row of rows) {
+    if (matchesStatusFilter(row, 'verified')) verified += 1;
+    const lines = Array.isArray(row.items) ? (row.items as Record<string, unknown>[]) : [];
+    for (const line of lines) {
+      totalQty += Number(line.req_qty) || 0;
+      totalAmount += Number(line.amount) || 0;
+    }
+  }
+
+  return {
+    total: rows.length,
+    pending: rows.length - verified,
+    verified,
+    totalQty: Number(totalQty.toFixed(2)),
+    totalAmount: Number(totalAmount.toFixed(2)),
+  };
+}
+
 async function queryAllByInstitution(
   institutionId: string,
   extra?: ExtraFilter,
@@ -237,7 +261,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         mergeFilterExpressions(locFilter, dateFilter),
       );
 
-      const scoped = allItems
+      const matching = allItems
         .filter((item) => {
           if (!forNumbering && !matchesOperationLocation(item, loc)) return false;
           if (!forNumbering && isDraftRequisition(item)) return false;
@@ -254,7 +278,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
           ) {
             return false;
           }
-          if (!matchesStatusFilter(item, statusFilter, { exact: verificationQueue })) return false;
           if (
             list.search
             && !itemMatchesCaseInsensitiveSearch(item, list.search, SEARCH_FIELDS)
@@ -262,13 +285,18 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
             return false;
           }
           return true;
-        })
+        });
+
+      // Stats ignore the status filter, so every status count stays available.
+      const stats = buildRequisitionStats(matching);
+      const scoped = matching
+        .filter((item) => matchesStatusFilter(item, statusFilter, { exact: verificationQueue }))
         .sort(compareRequisitions);
 
       return {
         statusCode: 200,
         headers: HEADERS_JSON,
-        body: formatOffsetListResponse(scoped, list),
+        body: formatOffsetListResponse(scoped, list, undefined, { stats }),
       };
     }
 
