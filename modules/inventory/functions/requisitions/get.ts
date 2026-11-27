@@ -138,6 +138,16 @@ function matchesStatusFilter(
   return raw.includes(statusFilter.replace(/_/g, ' '));
 }
 
+/** Issue progress: `not_issued` covers pending and verified requisitions. */
+function matchesIssueStatus(item: Record<string, unknown>, issueStatus?: string): boolean {
+  if (!issueStatus || issueStatus === 'all') return true;
+  const raw = normalizeItemStatus(item);
+  if (issueStatus === 'issued') return raw === 'issued';
+  if (issueStatus === 'partially_issued') return raw === 'partially issued';
+  if (issueStatus === 'not_issued') return raw !== 'issued' && raw !== 'partially issued';
+  return true;
+}
+
 /** Totals over every matching requisition, not only the returned page. */
 function buildRequisitionStats(rows: Record<string, unknown>[]) {
   let verified = 0;
@@ -284,6 +294,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const groupFilter = readQueryFilter(q, 'groupName', 'group', 'group_name');
     const divisionFilter = readQueryFilter(q, 'division');
     const departmentFilter = readQueryFilter(q, 'department');
+    const subWorkOrderFilter = readQueryFilter(q, 'groupWorkOrderNo', 'group_work_order_no');
+    const issueStatusFilter = readQueryFilter(q, 'issueStatus', 'issue_status');
     const statusFilter = normalizeStatusFilter(readQueryFilter(q, 'status'));
     const purpose = String(readQueryFilter(q, 'purpose') ?? '').toLowerCase().trim();
     const verificationQueue = purpose === 'verification';
@@ -316,6 +328,9 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
           if (groupFilter && String(item.group_name ?? '').trim() !== groupFilter) {
             return false;
           }
+          if (subWorkOrderFilter && String(item.group_work_order_no ?? '').trim() !== subWorkOrderFilter) {
+            return false;
+          }
           if (
             divisionFilter
             && String(item.division ?? '').trim().toLowerCase() !== divisionFilter.toLowerCase()
@@ -335,6 +350,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       const stats = buildRequisitionStats(matching);
       const scoped = matching
         .filter((item) => matchesStatusFilter(item, statusFilter, { exact: verificationQueue }))
+        .filter((item) => matchesIssueStatus(item, issueStatusFilter))
         .sort(compareRequisitions);
 
       return {
