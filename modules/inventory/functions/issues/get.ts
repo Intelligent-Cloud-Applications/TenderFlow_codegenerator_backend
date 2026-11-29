@@ -13,6 +13,7 @@ import {
 } from '../../../shared/list-params';
 import { handleApiError } from '../../../shared/api-errors';
 import { resolveIssueKeys } from './params';
+import { buildChallanRecordsResponse } from './records';
 const docClient = inventoryDocClient;
 
 const TABLE_NAME = process.env.STAGE === 'prod'
@@ -73,6 +74,20 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const list = parseListQuery(event);
     const locFilter = loc ? buildOperationLocationFilter(loc) : undefined;
+    if (institutionId && event.queryStringParameters?.view === 'records') {
+      return {
+        statusCode: 200,
+        headers: HEADERS_JSON,
+        body: await buildChallanRecordsResponse({
+          issueTable: TABLE_NAME!,
+          institutionId,
+          query: event.queryStringParameters ?? {},
+          list,
+          locationFilter: locFilter,
+        }),
+      };
+    }
+
     if (institutionId) {
       const result = await queryByInstitution(docClient, TABLE_NAME!, institutionId, list, {
         searchFields: SEARCH_FIELDS,
