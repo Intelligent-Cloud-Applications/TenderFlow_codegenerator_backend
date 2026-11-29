@@ -1,4 +1,5 @@
 # Pushing dev deploys beta (us-east-2). Pushing prod deploys production (us-east-1).
+# The overview service (serverless-overview.yml) is part of the beta deploy only, for now.
 
 name: Deploy Backend
 

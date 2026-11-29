@@ -53,7 +53,7 @@ function byInstitution(table: string, institutionId: string, extra?: ExtraFilter
   };
 }
 
-function isDraft(row: Row): boolean {
+export function isDraft(row: Row): boolean {
   if (row.is_draft === true || row.isDraft === true) return true;
   return text(row.status).toLowerCase().includes('draft');
 }
@@ -80,7 +80,7 @@ function deriveStatus(materials: Row[], fallback: string): string {
   return hasRequestedQty ? 'issued' : fallback;
 }
 
-function challanStatus(row: Row): string {
+export function challanStatus(row: Row): string {
   const stored = normalizeStatus(row.status);
   const materials = materialsOf(row);
   const first = stored === 'cancelled' ? stored : deriveStatus(materials, stored);

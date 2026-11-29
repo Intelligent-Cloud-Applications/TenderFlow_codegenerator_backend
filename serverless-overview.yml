@@ -1,0 +1,146 @@
+# Overview page APIs only. Deploy: npm run deploy:overview:dev
+service: tenderflow-overview-${self:provider.stage}
+frameworkVersion: "3"
+useDotenv: true
+
+plugins:
+  - serverless-dotenv-plugin
+  - serverless-esbuild
+  - serverless-plugin-common-excludes
+
+package:
+  excludeDevDependencies: false
+  individually: true
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  lambdaHashingVersion: "20201221"
+  region: ${self:custom.regions.${self:provider.stage}}
+  stage: ${opt:stage, 'prod'}
+  environment:
+    STAGE: ${self:provider.stage}
+    WORK_ORDERS_TABLE: ${env:WORK_ORDERS_TABLE}
+    BETA_WORK_ORDERS_TABLE: ${env:BETA_WORK_ORDERS_TABLE}
+    ITEMS_TABLE: ${env:ITEMS_TABLE}
+    BETA_ITEMS_TABLE: ${env:BETA_ITEMS_TABLE}
+    PURCHASE_ORDERS_TABLE: ${env:PURCHASE_ORDERS_TABLE}
+    BETA_PURCHASE_ORDERS_TABLE: ${env:BETA_PURCHASE_ORDERS_TABLE}
+    STOCK_REQUISITION_TABLE: ${env:STOCK_REQUISITION_TABLE}
+    BETA_STOCK_REQUISITION_TABLE: ${env:BETA_STOCK_REQUISITION_TABLE}
+    STOCK_ISSUE_TABLE: ${env:STOCK_ISSUE_TABLE}
+    BETA_STOCK_ISSUE_TABLE: ${env:BETA_STOCK_ISSUE_TABLE}
+    STOCK_RETURN_TABLE: ${env:STOCK_RETURN_TABLE}
+    BETA_STOCK_RETURN_TABLE: ${env:BETA_STOCK_RETURN_TABLE}
+    ACTIONS_TABLE: ${env:ACTIONS_TABLE}
+    BETA_ACTIONS_TABLE: ${env:BETA_ACTIONS_TABLE}
+    PROFILE_TABLE: ${env:PROFILE_TABLE}
+    BETA_PROFILE_TABLE: ${env:BETA_PROFILE_TABLE}
+    VENDORS_TABLE: ${env:VENDORS_TABLE}
+    BETA_VENDORS_TABLE: ${env:BETA_VENDORS_TABLE}
+    STORE_MANAGEMENT_TABLE: ${env:STORE_MANAGEMENT_TABLE, 'tenderflow_store_management'}
+    BETA_STORE_MANAGEMENT_TABLE: ${env:BETA_STORE_MANAGEMENT_TABLE, 'beta_tenderflow_store_management'}
+    INVENTORY_DYNAMODB_REGION: ${env:INVENTORY_DYNAMODB_REGION, ''}
+    PROFILE_DYNAMODB_REGION: ${env:PROFILE_DYNAMODB_REGION, ''}
+
+  iam:
+    role:
+      statements:
+        # These functions only read.
+        - Effect: "Allow"
+          Action:
+            - "dynamodb:Query"
+          Resource: "*"
+
+custom:
+  dotenv:
+    exclude:
+      - STAGE
+  regions:
+    prod: us-east-1
+    dev: us-east-2
+  userPools:
+    prod: ${env:COGNITO_USER_POOL_ID, ''}
+    dev: ${env:BETA_COGNITO_USER_POOL_ID, ''}
+  # Every route needs a signed-in user's ID token.
+  signedIn:
+    type: COGNITO_USER_POOLS
+    authorizerId:
+      Ref: SignedInAuthorizer
+  esbuild:
+    bundle: true
+    minify: false
+    sourcemap: true
+    exclude:
+      - aws-sdk
+    target: node20
+    platform: node
+    concurrency: 10
+    packager: "npm"
+    external:
+      - '@aws-sdk/client-dynamodb'
+      - '@aws-sdk/lib-dynamodb'
+
+functions:
+  # Every number on the page
+  overviewSummary:
+    handler: modules/overview/functions/summary.main
+    timeout: 29
+    memorySize: 1024
+    events:
+      - http:
+          path: /overview/summary
+          method: get
+          cors: true
+          authorizer: ${self:custom.signedIn}
+
+  # Recent Activity panel
+  overviewActivity:
+    handler: modules/overview/functions/activity.main
+    timeout: 29
+    memorySize: 1024
+    events:
+      - http:
+          path: /overview/activity
+          method: get
+          cors: true
+          authorizer: ${self:custom.signedIn}
+
+  # Pop-up lists, 20 records at a time
+  overviewDetails:
+    handler: modules/overview/functions/details.main
+    timeout: 29
+    memorySize: 1024
+    events:
+      - http:
+          path: /overview/details
+          method: get
+          cors: true
+          authorizer: ${self:custom.signedIn}
+
+resources:
+  Resources:
+    SignedInAuthorizer:
+      Type: AWS::ApiGateway::Authorizer
+      Properties:
+        Name: tenderflow-overview-signed-in-${self:provider.stage}
+        Type: COGNITO_USER_POOLS
+        IdentitySource: method.request.header.Authorization
+        RestApiId:
+          Ref: ApiGatewayRestApi
+        ProviderARNs:
+          - Fn::Join:
+              - ""
+              - - "arn:aws:cognito-idp:${self:provider.region}:"
+                - Ref: AWS::AccountId
+                - ":userpool/${self:custom.userPools.${self:provider.stage}}"
+    # Lets the browser read the status when sign-in is rejected.
+    GatewayResponseDefault4XX:
+      Type: AWS::ApiGateway::GatewayResponse
+      Properties:
+        ResponseType: DEFAULT_4XX
+        RestApiId:
+          Ref: ApiGatewayRestApi
+        ResponseParameters:
+          gatewayresponse.header.Access-Control-Allow-Origin: "'*'"
+          gatewayresponse.header.Access-Control-Allow-Headers: "'*'"
