@@ -95,6 +95,9 @@ provider:
           Resource: "*"
 
 custom:
+  userPools:
+    prod: ${env:COGNITO_USER_POOL_ID, ''}
+    dev: ${env:BETA_COGNITO_USER_POOL_ID, ''}
   dotenv:
     # STAGE must come from `--stage` / provider.stage, not .env or .env.local
     exclude:
@@ -431,6 +434,21 @@ functions:
           method: post
           cors: true
 
+  # Audit & Logs pop-up of one work order; needs a signed-in user's ID token
+  getWorkOrderLog:
+    handler: modules/work-orders/functions/actions/work-order-log.main
+    timeout: 29
+    memorySize: 1024
+    events:
+      - http:
+          path: /work-order-log
+          method: get
+          cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId:
+              Ref: SignedInAuthorizer
+
   getAction:
     handler: modules/work-orders/functions/actions/get.main
     events:
@@ -634,3 +652,20 @@ functions:
           path: /public/echo
           method: get
           cors: true
+
+resources:
+  Resources:
+    SignedInAuthorizer:
+      Type: AWS::ApiGateway::Authorizer
+      Properties:
+        Name: tenderflow-work-orders-signed-in-${self:provider.stage}
+        Type: COGNITO_USER_POOLS
+        IdentitySource: method.request.header.Authorization
+        RestApiId:
+          Ref: ApiGatewayRestApi
+        ProviderARNs:
+          - Fn::Join:
+              - ""
+              - - "arn:aws:cognito-idp:${self:provider.region}:"
+                - Ref: AWS::AccountId
+                - ":userpool/${self:custom.userPools.${self:provider.stage}}"
