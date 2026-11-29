@@ -261,6 +261,7 @@ export const StockIssueWriteSchema = z.object({
   store_id: optionalString,
   store_name: optionalString,
   action_by: optionalString,
+  issued_by: optionalString,
   materials: jsonArray.optional(),
   cluster_id: optionalString,
   cluster_name: optionalString,

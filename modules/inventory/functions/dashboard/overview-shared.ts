@@ -204,6 +204,7 @@ export function normalizeWorkOrder(row: Record<string, unknown>) {
     location: toStringValue(row.location, 'N/A'),
     department_name: toStringValue(row.department_name ?? row.deptName, 'N/A'),
     division: toStringValue(row.division ?? row.division_name ?? row.divisionName, 'N/A'),
+    sub_division: toStringValue(pickCoalesced(row, 'sub_division')),
     status: toStringValue(pickCoalesced(row, 'status'), 'pending'),
     work_order_value: workOrderValue,
     projected_value: resolveWorkOrderProjectedValue(row),

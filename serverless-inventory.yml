@@ -642,6 +642,7 @@ functions:
 
   getOverviewStatistics:
     handler: modules/inventory/functions/dashboard/overview-statistics.main
+    timeout: 29
     events:
       - http:
           path: /overview/statistics
