@@ -2,6 +2,7 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { inventoryDocClient } from '../../dynamo-client';
 import { handleApiError } from '../../../shared/api-errors';
 import {
+  encodeNextToken,
   formatOffsetListResponse,
   HEADERS_JSON,
   matchesOperationLocation,
@@ -10,6 +11,10 @@ import {
 } from '../../../shared/list-params';
 import {
   buildSiteReconciliationReport,
+  buildWorkOrderReconciliationSummaries,
+  matchReconciliationWorkOrders,
+  type ReconciliationRecords,
+  type WorkOrderMeta,
   matchesCluster,
   listGroupFiltersForWorkOrderSite,
   listSitesForWorkOrder,
@@ -86,6 +91,95 @@ function emptyReportBody(input: {
   };
 }
 
+/** The "by work order" screen: card totals and the paged list are separate requests. */
+async function workOrderOverview(
+  view: 'stats' | 'work-orders',
+  institutionId: string,
+  records: ReconciliationRecords,
+  allWorkOrders: string[],
+  list: ReturnType<typeof parseListQuery>,
+  q: NonNullable<APIGatewayProxyEvent['queryStringParameters']>,
+): Promise<APIGatewayProxyResult> {
+  const workOrderRows = await queryAllByInstitution(
+    docClient,
+    materialReconciliationTableNames().workOrders,
+    institutionId,
+  );
+  const metaByWorkOrder = new Map<string, WorkOrderMeta>(
+    workOrderRows.map((row) => [
+      String(row.work_order_number ?? '').trim(),
+      {
+        department: String(row.department_name ?? '').trim(),
+        division: String(row.division ?? '').trim(),
+        scheme: String(row.scheme_name ?? '').trim(),
+      },
+    ]),
+  );
+
+  const matched = matchReconciliationWorkOrders(records, metaByWorkOrder, {
+    search: list.search,
+    department: String(q.department ?? '').trim() || undefined,
+    division: String(q.division ?? '').trim() || undefined,
+    workOrder: String(q.workOrder ?? q.work_order ?? '').trim() || undefined,
+    fromDate: list.fromDate,
+    toDate: list.toDate,
+  });
+
+  const offset = list.offset ?? 0;
+  const selected = view === 'stats' ? matched : matched.slice(offset, offset + list.limit);
+  const { rateByWoItem } = await loadBoqLookupForWorkOrders(
+    docClient,
+    institutionId,
+    selected.map((entry) => entry.work_order),
+  );
+  const summaries = buildWorkOrderReconciliationSummaries(selected, rateByWoItem);
+
+  if (view === 'stats') {
+    const sites = summaries.flatMap((summary) => summary.sites);
+    return {
+      statusCode: 200,
+      headers: HEADERS_JSON,
+      body: JSON.stringify({
+        stats: {
+          work_orders: summaries.length,
+          sites: sites.length,
+          challans: sites.reduce((sum, site) => sum + site.challan_count, 0),
+          returns: sites.reduce((sum, site) => sum + site.return_count, 0),
+          total_amount: Math.round(sites.reduce((sum, site) => sum + site.total_amount, 0) * 100) / 100,
+        },
+      }),
+    };
+  }
+
+  const nextOffset = offset + selected.length;
+  const hasMore = nextOffset < matched.length;
+  return {
+    statusCode: 200,
+    headers: HEADERS_JSON,
+    body: JSON.stringify({
+      items: summaries.map((summary) => ({
+        ...summary,
+        department: metaByWorkOrder.get(summary.work_order)?.department ?? '',
+        division: metaByWorkOrder.get(summary.work_order)?.division ?? '',
+        scheme: metaByWorkOrder.get(summary.work_order)?.scheme
+          || summary.sites.find((site) => site.scheme_name)?.scheme_name
+          || '',
+      })),
+      total: matched.length,
+      hasMore,
+      nextToken: hasMore ? encodeNextToken({ offset: nextOffset }) : undefined,
+      // Dropdown choices cover every work order with records, not just this page.
+      filter_options: {
+        work_orders: allWorkOrders.map((workOrder) => ({
+          work_order: workOrder,
+          department: metaByWorkOrder.get(workOrder)?.department ?? '',
+          division: metaByWorkOrder.get(workOrder)?.division ?? '',
+        })),
+      },
+    }),
+  };
+}
+
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
     const institutionId = String(event.pathParameters?.institutionId || '').trim();
@@ -138,6 +232,15 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       : returns;
 
     const allWorkOrders = listWorkOrdersFromRecords(scopedRequisitions, scopedIssues, scopedReturns);
+
+    const view = String(q.view ?? '').trim().toLowerCase();
+    if (view === 'stats' || view === 'work-orders') {
+      return await workOrderOverview(view, institutionId, {
+        requisitions: scopedRequisitions,
+        issues: scopedIssues,
+        returns: scopedReturns,
+      }, allWorkOrders, list, q);
+    }
 
     if (!workOrder) {
       return {

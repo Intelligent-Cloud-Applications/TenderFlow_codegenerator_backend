@@ -48,6 +48,7 @@ export type BuildReportFilters = {
 function tableNames() {
   const isProd = process.env.STAGE === 'prod';
   return {
+    workOrders: (isProd ? process.env.WORK_ORDERS_TABLE : process.env.BETA_WORK_ORDERS_TABLE) ?? '',
     boq: (isProd ? process.env.BOQ_ITEMS_TABLE : process.env.BETA_BOQ_ITEMS_TABLE) ?? '',
     requisitions: (isProd ? process.env.STOCK_REQUISITION_TABLE : process.env.BETA_STOCK_REQUISITION_TABLE) ?? '',
     issues: (isProd ? process.env.STOCK_ISSUE_TABLE : process.env.BETA_STOCK_ISSUE_TABLE) ?? '',
@@ -1415,4 +1416,174 @@ export function listGroupFiltersForWorkOrderSite(
     group_names: Array.from(groupNames).sort((a, b) => a.localeCompare(b)),
     group_work_order_nos: Array.from(groupWorkOrderNos).sort((a, b) => a.localeCompare(b)),
   };
+}
+
+export type SiteReconciliationSummary = {
+  site_name: string;
+  block_name: string;
+  scheme_name: string;
+  supervisor_name: string;
+  item_count: number;
+  requisition_count: number;
+  challan_count: number;
+  return_count: number;
+  total_amount: number;
+};
+
+export type WorkOrderReconciliationSummary = {
+  work_order: string;
+  sites: SiteReconciliationSummary[];
+};
+
+export type ReconciliationRecords = {
+  requisitions: Record<string, unknown>[];
+  issues: Record<string, unknown>[];
+  returns: Record<string, unknown>[];
+};
+
+export type WorkOrderMeta = {
+  department: string;
+  division: string;
+  scheme: string;
+};
+
+export type WorkOrderSummaryFilters = {
+  search?: string;
+  department?: string;
+  division?: string;
+  workOrder?: string;
+  /** YYYY-MM-DD, inclusive. Only records dated inside the range are counted. */
+  fromDate?: string;
+  toDate?: string;
+};
+
+export type MatchedWorkOrder = {
+  work_order: string;
+  site_names: string[];
+  records: ReconciliationRecords;
+};
+
+function groupByWorkOrder(rows: Record<string, unknown>[]): Map<string, Record<string, unknown>[]> {
+  const grouped = new Map<string, Record<string, unknown>[]>();
+  for (const row of rows) {
+    const workOrder = readWorkOrder(row);
+    if (!workOrder) continue;
+    const bucket = grouped.get(workOrder);
+    if (bucket) bucket.push(row);
+    else grouped.set(workOrder, [row]);
+  }
+  return grouped;
+}
+
+function filterByDate(
+  rows: Record<string, unknown>[],
+  readDate: (row: Record<string, unknown>) => string,
+  fromDate?: string,
+  toDate?: string,
+): Record<string, unknown>[] {
+  if (!fromDate && !toDate) return rows;
+  return rows.filter((row) => {
+    const date = normalizeCalendarDateKey(readDate(row));
+    if (!date) return false;
+    return (!fromDate || date >= fromDate) && (!toDate || date <= toDate);
+  });
+}
+
+function sitesMatchingSearch(siteNames: string[], rows: Record<string, unknown>[], search: string): string[] {
+  const matched = new Set<string>();
+  for (const row of rows) {
+    const text = [
+      readSite(row),
+      row.block_name ?? row.blockName,
+      row.supervisor_name ?? row.supervisorName,
+    ];
+    if (text.some((value) => normalizeText(value).includes(search))) {
+      matched.add(normalizeText(readSite(row)));
+    }
+  }
+  return siteNames.filter((name) => matched.has(normalizeText(name)));
+}
+
+/** Applies the list filters without doing any per-site totalling, so paging stays cheap. */
+export function matchReconciliationWorkOrders(
+  records: ReconciliationRecords,
+  metaByWorkOrder: Map<string, WorkOrderMeta>,
+  filters: WorkOrderSummaryFilters,
+): MatchedWorkOrder[] {
+  const { fromDate, toDate } = filters;
+  const requisitionsByWo = groupByWorkOrder(
+    filterByDate(records.requisitions, readRequisitionDate, fromDate, toDate),
+  );
+  const issuesByWo = groupByWorkOrder(filterByDate(records.issues, readIssueDate, fromDate, toDate));
+  const returnsByWo = groupByWorkOrder(filterByDate(records.returns, readReturnDate, fromDate, toDate));
+  const search = normalizeText(filters.search);
+
+  const workOrders = [...new Set([
+    ...requisitionsByWo.keys(),
+    ...issuesByWo.keys(),
+    ...returnsByWo.keys(),
+  ])].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+  return workOrders.flatMap((workOrder) => {
+    const meta = metaByWorkOrder.get(workOrder);
+    if (filters.workOrder && workOrder !== filters.workOrder) return [];
+    if (filters.department && normalizeText(meta?.department) !== normalizeText(filters.department)) return [];
+    if (filters.division && normalizeText(meta?.division) !== normalizeText(filters.division)) return [];
+
+    const scoped: ReconciliationRecords = {
+      requisitions: requisitionsByWo.get(workOrder) ?? [],
+      issues: issuesByWo.get(workOrder) ?? [],
+      returns: returnsByWo.get(workOrder) ?? [],
+    };
+    let siteNames = listSitesForWorkOrder(workOrder, scoped.requisitions, scoped.issues, scoped.returns);
+
+    if (search && ![workOrder, meta?.scheme].some((value) => normalizeText(value).includes(search))) {
+      siteNames = sitesMatchingSearch(
+        siteNames,
+        [...scoped.requisitions, ...scoped.issues, ...scoped.returns],
+        search,
+      );
+      if (siteNames.length === 0) return [];
+    }
+
+    return [{ work_order: workOrder, site_names: siteNames, records: scoped }];
+  });
+}
+
+/** Per-site totals for the work orders passed in. */
+export function buildWorkOrderReconciliationSummaries(
+  matched: MatchedWorkOrder[],
+  boqRateByWoItem: Map<string, number>,
+): WorkOrderReconciliationSummary[] {
+  return matched.map(({ work_order: workOrder, site_names: siteNames, records }) => {
+    const sites = siteNames.map((siteName) => {
+      const report = buildSiteReconciliationReport({
+        siteName,
+        workOrder,
+        ...records,
+        // Empty on purpose: only materials with site activity are counted, not every BOQ line.
+        boqQtyByWoItem: new Map(),
+        boqMetaByWoItem: new Map(),
+        boqRateByWoItem,
+      });
+      // Report columns group returns by date, so return records are counted separately.
+      const returnCount = records.returns.filter(
+        (ret) => matchesSite(ret, siteName) && isReturnedStatus(ret.status),
+      ).length;
+
+      return {
+        site_name: siteName,
+        block_name: report.meta.block_name,
+        scheme_name: report.meta.scheme_name,
+        supervisor_name: report.meta.supervisor_name,
+        item_count: report.items.length,
+        requisition_count: report.requisitions.length,
+        challan_count: report.challans.length,
+        return_count: returnCount,
+        total_amount: roundQty(report.items.reduce((sum, row) => sum + row.total_amount, 0)),
+      };
+    });
+
+    return { work_order: workOrder, sites };
+  });
 }
