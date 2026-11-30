@@ -101,6 +101,11 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       delete updateData.item_name;
     }
 
+    // Profiles hold the number under both names and clients read `phoneNumber` first.
+    if (updateData.phone_number !== undefined) {
+      updateData.phoneNumber = updateData.phone_number;
+    }
+
     if (updateData.allowed_locations !== undefined) {
       updateData.allowedLocations = updateData.allowed_locations;
     }

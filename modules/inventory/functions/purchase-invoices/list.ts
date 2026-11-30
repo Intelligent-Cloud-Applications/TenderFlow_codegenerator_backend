@@ -1,5 +1,5 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
-import { QueryCommand } from '@aws-sdk/lib-dynamodb';
+import { BatchGetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
 import {
   ACTION_TYPE_INDEX_NAME,
@@ -21,6 +21,12 @@ const docClient = inventoryDocClient;
 const ACTIONS_TABLE = process.env.STAGE === 'prod'
   ? process.env.ACTIONS_TABLE
   : process.env.BETA_ACTIONS_TABLE;
+
+const ITEMS_TABLE = process.env.STAGE === 'prod'
+  ? process.env.ITEMS_TABLE
+  : process.env.BETA_ITEMS_TABLE;
+
+const BATCH_GET_KEYS = 100;
 
 type PurchaseLine = PurchaseLineTax & {
   item_id: string;
@@ -467,10 +473,92 @@ function matchesInvoiceFilters(
   return true;
 }
 
+async function loadItemNames(institutionId: string, itemIds: string[]): Promise<Map<string, string>> {
+  const names = new Map<string, string>();
+  if (!ITEMS_TABLE) return names;
+
+  for (let i = 0; i < itemIds.length; i += BATCH_GET_KEYS) {
+    let keys: Record<string, unknown>[] | undefined = itemIds
+      .slice(i, i + BATCH_GET_KEYS)
+      .map((item_id) => ({ institutionId, item_id }));
+    // DynamoDB can return part of a batch; ask again for the rest.
+    for (let attempt = 0; keys?.length && attempt < 5; attempt += 1) {
+      const res: { Responses?: Record<string, Record<string, unknown>[]>; UnprocessedKeys?: Record<string, { Keys?: Record<string, unknown>[] }> } =
+        await docClient.send(new BatchGetCommand({ RequestItems: { [ITEMS_TABLE]: { Keys: keys } } }));
+      for (const row of res.Responses?.[ITEMS_TABLE] ?? []) {
+        names.set(String(row.item_id ?? ''), String(row.item_name ?? ''));
+      }
+      keys = res.UnprocessedKeys?.[ITEMS_TABLE]?.Keys;
+    }
+  }
+
+  return names;
+}
+
+/** Invoices with a line whose item name, item id or group name contains the text. */
+async function filterByItemText(
+  institutionId: string,
+  invoices: PurchaseInvoice[],
+  text: string,
+): Promise<PurchaseInvoice[]> {
+  const wanted = text.toLowerCase();
+  const itemIds = Array.from(new Set(invoices.flatMap((inv) => inv.items.map((line) => line.item_id))));
+  const names = await loadItemNames(institutionId, itemIds);
+
+  return invoices.filter((invoice) => invoice.items.some((line) =>
+    [line.item_id, line.group_name, names.get(line.item_id)]
+      .some((value) => String(value ?? '').toLowerCase().includes(wanted)),
+  ));
+}
+
+function matchesKeyword(invoice: PurchaseInvoice, keyword: string): boolean {
+  const wanted = keyword.toLowerCase();
+  return [invoice.invoice_number, invoice.gst_number, invoice.vendor_name, invoice.contact_number]
+    .some((value) => String(value ?? '').toLowerCase().includes(wanted));
+}
+
+type InvoiceTotals = { key: string; count: number; qty: number; value: number };
+
+function addToTotals(map: Map<string, InvoiceTotals>, key: string, qty: number, value: number): void {
+  const row = map.get(key) ?? { key, count: 0, qty: 0, value: 0 };
+  row.count += 1;
+  row.qty += qty;
+  row.value = roundMoney(row.value + value);
+  map.set(key, row);
+}
+
+/** Card totals and the date-wise / vendor-wise breakdowns for every matching invoice. */
+function buildInvoiceStats(invoices: PurchaseInvoice[]) {
+  const byDate = new Map<string, InvoiceTotals>();
+  const byVendor = new Map<string, InvoiceTotals>();
+  let totalQty = 0;
+  let billValue = 0;
+
+  for (const invoice of invoices) {
+    const bill = invoice.total_amount + invoice.total_tax_amount;
+    totalQty += invoice.total_qty;
+    billValue += bill;
+    const dateKey = toIstDateKey(invoice.receive_date) || toIstDateKey(invoice.invoice_date) || '-';
+    addToTotals(byDate, dateKey, invoice.total_qty, bill);
+    addToTotals(byVendor, invoice.vendor_name || 'Unknown', invoice.total_qty, bill);
+  }
+
+  return {
+    invoices: invoices.length,
+    total_qty: totalQty,
+    bill_value: roundMoney(billValue),
+    vendors: byVendor.size,
+    by_date: Array.from(byDate.values()).sort((a, b) => b.key.localeCompare(a.key)),
+    by_vendor: Array.from(byVendor.values()).sort((a, b) => a.key.localeCompare(b.key)),
+  };
+}
+
 /**
  * GET /purchase-invoices/{institutionId}?limit=50&nextToken=...
  *
  * Returns purchase invoices grouped from purchase_entry actions, latest invoice date first.
+ * keyword matches invoice number, GSTIN, vendor or phone; itemText matches item or group names.
+ * view=stats returns totals for all matching invoices instead of a page.
  */
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
@@ -509,6 +597,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const itemFilter = readQueryFilter(q, 'item', 'itemName', 'item_name');
     const invoiceNumberFilter = readQueryFilter(q, 'invoiceNumber', 'invoice_number', 'invoice');
     const entryDateFilter = readQueryFilter(q, 'entryDate', 'date');
+    const keywordFilter = readQueryFilter(q, 'keyword');
+    const itemTextFilter = readQueryFilter(q, 'itemText');
 
     const locFilter = loc ? buildOperationLocationFilter(loc) : undefined;
 
@@ -531,7 +621,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const grouped = groupActionsIntoInvoices(actions).sort(compareInvoices);
 
-    const filtered = grouped.filter((invoice) =>
+    let filtered = grouped.filter((invoice) =>
       matchesInvoiceFilters(invoice, {
         vendor: vendorFilter,
         itemQuery: itemFilter,
@@ -542,6 +632,21 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         search: list.search,
       }),
     );
+
+    if (keywordFilter) {
+      filtered = filtered.filter((invoice) => matchesKeyword(invoice, keywordFilter));
+    }
+    if (itemTextFilter) {
+      filtered = await filterByItemText(institutionId, filtered, itemTextFilter);
+    }
+
+    if (q.view === 'stats') {
+      return {
+        statusCode: 200,
+        headers: HEADERS_JSON,
+        body: JSON.stringify({ stats: buildInvoiceStats(filtered) }),
+      };
+    }
 
     const vendorOptions = Array.from(
       new Set(grouped.map((inv) => inv.vendor_name).filter(Boolean)),

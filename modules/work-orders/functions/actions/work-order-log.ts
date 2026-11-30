@@ -15,11 +15,11 @@ const TABLE_NAME = resolveWorkOrdersTable(process.env.ACTIONS_TABLE, process.env
 /** `action_details` can hold whole documents, so only the fields used here are read. */
 const NESTED_FIELDS = [
   'work_order_number', 'workOrderNo', 'linked_work_order', 'challan_id', 'challan_no',
-  'action_by', 'actionBy', 'user', 'by',
+  'action_by', 'actionBy', 'user', 'by', 'po_number', 'remarks', 'description',
 ];
 const TOP_FIELDS = [
   'action_id', 'action_type', 'details', 'created_at', 'action_by', 'actionBy',
-  'work_order_number', 'woNumber', 'source_id', 'challan_id',
+  'work_order_number', 'woNumber', 'source_id', 'challan_id', 'user_name', 'cognitoId', 'cognito_id',
 ];
 
 function projection() {
@@ -37,7 +37,7 @@ function projection() {
   return { ProjectionExpression: paths.join(', '), ExpressionAttributeNames: names };
 }
 
-async function readActions(institutionId: string): Promise<Row[]> {
+export async function readActions(institutionId: string): Promise<Row[]> {
   const rows: Row[] = [];
   let key: Row | undefined;
   do {

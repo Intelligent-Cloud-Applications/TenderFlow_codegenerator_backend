@@ -449,6 +449,36 @@ functions:
             authorizerId:
               Ref: SignedInAuthorizer
 
+  # One person's activity, 30 at a time; needs a signed-in user's ID token
+  getStaffLogs:
+    handler: modules/work-orders/functions/actions/staff-logs.main
+    timeout: 29
+    memorySize: 1024
+    events:
+      - http:
+          path: /logs/staff
+          method: get
+          cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId:
+              Ref: SignedInAuthorizer
+
+  # One work order's activity, 30 at a time; needs a signed-in user's ID token
+  getWorkOrderLogs:
+    handler: modules/work-orders/functions/actions/work-order-logs.main
+    timeout: 29
+    memorySize: 1024
+    events:
+      - http:
+          path: /logs/work-order
+          method: get
+          cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId:
+              Ref: SignedInAuthorizer
+
   getAction:
     handler: modules/work-orders/functions/actions/get.main
     events:
