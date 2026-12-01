@@ -591,6 +591,25 @@ functions:
           method: post
           cors: true
 
+  # TATA gate pass receipt (inward stock from a store delivery voucher)
+  createTataReceipt:
+    handler: modules/inventory/functions/tata-receipts/create.main
+    timeout: 29
+    events:
+      - http:
+          path: /tata-receipts
+          method: post
+          cors: true
+
+  getTataReceipts:
+    handler: modules/inventory/functions/tata-receipts/list.main
+    timeout: 29
+    events:
+      - http:
+          path: /tata-receipts/{institutionId}
+          method: get
+          cors: true
+
   getPurchaseInvoices:
     handler: modules/inventory/functions/purchase-invoices/list.main
     timeout: 29

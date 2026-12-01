@@ -45,7 +45,7 @@ type PurchaseLineInput = PurchaseLineTax & {
   group_amount?: number;
 };
 
-function resolveWarehouseStockField(warehouseId: string): 'bhubaneshwar' | 'bhwanipatna' {
+export function resolveWarehouseStockField(warehouseId: string): 'bhubaneshwar' | 'bhwanipatna' {
   const n = String(warehouseId ?? '').trim().toLowerCase();
   if (
     n === 'bwp1'
@@ -200,7 +200,7 @@ function parsePurchaseLines(raw: unknown): PurchaseLineInput[] | { error: string
   return lines;
 }
 
-async function batchGetItems(
+export async function batchGetItems(
   institutionId: string,
   itemIds: string[],
 ): Promise<Map<string, Record<string, unknown>>> {
@@ -244,7 +244,7 @@ async function batchGetItems(
   return out;
 }
 
-async function runStockUpdateBatches(
+export async function runStockUpdateBatches(
   updates: NonNullable<TransactWriteCommandInput['TransactItems']>,
 ): Promise<void> {
   for (let i = 0; i < updates.length; i += MAX_STOCK_UPDATES_PER_TRANSACT) {

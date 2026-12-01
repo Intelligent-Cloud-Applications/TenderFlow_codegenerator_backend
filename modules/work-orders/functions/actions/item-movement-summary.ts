@@ -47,6 +47,7 @@ const MOVEMENT_TYPES = [
   'adjustment_in',
   'adjustment_out',
   'purchase_entry',
+  'tata_receipt',
   'stock_entry',
 ] as const;
 
@@ -475,6 +476,7 @@ function getQuantity(actionType: string, row: Record<string, unknown>): number {
     case 'adjustment_out':
       return Number(pickCoalesced(d, 'adjusted_qty') ?? pickCoalesced(d, 'quantity') ?? pickCoalesced(row, 'quantity') ?? 0) || fallbackQty;
     case 'purchase_entry':
+    case 'tata_receipt':
       return (
         Number(
           pickCoalesced(d, 'adjusted_qty') ??
@@ -527,6 +529,7 @@ function getMovementDirection(
       return fallbackFlow ?? 'inward';
     case 'adjustment_in':
     case 'purchase_entry':
+    case 'tata_receipt':
       return fallbackFlow ?? 'inward';
     case 'stock_entry':
       return fallbackFlow ?? 'inward';

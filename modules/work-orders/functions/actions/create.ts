@@ -10,6 +10,7 @@ const TABLE_NAME = resolveWorkOrdersTable(process.env.ACTIONS_TABLE, process.env
 
 const ALLOWED_ACTION_TYPES = [
   "purchase_entry",
+  "tata_receipt",
   "stock_entry",
   'create_WO',
   'verify_WO',
