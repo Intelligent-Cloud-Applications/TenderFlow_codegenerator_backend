@@ -207,6 +207,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const q = event.queryStringParameters ?? {};
     const workOrder = String(q.workOrder ?? q.work_order ?? '').trim() || undefined;
     const siteName = String(q.site ?? q.site_name ?? q.siteName ?? '').trim() || undefined;
+    // allSites=true combines every site of the work order into one row per item.
+    const allSites = ['1', 'true', 'yes'].includes(String(q.allSites ?? q.all_sites ?? '').trim().toLowerCase());
     const groupName = String(q.groupName ?? q.group_name ?? '').trim() || undefined;
     const groupWorkOrderNo = String(
       q.groupWorkOrderNo ?? q.group_work_order_no ?? q.groupWorkOrder ?? '',
@@ -274,7 +276,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       clusterReturns,
     );
 
-    if (!siteName) {
+    if (!siteName && !allSites) {
       return {
         statusCode: 200,
         headers: HEADERS_JSON,
@@ -292,7 +294,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const groupFilters = listGroupFiltersForWorkOrderSite(
       workOrder,
-      siteName,
+      siteName ?? '',
       clusterRequisitions,
       clusterIssues,
       clusterReturns,
@@ -305,7 +307,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     );
 
     const siteReport = buildSiteReconciliationReport({
-      siteName,
+      siteName: siteName ?? '',
       workOrder,
       clusterId,
       clusterName,
@@ -351,7 +353,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
           group_work_order_nos: groupFilters.group_work_order_nos,
         },
         filters: {
-          site_name: siteName,
+          ...(siteName ? { site_name: siteName } : { all_sites: true }),
           work_order: workOrder,
           ...(clusterId ? { cluster_id: clusterId } : {}),
           ...(clusterName ? { cluster_name: clusterName } : {}),

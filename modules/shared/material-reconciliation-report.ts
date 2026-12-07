@@ -972,7 +972,7 @@ export function buildSiteReconciliationReport(input: {
 
   const scopedIssues = input.issues.filter((issue) => {
     if (isDraftStatus(issue.status) || isCancelledStatus(issue.status)) return false;
-    if (!matchesSite(issue, siteName)) return false;
+    if (siteName && !matchesSite(issue, siteName)) return false;
     if (!matchesWorkOrder(issue, workOrderFilter || undefined)) return false;
     if (!matchesCluster(issue, clusterId, clusterName, input.requisitions)) return false;
     if (!matchesGroupName(issue, groupNameFilter || undefined)) return false;
@@ -982,7 +982,7 @@ export function buildSiteReconciliationReport(input: {
 
   const scopedReturns = input.returns.filter((ret) => {
     if (isDraftStatus(ret.status) || isCancelledStatus(ret.status)) return false;
-    if (!matchesSite(ret, siteName)) return false;
+    if (siteName && !matchesSite(ret, siteName)) return false;
     if (!matchesWorkOrder(ret, workOrderFilter || undefined)) return false;
     if (!matchesCluster(ret, clusterId, clusterName, input.requisitions)) return false;
     if (!matchesGroupName(ret, groupNameFilter || undefined)) return false;
@@ -992,7 +992,7 @@ export function buildSiteReconciliationReport(input: {
 
   const scopedRequisitions = input.requisitions.filter((req) => {
     if (isDraftStatus(req.status) || isCancelledStatus(req.status)) return false;
-    if (!matchesSite(req, siteName)) return false;
+    if (siteName && !matchesSite(req, siteName)) return false;
     if (!matchesWorkOrder(req, workOrderFilter || undefined)) return false;
     if (!matchesCluster(req, clusterId, clusterName, input.requisitions)) return false;
     if (!matchesGroupName(req, groupNameFilter || undefined)) return false;
@@ -1317,13 +1317,14 @@ export function buildSiteReconciliationReport(input: {
 
   return {
     meta: {
-      site_name: siteName,
+      site_name: siteName || 'All sites',
       work_order: resolvedWorkOrder,
       cluster_name: clusterName || '',
-      block_name: blockName,
+      // Block and supervisor differ by site, so they are left blank for the combined view.
+      block_name: siteName ? blockName : '',
       scheme_name: schemeName,
       group_name: groupName,
-      supervisor_name: supervisorName,
+      supervisor_name: siteName ? supervisorName : '',
       latest_return_date: latestReturnDate,
       show_boq_qty: Boolean(workOrderFilter),
     },
@@ -1403,7 +1404,7 @@ export function listGroupFiltersForWorkOrderSite(
   for (const row of [...requisitions, ...issues, ...returns]) {
     if (isDraftStatus(row.status) || isCancelledStatus(row.status)) continue;
     if (!matchesWorkOrder(row, workOrder)) continue;
-    if (!matchesSite(row, siteName)) continue;
+    if (siteName && !matchesSite(row, siteName)) continue;
 
     const groupName = readGroupName(row);
     if (groupName && groupName !== '—') groupNames.add(groupName);
