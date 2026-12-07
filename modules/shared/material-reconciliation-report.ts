@@ -548,18 +548,22 @@ export { tableNames as materialReconciliationTableNames };
 export type SiteReconciliationChallan = {
   challan_id: string;
   challan_no: string;
+  /** Site the document belongs to (shown in the combined all-sites view). */
+  site_name?: string;
   date: string;
 };
 
 export type SiteReconciliationReturn = {
   return_id: string;
   return_no: string;
+  site_name?: string;
   date: string;
 };
 
 export type SiteReconciliationRequisition = {
   requisition_id: string;
   requisition_no: string;
+  site_name?: string;
   date: string;
 };
 
@@ -1020,6 +1024,7 @@ export function buildSiteReconciliationReport(input: {
       challanMap.set(challanId, {
         challan_id: challanId,
         challan_no: readChallanNo(issue),
+        site_name: readSite(issue),
         date,
       });
       return;
@@ -1048,6 +1053,7 @@ export function buildSiteReconciliationReport(input: {
       returnMap.set(columnKey, {
         return_id: columnKey,
         return_no: returnNo,
+        site_name: readSite(ret),
         date,
       });
       return;
@@ -1175,6 +1181,7 @@ export function buildSiteReconciliationReport(input: {
       requisitionMap.set(requisitionId, {
         requisition_id: requisitionId,
         requisition_no: readRequisitionNo(req),
+        site_name: readSite(req),
         date,
       });
       return;
