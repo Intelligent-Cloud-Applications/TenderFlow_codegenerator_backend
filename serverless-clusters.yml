@@ -261,6 +261,15 @@ functions:
           method: get
           cors: true
 
+  getWorkOrderListTotals:
+    handler: modules/clusters/functions/billing/wo-totals.main
+    timeout: 29
+    events:
+      - http:
+          path: /clusters/wo-totals
+          method: get
+          cors: true
+
   # ─── Documents ───────────────────────────────────────────────
   createClusterDocumentUploadUrl:
     handler: modules/clusters/functions/documents/upload-url.main
