@@ -22,6 +22,8 @@ provider:
     STAGE: ${self:provider.stage}
     WORK_ORDERS_TABLE: ${env:WORK_ORDERS_TABLE}
     BETA_WORK_ORDERS_TABLE: ${env:BETA_WORK_ORDERS_TABLE}
+    WO_BILLS_TABLE: ${env:WO_BILLS_TABLE, 'tenderflow_wo_bills'}
+    BETA_WO_BILLS_TABLE: ${env:BETA_WO_BILLS_TABLE, 'beta_tenderflow_wo_bills'}
     ITEMS_TABLE: ${env:ITEMS_TABLE}
     BETA_ITEMS_TABLE: ${env:BETA_ITEMS_TABLE}
     PURCHASE_ORDERS_TABLE: ${env:PURCHASE_ORDERS_TABLE}

@@ -55,6 +55,8 @@ const text = (...values: unknown[]): string => {
 };
 
 /** Reads every row of one institution, fetching only `fields`. */
+const WO_BILLS_TABLE = process.env.STAGE === 'prod' ? process.env.WO_BILLS_TABLE : process.env.BETA_WO_BILLS_TABLE;
+
 async function readAll(
   client: DynamoDBDocumentClient,
   table: string | undefined,
@@ -125,7 +127,22 @@ export function createDatasets(institutionId: string, loc: string) {
   const inventory = (table: string | undefined, fields: string[]) =>
     readAll(inventoryDocClient, table, institutionId, fields);
 
-  const workOrders = () => once('work-orders', async () => newestFirst((await inventory(WORK_ORDERS_TABLE, [
+  /** Saved RA / final bills per work order (drafts left out); these replace the older billing_amount field. */
+  const billedByBills = () => once('bills', async () => {
+    const map = new Map<string, number>();
+    if (!WO_BILLS_TABLE) return map;
+    const rows = await inventory(WO_BILLS_TABLE, ['bill_id', 'work_order_number', 'status', 'net_payable']).catch(() => [] as Row[]);
+    for (const row of rows) {
+      if (!text(row.bill_id).startsWith('BILL') || text(row.status) === 'draft') continue;
+      const wo = text(row.work_order_number);
+      map.set(wo, (map.get(wo) ?? 0) + toNumber(row.net_payable));
+    }
+    return map;
+  });
+
+  const workOrders = () => once('work-orders', async () => {
+    const bills = await billedByBills();
+    return newestFirst((await inventory(WORK_ORDERS_TABLE, [
     'work_order_number', 'wo_date', 'department_name', 'division', 'sub_division', 'status', 'is_draft',
     'work_order_value', 'gross_value', 'cgst', 'sgst', 'is_gst_included', 'billing_amount', 'created_at',
     ...LOCATION_FIELDS,
@@ -134,7 +151,9 @@ export function createDatasets(institutionId: string, loc: string) {
     .filter((row) => matchesOperationLocation(row, loc) && !isDraft(row) && text(row.work_order_number))
     .map((row) => {
       const verified = isVerifiedWorkOrderStatus(row.status);
-      const billingAmount = toNumber(row.billing_amount);
+      const billingAmount = bills.has(text(row.work_order_number))
+        ? Math.round((bills.get(text(row.work_order_number)) ?? 0) * 100) / 100
+        : toNumber(row.billing_amount);
       const stage = verified ? resolveCompletionBucket(row.status) : null;
       const groups: string[] = [
         verified ? 'verified' : isPendingNotVerifiedStatus(row.status) ? 'pending' : 'other',
@@ -153,7 +172,8 @@ export function createDatasets(institutionId: string, loc: string) {
         value: resolveWorkOrderProjectedValue(row),
         billingAmount,
       };
-    })));
+    }));
+  });
 
   const items = () => once('items', async () => (await inventory(ITEMS_TABLE, [
     'item_id', 'item_name', 'unit', 'location', 'locations', 'bhubaneshwar', 'bhwanipatna',
