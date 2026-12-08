@@ -93,9 +93,16 @@ export const BillingSchema = z.object({
 const money = z.number().finite().min(0).max(1e12);
 
 export const BillLineSchema = z.object({
+  /** Cluster the qty belongs to; empty for a work order without clusters. */
+  cluster_id: optional(120),
   boq_id: required(120),
   qty_upto_date: quantity,
   remarks: optional(300),
+  /** Extra items outside the BOQ (boq_id starts with "EXTRA-") carry their own details. */
+  description: optional(500),
+  unit: optional(40),
+  rate: z.number().finite().min(0).max(1e12).optional(),
+  group: optional(120),
 });
 
 export const BillChargeSchema = z.object({
@@ -105,6 +112,8 @@ export const BillChargeSchema = z.object({
 
 export const BillHeaderSchema = z.object({
   is_final: z.boolean().optional(),
+  /** A draft is saved but not yet counted as billed. */
+  status: z.enum(['draft', 'submitted']).optional(),
   bill_date: isoDate,
   division: optional(160),
   sub_division: optional(160),
@@ -122,12 +131,14 @@ export const BillHeaderSchema = z.object({
   rebate_percent: z.number().finite().min(0).max(100).optional(),
   charges: z.array(BillChargeSchema).max(20).optional(),
   remarks: optional(2000),
-  lines: z.array(BillLineSchema).min(1).max(1000),
+  lines: z.array(BillLineSchema).min(1).max(5000),
 });
 
 export const CreateBillSchema = BillHeaderSchema.extend({
   institutionId: required(120),
   work_order_number: required(120),
+  /** One or more clusters this bill covers. Required when the work order has clusters. */
+  cluster_ids: z.array(required(120)).max(500).optional(),
 });
 
 export const UpdateBillSchema = BillHeaderSchema.extend({

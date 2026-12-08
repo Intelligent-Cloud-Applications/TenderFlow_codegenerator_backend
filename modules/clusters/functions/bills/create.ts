@@ -1,6 +1,7 @@
 import { TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
 import { requireManage, resolveActor } from '../../lib/auth';
-import { computeBill, listBillRows, seqMarkerId, toApiBill } from '../../lib/bills';
+import { computeBill, finalizedScopes, listBillRows, seqMarkerId, toApiBill, isExtraLineId } from '../../lib/bills';
+import { resolveBillClusters } from '../../lib/bill-scope';
 import { docClient, TABLES } from '../../lib/config';
 import { handler, HttpError, ok, parse, parseBody } from '../../lib/http';
 import { newId } from '../../lib/keys';
@@ -8,7 +9,7 @@ import { audit } from '../../lib/repo';
 import { CreateBillSchema } from '../../lib/schemas';
 import { getBoqItems, getWorkOrder } from '../../lib/work-order';
 
-/** POST /bills — next running (RA) or final bill for a work order. */
+/** POST /bills — next RA / final bill of a work order, for one or many of its clusters (or the whole WO). */
 export const main = handler('bills/create', async (event) => {
   const input = parse(CreateBillSchema, parseBody(event));
   const { institutionId, work_order_number: workOrderNumber } = input;
@@ -16,13 +17,20 @@ export const main = handler('bills/create', async (event) => {
   requireManage(actor);
 
   await getWorkOrder(institutionId, workOrderNumber);
-  const existing = await listBillRows(institutionId, workOrderNumber);
-  const previous = existing[existing.length - 1];
-  if (previous?.is_final) throw new HttpError(409, 'A final bill already exists for this work order');
+  const clusters = await resolveBillClusters(institutionId, workOrderNumber, input.cluster_ids ?? []);
+  const bills = await listBillRows(institutionId, workOrderNumber);
 
-  const boq = await getBoqItems(institutionId, workOrderNumber, input.lines.map((l) => l.boq_id));
-  const body = computeBill(input, boq, previous);
-  const seq = (Number(previous?.bill_seq) || 0) + 1;
+  const closed = finalizedScopes(bills);
+  const closedNames = (clusters.size ? [...clusters.keys()] : ['']).filter((k) => closed.has(k));
+  if (closedNames.length) {
+    const names = closedNames.map((k) => clusters.get(k)?.name || 'this work order').slice(0, 5).join(', ');
+    throw new HttpError(409, `A final bill already exists for ${names}`);
+  }
+
+  const seq = (Number(bills[bills.length - 1]?.bill_seq) || 0) + 1;
+  const boq = await getBoqItems(institutionId, workOrderNumber, input.lines.map((l) => l.boq_id).filter((id) => !isExtraLineId(id)));
+  const { cluster_ids: _c, ...header } = input;
+  const body = computeBill(header, boq, bills, seq, clusters);
   const now = new Date().toISOString();
   const bill = {
     institutionId,
@@ -59,9 +67,13 @@ export const main = handler('bills/create', async (event) => {
     throw error;
   }
 
-  await audit(institutionId, actor, 'create_WorkOrderBill', workOrderNumber, `Bill ${seq}${body.is_final ? ' (final)' : ''} created for ${body.grand_total}`, {
-    bill_id: bill.bill_id,
-    grand_total: body.grand_total,
-  });
+  await audit(
+    institutionId,
+    actor,
+    'create_WorkOrderBill',
+    workOrderNumber,
+    `Bill RA-${seq}${body.is_final ? ' (final)' : ''} for ${clusters.size ? `${clusters.size} cluster(s)` : 'the work order'}: ${body.net_payable}`,
+    { bill_id: bill.bill_id, cluster_ids: body.cluster_ids, grand_total: body.grand_total, net_payable: body.net_payable },
+  );
   return ok({ bill: toApiBill(bill) }, 201);
 });

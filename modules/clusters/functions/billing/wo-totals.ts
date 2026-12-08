@@ -27,7 +27,7 @@ function isListedStatus(status: unknown): boolean {
 /**
  * GET /clusters/wo-totals?institutionId[&department&division&loc]
  * Totals for the work order list: WO value, gross value and billing value.
- * Billing per work order = its latest RA/final bill, else the sum of its cluster bills, else the billing amount entered on the work order.
+ * Billing per work order = sum of its RA/final bills' payable amounts, else the sum of its cluster bills, else the billing amount entered on the work order.
  */
 export const main = handler('clusters/wo-totals', async (event) => {
   const institutionId = requireQuery(event, 'institutionId');
@@ -50,9 +50,13 @@ export const main = handler('clusters/wo-totals', async (event) => {
     TABLES.bills ? listBillRows(institutionId).catch(() => []) : Promise.resolve([]),
   ]);
 
-  // Latest RA / final bill per work order (bills are sorted by bill_seq).
+  // Per work order: sum of what each RA / final bill pays (bills can cover one or many clusters).
   const billedByBills = new Map<string, number>();
-  for (const bill of bills) billedByBills.set(String(bill.work_order_number ?? '').trim(), Number(bill.grand_total) || 0);
+  for (const bill of bills) {
+    if (bill.status === 'draft') continue;
+    const wo = String(bill.work_order_number ?? '').trim();
+    billedByBills.set(wo, roundMoney((billedByBills.get(wo) ?? 0) + (Number(bill.net_payable) || 0)));
+  }
 
   const clusterBilled = new Map<string, number>();
   for (const row of summaries) {
