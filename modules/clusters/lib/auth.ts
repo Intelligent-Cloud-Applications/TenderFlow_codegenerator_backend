@@ -14,7 +14,7 @@ export interface Actor {
 }
 
 /** Mirrors the frontend `hasAccess("cluster_management")` aliases. */
-const CLUSTER_ACCESS_KEYS = new Set(['*', 'cluster_management', 'work_order_list', 'work_order']);
+const CLUSTER_ACCESS_KEYS = new Set(['*', 'cluster_management', 'billing', 'work_order_list', 'work_order']);
 
 async function resolveCognitoId(event: APIGatewayProxyEvent): Promise<string | undefined> {
   const rc = event.requestContext as unknown as { identity?: { cognitoIdentityId?: string | null } };

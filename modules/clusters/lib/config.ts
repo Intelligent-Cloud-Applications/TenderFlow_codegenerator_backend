@@ -39,6 +39,9 @@ export const TABLES = {
   get summaries() {
     return pick(process.env.CLUSTER_WO_SUMMARY_TABLE, process.env.BETA_CLUSTER_WO_SUMMARY_TABLE);
   },
+  get bills() {
+    return pick(process.env.WO_BILLS_TABLE, process.env.BETA_WO_BILLS_TABLE);
+  },
   get workOrders() {
     return pick(process.env.WORK_ORDERS_TABLE, process.env.BETA_WORK_ORDERS_TABLE);
   },

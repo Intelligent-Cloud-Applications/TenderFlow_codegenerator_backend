@@ -3,6 +3,7 @@ import { TABLES } from '../../lib/config';
 import { handler, ok, queryParam, requireQuery } from '../../lib/http';
 import { fromPaise, roundMoney } from '../../lib/money';
 import { queryAll } from '../../lib/repo';
+import { listBillRows } from '../../lib/bills';
 import { pickCoalesced } from '../../../shared/field-schema';
 import { divisionsMatch, equalsStageLabel, resolveWorkOrderDepartment, resolveWorkOrderDivision } from '../../../shared/stage-labels';
 import { isDivisionSheetRecord } from '../../../shared/division-sheet';
@@ -26,7 +27,7 @@ function isListedStatus(status: unknown): boolean {
 /**
  * GET /clusters/wo-totals?institutionId[&department&division&loc]
  * Totals for the work order list: WO value, gross value and billing value.
- * Billing per work order = sum of its cluster bills, else the billing amount entered on the work order.
+ * Billing per work order = its latest RA/final bill, else the sum of its cluster bills, else the billing amount entered on the work order.
  */
 export const main = handler('clusters/wo-totals', async (event) => {
   const institutionId = requireQuery(event, 'institutionId');
@@ -35,7 +36,7 @@ export const main = handler('clusters/wo-totals', async (event) => {
   const loc = queryParam(event, 'loc');
   await resolveActor(event, institutionId);
 
-  const [workOrders, summaries] = await Promise.all([
+  const [workOrders, summaries, bills] = await Promise.all([
     queryAll({
       TableName: TABLES.workOrders,
       KeyConditionExpression: 'institutionId = :i',
@@ -46,7 +47,12 @@ export const main = handler('clusters/wo-totals', async (event) => {
       KeyConditionExpression: 'institutionId = :i',
       ExpressionAttributeValues: { ':i': institutionId },
     }),
+    TABLES.bills ? listBillRows(institutionId).catch(() => []) : Promise.resolve([]),
   ]);
+
+  // Latest RA / final bill per work order (bills are sorted by bill_seq).
+  const billedByBills = new Map<string, number>();
+  for (const bill of bills) billedByBills.set(String(bill.work_order_number ?? '').trim(), Number(bill.grand_total) || 0);
 
   const clusterBilled = new Map<string, number>();
   for (const row of summaries) {
@@ -69,7 +75,7 @@ export const main = handler('clusters/wo-totals', async (event) => {
 
     const net = roundMoney(toNumber(pickCoalesced(wo, 'work_order_value')));
     const grossValue = roundMoney(toNumber(pickCoalesced(wo, 'gross_value')));
-    const billed = clusterBilled.get(woNumber) ?? toNumber(pickCoalesced(wo, 'billing_amount'));
+    const billed = billedByBills.get(woNumber) ?? clusterBilled.get(woNumber) ?? toNumber(pickCoalesced(wo, 'billing_amount'));
 
     count += 1;
     value += net;

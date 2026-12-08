@@ -90,6 +90,53 @@ export const BillingSchema = z.object({
   remarks: optional(500),
 });
 
+const money = z.number().finite().min(0).max(1e12);
+
+export const BillLineSchema = z.object({
+  boq_id: required(120),
+  qty_upto_date: quantity,
+  remarks: optional(300),
+});
+
+export const BillChargeSchema = z.object({
+  label: required(120),
+  amount: money,
+});
+
+export const BillHeaderSchema = z.object({
+  is_final: z.boolean().optional(),
+  bill_date: isoDate,
+  division: optional(160),
+  sub_division: optional(160),
+  contractor_name: optional(200),
+  name_of_work: optional(1000),
+  agreement_no: optional(120),
+  cash_book_voucher_no: optional(120),
+  commence_date: isoDate,
+  completion_date: isoDate,
+  actual_completion_date: isoDate,
+  handover_date: isoDate,
+  measurement_date: isoDate,
+  measurement_book_no: optional(120),
+  rebate_mode: z.enum(['less', 'add']).optional(),
+  rebate_percent: z.number().finite().min(0).max(100).optional(),
+  charges: z.array(BillChargeSchema).max(20).optional(),
+  remarks: optional(2000),
+  lines: z.array(BillLineSchema).min(1).max(1000),
+});
+
+export const CreateBillSchema = BillHeaderSchema.extend({
+  institutionId: required(120),
+  work_order_number: required(120),
+});
+
+export const UpdateBillSchema = BillHeaderSchema.extend({
+  institutionId: required(120),
+  version: z.number().int().min(0),
+});
+
+export type BillHeaderInput = z.output<typeof BillHeaderSchema>;
+
 export const UploadUrlSchema = z.object({
   institutionId: required(120),
   doc_type: required(60),
