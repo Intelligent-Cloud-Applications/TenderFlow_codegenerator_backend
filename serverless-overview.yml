@@ -44,17 +44,30 @@ provider:
     BETA_STORE_MANAGEMENT_TABLE: ${env:BETA_STORE_MANAGEMENT_TABLE, 'beta_tenderflow_store_management'}
     INVENTORY_DYNAMODB_REGION: ${env:INVENTORY_DYNAMODB_REGION, ''}
     PROFILE_DYNAMODB_REGION: ${env:PROFILE_DYNAMODB_REGION, ''}
+    OVERVIEW_REPORTS_TABLE: ${self:custom.tables.reports}
+    OVERVIEW_REPORT_INSTITUTIONS: ${env:OVERVIEW_REPORT_INSTITUTIONS, 'PABITRA001'}
+    OVERVIEW_REPORT_LOCATIONS: ${env:OVERVIEW_REPORT_LOCATIONS, 'bwp1,bhu1'}
 
   iam:
     role:
       statements:
-        # These functions only read.
+        # The live overview functions only read.
         - Effect: "Allow"
           Action:
             - "dynamodb:Query"
           Resource: "*"
+        # Monthly reports are written to and read from their own table.
+        - Effect: "Allow"
+          Action:
+            - "dynamodb:PutItem"
+            - "dynamodb:GetItem"
+            - "dynamodb:Query"
+          Resource:
+            - Fn::GetAtt: [OverviewReportsTable, Arn]
 
 custom:
+  tables:
+    reports: tenderflow-overview-reports-${self:provider.stage}
   dotenv:
     exclude:
       - STAGE
@@ -120,8 +133,44 @@ functions:
           cors: true
           authorizer: ${self:custom.signedIn}
 
+  # Stores the previous month's figures at 00:30 UTC (6:00 am IST) on the 1st of every month
+  overviewMonthlyReport:
+    handler: modules/overview/functions/monthly-report.main
+    timeout: 300
+    memorySize: 1024
+    events:
+      - schedule:
+          rate: cron(30 0 1 * ? *)
+          description: Store last month's overview report
+
+  # Stored monthly reports
+  overviewReports:
+    handler: modules/overview/functions/reports.main
+    timeout: 29
+    events:
+      - http:
+          path: /overview/reports
+          method: get
+          cors: true
+          authorizer: ${self:custom.signedIn}
+
 resources:
   Resources:
+    OverviewReportsTable:
+      Type: AWS::DynamoDB::Table
+      DeletionPolicy: Retain
+      UpdateReplacePolicy: Retain
+      Properties:
+        TableName: ${self:custom.tables.reports}
+        BillingMode: PAY_PER_REQUEST
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: true
+        AttributeDefinitions:
+          - { AttributeName: institutionId, AttributeType: S }
+          - { AttributeName: report_key, AttributeType: S }
+        KeySchema:
+          - { AttributeName: institutionId, KeyType: HASH }
+          - { AttributeName: report_key, KeyType: RANGE }
     SignedInAuthorizer:
       Type: AWS::ApiGateway::Authorizer
       Properties:
