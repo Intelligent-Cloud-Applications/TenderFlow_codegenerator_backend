@@ -113,7 +113,11 @@ function statusGroup(row: Row, groups: Record<string, string[]>): string[] {
 
 type Group = { id: string; groups: string[]; name: string; count: number; department?: string; division?: string };
 
-export function createDatasets(institutionId: string, loc: string) {
+export function createDatasets(institutionId: string, loc: string, period?: { from: string; to: string }) {
+  /** Keeps records dated inside the period; undated records are left out while a period is chosen. */
+  const inPeriod = <T extends { sortDate: string }>(rows: T[]): T[] => (period
+    ? rows.filter((row) => row.sortDate >= period.from && row.sortDate <= period.to)
+    : rows);
   const cache = new Map<string, Promise<unknown>>();
   /** Each table is read once per request, however many figures use it. */
   function once<T>(name: string, load: () => Promise<T>): Promise<T> {
@@ -142,7 +146,7 @@ export function createDatasets(institutionId: string, loc: string) {
 
   const workOrders = () => once('work-orders', async () => {
     const bills = await billedByBills();
-    return newestFirst((await inventory(WORK_ORDERS_TABLE, [
+    return inPeriod(newestFirst((await inventory(WORK_ORDERS_TABLE, [
     'work_order_number', 'wo_date', 'department_name', 'division', 'sub_division', 'status', 'is_draft',
     'work_order_value', 'gross_value', 'cgst', 'sgst', 'is_gst_included', 'billing_amount', 'created_at',
     ...LOCATION_FIELDS,
@@ -172,7 +176,7 @@ export function createDatasets(institutionId: string, loc: string) {
         value: resolveWorkOrderProjectedValue(row),
         billingAmount,
       };
-    }));
+    })));
   });
 
   const items = () => once('items', async () => (await inventory(ITEMS_TABLE, [
@@ -201,7 +205,7 @@ export function createDatasets(institutionId: string, loc: string) {
     ]);
     const known = new Set(orders.map((order) => order.id));
     // A purchase order belongs here by its own location or through its work order.
-    return newestFirst(rows
+    return inPeriod(newestFirst(rows
       .filter((row) => !isDraft(row)
         && (matchesOperationLocation(row, loc) || known.has(text(row.work_order_number))))
       .map((row) => ({
@@ -216,10 +220,10 @@ export function createDatasets(institutionId: string, loc: string) {
         vendor: text(row.vendor_name),
         amount: toNumber(row.total_amount),
         status: text(row.status) || 'pending',
-      })));
+      }))));
   });
 
-  const requisitions = () => once('requisitions', async () => newestFirst(publishedAt(
+  const requisitions = () => once('requisitions', async () => inPeriod(newestFirst(publishedAt(
     await inventory(STOCK_REQUISITION_TABLE, [
       'requisition_id', 'requisition_date', 'linked_work_order', 'site_name', 'created_at',
       ...STATUS_FIELDS, ...LOCATION_FIELDS,
@@ -237,9 +241,9 @@ export function createDatasets(institutionId: string, loc: string) {
     workOrderNo: text(row.linked_work_order),
     site: text(row.site_name),
     status: text(row.status) || 'pending',
-  }))));
+  })))));
 
-  const challans = () => once('challans', async () => newestFirst(publishedAt(
+  const challans = () => once('challans', async () => inPeriod(newestFirst(publishedAt(
     await inventory(STOCK_ISSUE_TABLE, [
       'issue_id', 'challan_id', 'challan_no', 'issue_date', 'date', 'work_order_number', 'site_name',
       'materials', 'created_at', ...STATUS_FIELDS, ...LOCATION_FIELDS,
@@ -257,9 +261,9 @@ export function createDatasets(institutionId: string, loc: string) {
       site: text(row.site_name),
       status,
     };
-  })));
+  }))));
 
-  const returns = () => once('returns', async () => newestFirst(publishedAt(
+  const returns = () => once('returns', async () => inPeriod(newestFirst(publishedAt(
     await inventory(STOCK_RETURN_TABLE, [
       'return_id', 'return_date', 'work_order_number', 'returned_from', 'created_at',
       ...STATUS_FIELDS, ...LOCATION_FIELDS,
@@ -273,7 +277,7 @@ export function createDatasets(institutionId: string, loc: string) {
     workOrderNo: text(row.work_order_number),
     site: text(row.returned_from),
     status: text(row.status) || 'pending',
-  }))));
+  })))));
 
   /** Staff, vendors and items are shared by all locations. Only name and role leave the server. */
   const staff = () => once('staff', async () => (await readAll(

@@ -26,7 +26,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const offset = list.offset ?? 0;
 
     const rows: Array<{ groups: string[]; sortDate?: string }> =
-      await createDatasets(scope.institutionId, scope.loc)[type]();
+      await createDatasets(scope.institutionId, scope.loc, scope.period)[type]();
     const matching = status === 'all' ? rows : rows.filter((row) => row.groups.includes(status));
     const items = matching.slice(offset, offset + limit)
       .map(({ groups: _groups, sortDate: _sortDate, ...record }) => record);

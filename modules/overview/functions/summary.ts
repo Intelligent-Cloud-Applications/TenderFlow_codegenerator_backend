@@ -9,7 +9,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
   try {
     const scope = parseScope(event);
     if (scope.ok === false) return scope.response;
-    const datasets = createDatasets(scope.institutionId, scope.loc);
+    const datasets = createDatasets(scope.institutionId, scope.loc, scope.period);
     const failed: string[] = [];
 
     /** A section that cannot be read is returned as null, never as zero. */
@@ -70,6 +70,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       institutionId: scope.institutionId,
       location: scope.loc,
       generatedAt: new Date().toISOString(),
+      period: scope.period ?? null,
       failed,
       workOrders,
       items,
