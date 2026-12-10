@@ -1,0 +1,124 @@
+import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
+import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
+import { DeleteCommand, DynamoDBDocumentClient, PutCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
+import { randomUUID } from 'crypto';
+import { z } from 'zod';
+import { handleApiError } from '../../../shared/api-errors';
+
+/**
+ * Organization units (departments, divisions, sub-divisions, sections…) per institution.
+ * Table key: institutionId (HASH) + unit_id (RANGE). parent_id builds the hierarchy.
+ */
+const docClient = DynamoDBDocumentClient.from(new DynamoDBClient({}));
+const TABLE = process.env.ORG_UNITS_TABLE!;
+const HEADERS = { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' };
+
+export const ORG_UNIT_TYPES = ['department', 'division', 'sub_division', 'section', 'other'] as const;
+
+const UnitSchema = z.object({
+  institutionId: z.string().min(1),
+  unit_id: z.string().optional(),
+  unit_type: z.enum(ORG_UNIT_TYPES),
+  name: z.string().trim().min(1).max(200),
+  code: z.string().trim().max(50).optional(),
+  parent_id: z.string().optional().nullable(),
+  description: z.string().max(1000).optional(),
+  is_active: z.boolean().optional(),
+  created_at: z.string().optional(),
+}).strict();
+
+const json = (statusCode: number, body: unknown): APIGatewayProxyResult => ({
+  statusCode, headers: HEADERS, body: JSON.stringify(body),
+});
+
+async function listUnits(institutionId: string): Promise<Record<string, unknown>[]> {
+  const out: Record<string, unknown>[] = [];
+  let key: Record<string, unknown> | undefined;
+  do {
+    const page = await docClient.send(new QueryCommand({
+      TableName: TABLE,
+      KeyConditionExpression: 'institutionId = :i',
+      ExpressionAttributeValues: { ':i': institutionId },
+      ExclusiveStartKey: key,
+    }));
+    out.push(...((page.Items ?? []) as Record<string, unknown>[]));
+    key = page.LastEvaluatedKey as Record<string, unknown> | undefined;
+  } while (key);
+  return out;
+}
+
+export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
+  try {
+    const method = event.httpMethod.toUpperCase();
+    const institutionId = event.pathParameters?.institutionId ?? '';
+    const unitId = event.pathParameters?.unitId ?? '';
+
+    if (method === 'GET') {
+      if (!institutionId) return json(400, { error: 'institutionId is required' });
+      const items = await listUnits(institutionId);
+      items.sort((a, b) => String(a.name ?? '').localeCompare(String(b.name ?? '')));
+      return json(200, { items });
+    }
+
+    if (method === 'DELETE') {
+      if (!institutionId || !unitId) return json(400, { error: 'institutionId and unitId are required' });
+      const all = await listUnits(institutionId);
+      if (all.some((u) => u.parent_id === unitId)) {
+        return json(409, { error: 'Remove or move the child units first.' });
+      }
+      await docClient.send(new DeleteCommand({ TableName: TABLE, Key: { institutionId, unit_id: unitId } }));
+      return json(200, { deleted: unitId });
+    }
+
+    if (method === 'POST' || method === 'PUT') {
+      const raw = event.body ? JSON.parse(event.body) : {};
+      if (institutionId && !raw.institutionId) raw.institutionId = institutionId;
+      if (unitId) raw.unit_id = unitId;
+      const parsed = UnitSchema.safeParse(raw);
+      if (!parsed.success) return json(400, { error: 'Invalid organization unit', issues: parsed.error.issues });
+      const data = parsed.data;
+
+      const all = await listUnits(data.institutionId);
+      const id = method === 'PUT' ? data.unit_id : (data.unit_id || `ORG-${randomUUID().slice(0, 8).toUpperCase()}`);
+      if (!id) return json(400, { error: 'unit_id is required' });
+      const existing = all.find((u) => u.unit_id === id);
+      if (method === 'PUT' && !existing) return json(404, { error: 'Organization unit not found' });
+
+      const parentId = data.parent_id || null;
+      if (parentId) {
+        if (parentId === id) return json(400, { error: 'A unit cannot be its own parent' });
+        if (!all.some((u) => u.unit_id === parentId)) return json(400, { error: 'Parent unit not found' });
+        // Prevent cycles: walk up from the parent.
+        let cursor: string | null = parentId;
+        const seen = new Set<string>();
+        while (cursor && !seen.has(cursor)) {
+          if (cursor === id) return json(400, { error: 'This parent would create a loop' });
+          seen.add(cursor);
+          cursor = (all.find((u) => u.unit_id === cursor)?.parent_id as string | null) ?? null;
+        }
+      }
+      const duplicate = all.find((u) => u.unit_id !== id
+        && u.unit_type === data.unit_type
+        && (u.parent_id ?? null) === parentId
+        && String(u.name ?? '').trim().toLowerCase() === data.name.trim().toLowerCase());
+      if (duplicate) return json(409, { error: 'A unit with this name already exists here', item: duplicate });
+
+      const now = new Date().toISOString();
+      const item = {
+        ...(existing ?? {}),
+        ...data,
+        unit_id: id,
+        parent_id: parentId,
+        is_active: data.is_active ?? (existing?.is_active as boolean | undefined) ?? true,
+        created_at: (existing?.created_at as string | undefined) ?? now,
+        updated_at: now,
+      };
+      await docClient.send(new PutCommand({ TableName: TABLE, Item: item }));
+      return json(method === 'POST' ? 201 : 200, item);
+    }
+
+    return json(405, { error: 'Method not allowed' });
+  } catch (error) {
+    return handleApiError(error, event, 'org-units');
+  }
+};

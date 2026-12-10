@@ -36,6 +36,7 @@ provider:
     ACTIONS_TABLE: ${env:ACTIONS_TABLE}
     BETA_ACTIONS_TABLE: ${env:BETA_ACTIONS_TABLE}
     VENDORS_TABLE: ${env:VENDORS_TABLE}
+    ORG_UNITS_TABLE: tenderflow-org-units-${self:provider.stage}
     BETA_VENDORS_TABLE: ${env:BETA_VENDORS_TABLE}
     VENDORS_MANAGEMENT_TABLE: ${env:VENDORS_MANAGEMENT_TABLE}
     BETA_VENDORS_MANAGEMENT_TABLE: ${env:BETA_VENDORS_MANAGEMENT_TABLE}
@@ -540,6 +541,14 @@ functions:
           cors: true
 
   # Vendors Management
+  orgUnits:
+    handler: modules/work-orders/functions/org-units/handler.main
+    events:
+      - http: { path: /org-units/{institutionId}, method: get, cors: true }
+      - http: { path: /org-units/{institutionId}, method: post, cors: true }
+      - http: { path: /org-units/{institutionId}/{unitId}, method: put, cors: true }
+      - http: { path: /org-units/{institutionId}/{unitId}, method: delete, cors: true }
+
   createVendor:
     handler: modules/work-orders/functions/vendors/create.main
     events:
@@ -685,6 +694,18 @@ functions:
 
 resources:
   Resources:
+    OrgUnitsTable:
+      Type: AWS::DynamoDB::Table
+      DeletionPolicy: Retain
+      Properties:
+        TableName: tenderflow-org-units-${self:provider.stage}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - { AttributeName: institutionId, AttributeType: S }
+          - { AttributeName: unit_id, AttributeType: S }
+        KeySchema:
+          - { AttributeName: institutionId, KeyType: HASH }
+          - { AttributeName: unit_id, KeyType: RANGE }
     SignedInAuthorizer:
       Type: AWS::ApiGateway::Authorizer
       Properties:

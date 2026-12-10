@@ -15,6 +15,16 @@ export interface DetailInput {
   gram_panchayat?: string;
   village?: string;
   feeder?: string;
+  department?: string;
+  district?: string;
+  site_type?: string;
+  site_address?: string;
+  latitude?: string;
+  longitude?: string;
+  contact_person?: string;
+  contact_number?: string;
+  start_date?: string;
+  target_date?: string;
   surveyed_by?: string;
   survey_date?: string;
   status?: ClusterStatus;
@@ -35,6 +45,12 @@ export function normalizeDetails(input: DetailInput): Record<string, unknown> {
   if (!out.village && out.name) out.village = out.name;
   if (!out.name && out.village) out.name = out.village;
   if (input.feeder !== undefined) out.feeder = upper(input.feeder);
+  for (const key of ['department', 'district', 'site_type'] as const) {
+    if (input[key] !== undefined) out[key] = upper(input[key]);
+  }
+  for (const key of ['site_address', 'latitude', 'longitude', 'contact_person', 'contact_number', 'start_date', 'target_date'] as const) {
+    if (input[key] !== undefined) out[key] = plain(input[key]);
+  }
   if (input.surveyed_by !== undefined) out.surveyed_by = upper(input.surveyed_by);
   if (input.survey_date !== undefined) out.survey_date = plain(input.survey_date);
   if (input.status !== undefined) out.status = input.status;
