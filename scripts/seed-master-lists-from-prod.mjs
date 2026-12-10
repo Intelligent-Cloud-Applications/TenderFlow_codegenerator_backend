@@ -34,7 +34,7 @@ const SOURCES = [
     sub_contractor: ['group_name'], site_incharge: ['site_incharge', 'site_in_charge'],
     asst_manager: ['asst_manager', 'assistant_manager'], project_manager: ['project_manager'],
   }],
-  [process.env.CLUSTERS_TABLE || 'tenderflow_clusters', { district: ['district'], site_type: ['site_type'], block: ['block'], gram_panchayat: ['gram_panchayat'], surveyor: ['surveyed_by'] }],
+  [process.env.CLUSTERS_TABLE || 'tenderflow_clusters', { district: ['district'], site_type: ['site_type'], block: ['block'], gram_panchayat: ['gram_panchayat'], surveyor: ['surveyed_by'], site: ['village', 'name'] }],
 ];
 
 const wanted = new Map(); // inst -> type -> Map(lower -> name)
@@ -45,7 +45,7 @@ for (const [table, map] of SOURCES) {
     const inst = clean(r.institutionId); if (!inst) continue;
     for (const [type, fields] of Object.entries(map)) {
       for (const f of fields) {
-        const v = title(r[f]); if (bad(v)) continue;
+        const v = type === 'site' ? clean(r[f]).toUpperCase() : title(r[f]); if (bad(v)) continue;
         if (!wanted.has(inst)) wanted.set(inst, new Map());
         const t = wanted.get(inst); if (!t.has(type)) t.set(type, new Map());
         t.get(type).set(v.toLowerCase(), v);
