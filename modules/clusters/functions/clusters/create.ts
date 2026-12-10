@@ -60,7 +60,7 @@ export const main = handler('clusters/create', async (event) => {
     .filter((g): g is TxGroup => g !== null);
 
   const details = normalizeDetails(input);
-  const status = input.status ?? 'planned';
+  const status = input.status ?? 'requested';
   const totals = executionTotals(lines.map((l) => ({ allocated_qty: l.qty, executed_qty: 0, rate: l.snapshot.rate })));
   const surveyDate = String(details.survey_date ?? '');
   const item: Record<string, unknown> = {

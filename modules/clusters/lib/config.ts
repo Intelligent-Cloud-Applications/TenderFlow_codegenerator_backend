@@ -80,7 +80,8 @@ export const DEFAULT_DOCUMENT_TYPES = [
   'Other',
 ] as const;
 
-export const CLUSTER_STATUSES = ['planned', 'in_progress', 'completed'] as const;
+// requested | issued | partially_issued are current; the rest are legacy values on older clusters.
+export const CLUSTER_STATUSES = ['requested', 'issued', 'partially_issued', 'planned', 'in_progress', 'completed'] as const;
 export type ClusterStatus = (typeof CLUSTER_STATUSES)[number];
 
 export const UNASSIGNED_DEPARTMENT = 'Unassigned department';
