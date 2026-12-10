@@ -1,4 +1,5 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
+import { withClusterStatusSync } from '../../cluster-status';
 import { DeleteCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
 import { handleApiError } from '../../../shared/api-errors';
@@ -16,7 +17,7 @@ const HEADERS = {
   'Access-Control-Allow-Origin': '*',
 };
 
-export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
+const mainHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
     const { institutionId, requisitionId } = resolveRequisitionKeys(event);
 
@@ -49,3 +50,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     return handleApiError(error, event, 'requisitions/delete');
   }
 };
+
+/** Cluster status follows requisitions and challans. */
+export const main = withClusterStatusSync(mainHandler);

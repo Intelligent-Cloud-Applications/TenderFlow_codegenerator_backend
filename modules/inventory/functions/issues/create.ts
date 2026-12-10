@@ -1,4 +1,5 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
+import { withClusterStatusSync } from '../../cluster-status';
 import {
     BatchGetCommand,
     PutCommand,
@@ -304,7 +305,7 @@ async function putIssueItemActions(params: {
     );
 }
 
-export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
+const mainHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
         if (!event.body) {
             return {
@@ -535,3 +536,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         return handleApiError(error, event, 'issues/create');
     }
 };
+
+/** Cluster status follows requisitions and challans. */
+export const main = withClusterStatusSync(mainHandler);
