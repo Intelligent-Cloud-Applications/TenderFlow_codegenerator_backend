@@ -102,7 +102,7 @@ const HEADERS = { 'Content-Type': 'application/json', 'Access-Control-Allow-Orig
 export const ORG_UNIT_TYPES = [
   'department', 'division', 'sub_division', 'section', 'other',
   'sub_contractor', 'contractor', 'project_type', 'block', 'location', 'district', 'site_type',
-  'site_incharge', 'asst_manager', 'project_manager', 'scheme', 'gram_panchayat', 'surveyor', 'site',
+  'site_incharge', 'asst_manager', 'project_manager', 'scheme', 'gram_panchayat', 'surveyor', 'site', 'document_name',
 ] as const;
 
 const UnitSchema = z.object({
