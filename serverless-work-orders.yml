@@ -543,6 +543,7 @@ functions:
   # Vendors Management
   orgUnits:
     handler: modules/work-orders/functions/org-units/handler.main
+    timeout: 29
     events:
       - http:
           path: /org-units/{institutionId}

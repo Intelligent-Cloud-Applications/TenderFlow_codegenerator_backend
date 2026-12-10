@@ -226,6 +226,7 @@ export const StockRequisitionWriteSchema = z.object({
   linked_work_order: optionalString,
   block_name: optionalString,
   division: optionalString,
+  division_id: optionalString,
   group_name: optionalString,
   scheme_name: optionalString,
   project_name: optionalString,

@@ -16,6 +16,9 @@ export interface DetailInput {
   village?: string;
   feeder?: string;
   department?: string;
+  department_id?: string;
+  division_id?: string;
+  subdivision_id?: string;
   district?: string;
   site_type?: string;
   site_address?: string;
@@ -47,6 +50,10 @@ export function normalizeDetails(input: DetailInput): Record<string, unknown> {
   if (input.feeder !== undefined) out.feeder = upper(input.feeder);
   for (const key of ['department', 'district', 'site_type'] as const) {
     if (input[key] !== undefined) out[key] = upper(input[key]);
+  }
+  // Organization Management ids: the name fields above are kept in step with these on rename.
+  for (const key of ['department_id', 'division_id', 'subdivision_id'] as const) {
+    if (input[key] !== undefined) out[key] = plain(input[key]);
   }
   for (const key of ['site_address', 'latitude', 'longitude', 'contact_person', 'contact_number', 'start_date', 'target_date'] as const) {
     if (input[key] !== undefined) out[key] = plain(input[key]);

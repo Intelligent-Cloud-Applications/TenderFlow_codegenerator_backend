@@ -1,6 +1,6 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DeleteCommand, DynamoDBDocumentClient, PutCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
+import { DeleteCommand, DynamoDBDocumentClient, PutCommand, QueryCommand, ScanCommand } from '@aws-sdk/lib-dynamodb';
 import { randomUUID } from 'crypto';
 import { z } from 'zod';
 import { handleApiError } from '../../../shared/api-errors';
@@ -11,6 +11,92 @@ import { handleApiError } from '../../../shared/api-errors';
  */
 const docClient = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 const TABLE = process.env.ORG_UNITS_TABLE!;
+
+const pickTable = (prod?: string, beta?: string) => (process.env.STAGE === 'prod' ? prod : beta);
+
+/**
+ * Records that name a department / division / sub-division. Each keeps the Organization Management id next to
+ * the name; on rename the name is rewritten on every record with that id (and on older records with no id yet
+ * that still carry the old name, which also get the id).
+ */
+const LINKED_TABLES: { table: () => string | undefined; fields: Partial<Record<'department' | 'division' | 'sub_division', [string, string]>> }[] = [
+  {
+    table: () => pickTable(process.env.WORK_ORDERS_TABLE, process.env.BETA_WORK_ORDERS_TABLE),
+    fields: { department: ['department_name', 'department_id'], division: ['division', 'division_id'], sub_division: ['sub_division', 'sub_division_id'] },
+  },
+  {
+    table: () => pickTable(process.env.PURCHASE_ORDERS_TABLE, process.env.BETA_PURCHASE_ORDERS_TABLE),
+    fields: { department: ['department_name', 'department_id'], division: ['division', 'division_id'], sub_division: ['sub_division', 'sub_division_id'] },
+  },
+  {
+    table: () => pickTable(process.env.STOCK_RETURN_TABLE, process.env.BETA_STOCK_RETURN_TABLE),
+    fields: { department: ['department_name', 'department_id'], division: ['division', 'division_id'], sub_division: ['sub_division', 'sub_division_id'] },
+  },
+  {
+    table: () => pickTable(process.env.CLUSTERS_TABLE, process.env.BETA_CLUSTERS_TABLE),
+    fields: { department: ['department', 'department_id'], division: ['division', 'division_id'], sub_division: ['subdivision', 'subdivision_id'] },
+  },
+  {
+    table: () => pickTable(process.env.STOCK_REQUISITION_TABLE, process.env.BETA_STOCK_REQUISITION_TABLE),
+    fields: { division: ['division', 'division_id'] },
+  },
+];
+
+async function recordsOf(tableName: string, institutionId: string): Promise<Record<string, unknown>[]> {
+  const out: Record<string, unknown>[] = [];
+  let key: Record<string, unknown> | undefined;
+  try {
+    do {
+      const page: { Items?: Record<string, unknown>[]; LastEvaluatedKey?: Record<string, unknown> } = await docClient.send(new QueryCommand({
+        TableName: tableName,
+        KeyConditionExpression: 'institutionId = :i',
+        ExpressionAttributeValues: { ':i': institutionId },
+        ExclusiveStartKey: key,
+      }));
+      out.push(...((page.Items ?? []) as Record<string, unknown>[]));
+      key = page.LastEvaluatedKey;
+    } while (key);
+    return out;
+  } catch {
+    // Table not keyed by institutionId: fall back to a filtered scan.
+    out.length = 0;
+    key = undefined;
+    do {
+      const page: { Items?: Record<string, unknown>[]; LastEvaluatedKey?: Record<string, unknown> } = await docClient.send(new ScanCommand({
+        TableName: tableName,
+        FilterExpression: 'institutionId = :i',
+        ExpressionAttributeValues: { ':i': institutionId },
+        ExclusiveStartKey: key,
+      }));
+      out.push(...((page.Items ?? []) as Record<string, unknown>[]));
+      key = page.LastEvaluatedKey;
+    } while (key);
+    return out;
+  }
+}
+
+/** Rewrites the unit's name on linked records. Returns how many records changed. */
+async function cascadeRename(institutionId: string, unitType: string, unitId: string, oldName: string, newName: string): Promise<number> {
+  if (unitType !== 'department' && unitType !== 'division' && unitType !== 'sub_division') return 0;
+  const oldKey = oldName.trim().toLowerCase();
+  let changed = 0;
+  for (const link of LINKED_TABLES) {
+    const tableName = link.table();
+    const pair = link.fields[unitType];
+    if (!tableName || !pair) continue;
+    const [nameField, idField] = pair;
+    const rows = await recordsOf(tableName, institutionId);
+    for (const row of rows) {
+      const rowId = String(row[idField] ?? '').trim();
+      const rowName = String(row[nameField] ?? '').trim();
+      const linked = rowId ? rowId === unitId : rowName.toLowerCase() === oldKey;
+      if (!linked || (rowName === newName && rowId === unitId)) continue;
+      await docClient.send(new PutCommand({ TableName: tableName, Item: { ...row, [nameField]: newName, [idField]: unitId } }));
+      changed += 1;
+    }
+  }
+  return changed;
+}
 const HEADERS = { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' };
 
 export const ORG_UNIT_TYPES = [
@@ -120,7 +206,12 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         updated_at: now,
       };
       await docClient.send(new PutCommand({ TableName: TABLE, Item: item }));
-      return json(method === 'POST' ? 201 : 200, item);
+      const oldName = String(existing?.name ?? '');
+      let renamed_records = 0;
+      if (method === 'PUT' && oldName && oldName !== item.name) {
+        renamed_records = await cascadeRename(data.institutionId, data.unit_type, id, oldName, item.name);
+      }
+      return json(method === 'POST' ? 201 : 200, { ...item, renamed_records });
     }
 
     return json(405, { error: 'Method not allowed' });

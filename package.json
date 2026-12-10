@@ -48,7 +48,9 @@
     "beta:items:migrate:confirm": "ts-node scripts/migrate-beta-items-from-excel.ts --confirm",
     "beta:items:backfill-code": "ts-node scripts/backfill-beta-item-code.ts --confirm",
     "test": "jest",
-    "test:schema": "jest __tests__/schema-validation.test.ts"
+    "test:schema": "jest __tests__/schema-validation.test.ts",
+    "org-units:link:beta": "node --env-file=.env scripts/link-org-units.mjs --stage beta",
+    "org-units:link:prod": "node --env-file=.env scripts/link-org-units.mjs --stage prod"
   },
   "keywords": [
     "tenderflow",
