@@ -13,7 +13,11 @@ const docClient = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 const TABLE = process.env.ORG_UNITS_TABLE!;
 const HEADERS = { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' };
 
-export const ORG_UNIT_TYPES = ['department', 'division', 'sub_division', 'section', 'other'] as const;
+export const ORG_UNIT_TYPES = [
+  'department', 'division', 'sub_division', 'section', 'other',
+  'sub_contractor', 'contractor', 'project_type', 'block', 'location', 'district', 'site_type',
+  'site_incharge', 'asst_manager', 'project_manager',
+] as const;
 
 const UnitSchema = z.object({
   institutionId: z.string().min(1),
@@ -77,6 +81,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       const parsed = UnitSchema.safeParse(raw);
       if (!parsed.success) return json(400, { error: 'Invalid organization unit', issues: parsed.error.issues });
       const data = parsed.data;
+      // Departments/divisions are stored in capitals (matches work order data).
+      if (['department', 'division', 'sub_division', 'section'].includes(data.unit_type)) data.name = data.name.toUpperCase();
 
       const all = await listUnits(data.institutionId);
       const id = method === 'PUT' ? data.unit_id : (data.unit_id || `ORG-${randomUUID().slice(0, 8).toUpperCase()}`);
