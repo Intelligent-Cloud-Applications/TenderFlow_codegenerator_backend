@@ -44,9 +44,10 @@ function summarizeSiteItems(items: SiteReconciliationItemRow[]) {
       acc.total_return += row.total_return;
       acc.balance_qty += row.balance_qty;
       acc.total_amount += row.total_amount;
+      acc.balance_amount += (Number(row.balance_qty) || 0) * (Number(row.unit_rate) || 0);
       return acc;
     },
-    { total_req: 0, already_issued: 0, total_return: 0, balance_qty: 0, total_amount: 0 },
+    { total_req: 0, already_issued: 0, total_return: 0, balance_qty: 0, total_amount: 0, balance_amount: 0 },
   );
 }
 
@@ -75,7 +76,7 @@ function emptyReportBody(input: {
     hasMore: false,
     requires_work_order: input.requiresWorkOrder,
     requires_site: input.requiresSite,
-    summary: { total_req: 0, already_issued: 0, total_return: 0, balance_qty: 0, total_amount: 0 },
+    summary: { total_req: 0, already_issued: 0, total_return: 0, balance_qty: 0, total_amount: 0, balance_amount: 0 },
     filter_options: {
       work_orders: input.workOrders,
       sites: input.sites,
