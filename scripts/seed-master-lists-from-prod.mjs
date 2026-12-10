@@ -10,7 +10,8 @@ const TARGET = 'tenderflow-org-units-dev';
 const prod = DynamoDBDocumentClient.from(new DynamoDBClient({ region: 'us-east-1' }));
 const beta = DynamoDBDocumentClient.from(new DynamoDBClient({ region: 'us-east-2' }));
 const clean = (v) => String(v ?? '').replace(/\s+/g, ' ').trim();
-const title = (v) => clean(v).toLowerCase().replace(/(^|[\s\-/(.])([a-z])/g, (m, p, c) => p + c.toUpperCase());
+const title = (v) => clean(v).replace(/\s*,\s*/g, ', ').toLowerCase().replace(/(^|[\s\-/(.])([a-z])/g, (m, p, c) => p + c.toUpperCase());
+
 const bad = (v) => !v || ['-', '—', 'na', 'n/a', 'null', 'undefined'].includes(v.toLowerCase());
 
 async function scanAll(table, fields) {
@@ -27,7 +28,7 @@ async function scanAll(table, fields) {
 // [table, { unit_type: [source fields] }]
 const SOURCES = [
   [process.env.WORK_ORDERS_TABLE || 'tenderflow_work_orders', {
-    contractor: ['contractor_name'], project_type: ['project_type'], block: ['block_name'], location: ['location'],
+    contractor: ['contractor_name'], project_type: ['project_type'], scheme: ['scheme_name'], block: ['block_name'], location: ['location'],
   }],
   [process.env.STOCK_REQUISITION_TABLE || 'tenderflow_stock_requisition', {
     sub_contractor: ['group_name'], site_incharge: ['site_incharge', 'site_in_charge'],
