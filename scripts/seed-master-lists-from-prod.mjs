@@ -34,7 +34,7 @@ const SOURCES = [
     sub_contractor: ['group_name'], site_incharge: ['site_incharge', 'site_in_charge'],
     asst_manager: ['asst_manager', 'assistant_manager'], project_manager: ['project_manager'],
   }],
-  [process.env.CLUSTERS_TABLE || 'tenderflow_clusters', { district: ['district'], site_type: ['site_type'], block: ['block'] }],
+  [process.env.CLUSTERS_TABLE || 'tenderflow_clusters', { district: ['district'], site_type: ['site_type'], block: ['block'], gram_panchayat: ['gram_panchayat'], surveyor: ['surveyed_by'] }],
 ];
 
 const wanted = new Map(); // inst -> type -> Map(lower -> name)
