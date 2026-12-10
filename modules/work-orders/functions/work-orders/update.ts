@@ -103,6 +103,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     // stored item rewrites aliases (for example `date` over `wo_date`) and can
     // put the previous values back.
     const incoming = stripCounterFields(coalesceToSnakeCase(parsed, { deep: true }));
+    // Document entries carry id/name/url keys that the alias map would rename (id -> item_id, …); keep them as sent.
+    if (Array.isArray(parsed.additional_documents)) incoming.additional_documents = parsed.additional_documents;
     const workOrder: Record<string, unknown> = {
       ...(existing.Item as Record<string, unknown>),
       ...incoming,
