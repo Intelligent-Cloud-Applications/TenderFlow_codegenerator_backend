@@ -1,14 +1,16 @@
 // Copies distinct master-list values (contractors, project types, blocks, locations, sub-contractors,
 // site people, districts, site types) from PROD (read-only) into the BETA org units table.
-// Usage: node scripts/seed-master-lists-from-prod.mjs [--write]
+// Usage: node scripts/seed-master-lists-from-prod.mjs [--stage beta|prod] [--write]
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, ScanCommand, QueryCommand, PutCommand } from '@aws-sdk/lib-dynamodb';
 import { randomUUID } from 'crypto';
 
 const WRITE = process.argv.includes('--write');
-const TARGET = 'tenderflow-org-units-dev';
+const STAGE = process.argv.includes('--stage') ? process.argv[process.argv.indexOf('--stage') + 1] : 'beta';
+const TARGET = STAGE === 'prod' ? 'tenderflow-org-units-prod' : 'tenderflow-org-units-dev';
 const prod = DynamoDBDocumentClient.from(new DynamoDBClient({ region: 'us-east-1' }));
-const beta = DynamoDBDocumentClient.from(new DynamoDBClient({ region: 'us-east-2' }));
+// Writes go to the target stage's org units table (beta: us-east-2, prod: us-east-1).
+const beta = DynamoDBDocumentClient.from(new DynamoDBClient({ region: STAGE === 'prod' ? 'us-east-1' : 'us-east-2' }));
 const clean = (v) => String(v ?? '').replace(/\s+/g, ' ').trim();
 const title = (v) => clean(v).replace(/\s*,\s*/g, ', ').toLowerCase().replace(/(^|[\s\-/(.])([a-z])/g, (m, p, c) => p + c.toUpperCase());
 

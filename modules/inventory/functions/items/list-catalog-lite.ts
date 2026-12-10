@@ -22,6 +22,7 @@ export type CatalogLiteRow = {
   item_id: string;
   item_code: string;
   item_name: string;
+  category: string;
   group_ids: string[];
 };
 
@@ -92,6 +93,7 @@ function toLiteRow(raw: Record<string, unknown>): CatalogLiteRow {
     item_id,
     item_code,
     item_name,
+    category: String(raw.category ?? '').trim(),
     group_ids: extractGroupIds(raw),
   };
 }
@@ -125,7 +127,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
           ':i': institutionId.trim(),
         },
         ProjectionExpression:
-          'item_id, item_code, item_name, #nm, #grps, group_allocations, group_id, groupId',
+          'item_id, item_code, item_name, category, #nm, #grps, group_allocations, group_id, groupId',
         ExpressionAttributeNames: {
           '#nm': 'name',
           '#grps': 'groups',
