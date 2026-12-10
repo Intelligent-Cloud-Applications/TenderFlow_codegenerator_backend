@@ -544,10 +544,22 @@ functions:
   orgUnits:
     handler: modules/work-orders/functions/org-units/handler.main
     events:
-      - http: { path: /org-units/{institutionId}, method: get, cors: true }
-      - http: { path: /org-units/{institutionId}, method: post, cors: true }
-      - http: { path: /org-units/{institutionId}/{unitId}, method: put, cors: true }
-      - http: { path: /org-units/{institutionId}/{unitId}, method: delete, cors: true }
+      - http:
+          path: /org-units/{institutionId}
+          method: get
+          cors: true
+      - http:
+          path: /org-units/{institutionId}
+          method: post
+          cors: true
+      - http:
+          path: /org-units/{institutionId}/{unitId}
+          method: put
+          cors: true
+      - http:
+          path: /org-units/{institutionId}/{unitId}
+          method: delete
+          cors: true
 
   createVendor:
     handler: modules/work-orders/functions/vendors/create.main
@@ -701,11 +713,15 @@ resources:
         TableName: tenderflow-org-units-${self:provider.stage}
         BillingMode: PAY_PER_REQUEST
         AttributeDefinitions:
-          - { AttributeName: institutionId, AttributeType: S }
-          - { AttributeName: unit_id, AttributeType: S }
+          - AttributeName: institutionId
+            AttributeType: S
+          - AttributeName: unit_id
+            AttributeType: S
         KeySchema:
-          - { AttributeName: institutionId, KeyType: HASH }
-          - { AttributeName: unit_id, KeyType: RANGE }
+          - AttributeName: institutionId
+            KeyType: HASH
+          - AttributeName: unit_id
+            KeyType: RANGE
     SignedInAuthorizer:
       Type: AWS::ApiGateway::Authorizer
       Properties:
