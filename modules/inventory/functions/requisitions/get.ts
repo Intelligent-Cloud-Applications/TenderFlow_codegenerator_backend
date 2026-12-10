@@ -25,6 +25,10 @@ const TABLE_NAME = process.env.STAGE === 'prod'
   ? process.env.STOCK_REQUISITION_TABLE
   : process.env.BETA_STOCK_REQUISITION_TABLE;
 
+const WORK_ORDERS_TABLE = process.env.STAGE === 'prod'
+  ? process.env.WORK_ORDERS_TABLE
+  : process.env.BETA_WORK_ORDERS_TABLE;
+
 const SEARCH_FIELDS = [
   'requisition_id',
   'requisition_number',
@@ -134,6 +138,69 @@ function matchesStatusFilter(
   return raw.includes(statusFilter.replace(/_/g, ' '));
 }
 
+/** Issue progress: `not_issued` covers pending and verified requisitions. */
+function matchesIssueStatus(item: Record<string, unknown>, issueStatus?: string): boolean {
+  if (!issueStatus || issueStatus === 'all') return true;
+  const raw = normalizeItemStatus(item);
+  if (issueStatus === 'issued') return raw === 'issued';
+  if (issueStatus === 'partially_issued') return raw === 'partially issued';
+  if (issueStatus === 'not_issued') return raw !== 'issued' && raw !== 'partially issued';
+  return true;
+}
+
+/** Totals over every matching requisition, not only the returned page. */
+function buildRequisitionStats(rows: Record<string, unknown>[]) {
+  let verified = 0;
+  let totalQty = 0;
+  let totalAmount = 0;
+
+  for (const row of rows) {
+    if (matchesStatusFilter(row, 'verified')) verified += 1;
+    const lines = Array.isArray(row.items) ? (row.items as Record<string, unknown>[]) : [];
+    for (const line of lines) {
+      totalQty += Number(line.req_qty) || 0;
+      totalAmount += Number(line.amount) || 0;
+    }
+  }
+
+  return {
+    total: rows.length,
+    pending: rows.length - verified,
+    verified,
+    totalQty: Number(totalQty.toFixed(2)),
+    totalAmount: Number(totalAmount.toFixed(2)),
+  };
+}
+
+/** Requisitions do not store a department, so it comes from the linked work order. */
+async function workOrderNumbersInDepartment(
+  institutionId: string,
+  department: string,
+): Promise<Set<string>> {
+  const wanted = department.toLowerCase();
+  const numbers = new Set<string>();
+  let key: Record<string, unknown> | undefined;
+
+  do {
+    const page = await docClient.send(
+      new QueryCommand({
+        TableName: WORK_ORDERS_TABLE!,
+        KeyConditionExpression: 'institutionId = :i',
+        ExpressionAttributeValues: { ':i': institutionId },
+        ExclusiveStartKey: key,
+      }),
+    );
+    for (const row of (page.Items ?? []) as Record<string, unknown>[]) {
+      const name = String(row.department_name ?? row.dept_name ?? '').trim().toLowerCase();
+      if (name === wanted) numbers.add(String(row.work_order_number ?? '').trim());
+    }
+    key = page.LastEvaluatedKey as Record<string, unknown> | undefined;
+  } while (key);
+
+  numbers.delete('');
+  return numbers;
+}
+
 async function queryAllByInstitution(
   institutionId: string,
   extra?: ExtraFilter,
@@ -226,6 +293,9 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const workOrderFilter = readQueryFilter(q, 'workOrder', 'linkedWorkOrder', 'linked_work_order');
     const groupFilter = readQueryFilter(q, 'groupName', 'group', 'group_name');
     const divisionFilter = readQueryFilter(q, 'division');
+    const departmentFilter = readQueryFilter(q, 'department');
+    const subWorkOrderFilter = readQueryFilter(q, 'groupWorkOrderNo', 'group_work_order_no');
+    const issueStatusFilter = readQueryFilter(q, 'issueStatus', 'issue_status');
     const statusFilter = normalizeStatusFilter(readQueryFilter(q, 'status'));
     const purpose = String(readQueryFilter(q, 'purpose') ?? '').toLowerCase().trim();
     const verificationQueue = purpose === 'verification';
@@ -237,7 +307,11 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         mergeFilterExpressions(locFilter, dateFilter),
       );
 
-      const scoped = allItems
+      const departmentWorkOrders = departmentFilter
+        ? await workOrderNumbersInDepartment(institutionId, departmentFilter)
+        : undefined;
+
+      const matching = allItems
         .filter((item) => {
           if (!forNumbering && !matchesOperationLocation(item, loc)) return false;
           if (!forNumbering && isDraftRequisition(item)) return false;
@@ -245,7 +319,16 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
           if (workOrderFilter && String(item.linked_work_order ?? '').trim() !== workOrderFilter) {
             return false;
           }
+          if (
+            departmentWorkOrders
+            && !departmentWorkOrders.has(String(item.linked_work_order ?? '').trim())
+          ) {
+            return false;
+          }
           if (groupFilter && String(item.group_name ?? '').trim() !== groupFilter) {
+            return false;
+          }
+          if (subWorkOrderFilter && String(item.group_work_order_no ?? '').trim() !== subWorkOrderFilter) {
             return false;
           }
           if (
@@ -254,7 +337,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
           ) {
             return false;
           }
-          if (!matchesStatusFilter(item, statusFilter, { exact: verificationQueue })) return false;
           if (
             list.search
             && !itemMatchesCaseInsensitiveSearch(item, list.search, SEARCH_FIELDS)
@@ -262,13 +344,19 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
             return false;
           }
           return true;
-        })
+        });
+
+      // Stats ignore the status filter, so every status count stays available.
+      const stats = buildRequisitionStats(matching);
+      const scoped = matching
+        .filter((item) => matchesStatusFilter(item, statusFilter, { exact: verificationQueue }))
+        .filter((item) => matchesIssueStatus(item, issueStatusFilter))
         .sort(compareRequisitions);
 
       return {
         statusCode: 200,
         headers: HEADERS_JSON,
-        body: formatOffsetListResponse(scoped, list),
+        body: formatOffsetListResponse(scoped, list, undefined, { stats }),
       };
     }
 

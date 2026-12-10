@@ -1,3 +1,4 @@
+import { isSupplyBoqType } from '../../../shared/boq-types';
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { PutCommand } from '@aws-sdk/lib-dynamodb';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
@@ -62,7 +63,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         ?? '',
     ).trim();
 
-    if (boqType === 'supply') {
+    if (isSupplyBoqType(boqType)) {
       if (!description && !itemId && !groupId) {
         return {
           statusCode: 400,
@@ -108,7 +109,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       rate,
       amount,
       boq_type: boqType,
-      selection_type: boqType === 'supply' ? selectionType : 'item',
+      selection_type: isSupplyBoqType(boqType) ? selectionType : 'item',
       ...(itemId ? { item_id: itemId } : {}),
       ...(groupId ? { group_id: groupId } : {}),
       record_type: 'default_boq_template',

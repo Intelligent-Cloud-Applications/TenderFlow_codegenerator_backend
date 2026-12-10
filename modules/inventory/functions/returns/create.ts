@@ -11,6 +11,7 @@ import { inventoryDocClient } from '../../dynamo-client';
 import { applyClusterLink } from '../../cluster-link';
 import { randomUUID } from 'crypto';
 import { handleApiError } from '../../../shared/api-errors';
+import { syncRecordCounter } from '../../../shared/work-order-counters';
 import { coalesceToSnakeCase, pickCoalesced } from '../../../shared/field-schema';
 import { parseYearFromDate, resolveDocumentNumber } from '../../../shared/document-number';
 import { resolveTemporaryDraftDocumentNumber } from '../../../shared/temp-draft-id';
@@ -356,6 +357,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
             created_at: data.created_at ?? now,
             updated_at: now,
         };
+        // A create can overwrite a saved draft that reuses its number.
+        const previousRecord = existingReturns.find((row) => String(row.return_id ?? '') === return_id);
         const link = await applyClusterLink(institutionId, item);
         if (!link.ok) {
             return { statusCode: 400, headers: HEADERS, body: JSON.stringify({ error: link.error }) };
@@ -377,6 +380,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
                     Item: item,
                 }),
             );
+            await syncRecordCounter(docClient, institutionId, 'return', previousRecord, item);
             return {
                 statusCode: 201,
                 headers: HEADERS,
@@ -472,6 +476,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
                 TransactItems: transactItems,
             }),
         );
+        await syncRecordCounter(docClient, institutionId, 'return', previousRecord, item);
 
         try {
             await putReturnItemActions({

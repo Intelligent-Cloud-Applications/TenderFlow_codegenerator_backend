@@ -2,6 +2,7 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DeleteCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
 import { handleApiError } from '../../../shared/api-errors';
+import { syncRecordCounter } from '../../../shared/work-order-counters';
 
 const docClient = inventoryDocClient;
 
@@ -27,15 +28,17 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    await docClient.send(
+    const removed = await docClient.send(
       new DeleteCommand({
         TableName: TABLE_NAME!,
         Key: {
           institutionId,
           return_id: returnId,
         },
+        ReturnValues: 'ALL_OLD',
       }),
     );
+    await syncRecordCounter(docClient, institutionId, 'return', removed.Attributes, undefined);
 
     return {
       statusCode: 200,

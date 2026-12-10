@@ -2,6 +2,7 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand, PutCommand } from '@aws-sdk/lib-dynamodb';
 import { handleApiError } from '../../../shared/api-errors';
+import { stripCounterFields } from '../../../shared/work-order-counters';
 import { coalesceToSnakeCase } from '../../../shared/field-schema';
 import {
   normalizeWorkOrderStatus,
@@ -101,7 +102,9 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     // Apply only the incoming fields onto the stored row. Coalescing the whole
     // stored item rewrites aliases (for example `date` over `wo_date`) and can
     // put the previous values back.
-    const incoming = coalesceToSnakeCase(parsed, { deep: true });
+    const incoming = stripCounterFields(coalesceToSnakeCase(parsed, { deep: true }));
+    // Document entries carry id/name/url keys that the alias map would rename (id -> item_id, …); keep them as sent.
+    if (Array.isArray(parsed.additional_documents)) incoming.additional_documents = parsed.additional_documents;
     const workOrder: Record<string, unknown> = {
       ...(existing.Item as Record<string, unknown>),
       ...incoming,

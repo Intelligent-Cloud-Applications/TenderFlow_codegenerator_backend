@@ -39,6 +39,9 @@ export const TABLES = {
   get summaries() {
     return pick(process.env.CLUSTER_WO_SUMMARY_TABLE, process.env.BETA_CLUSTER_WO_SUMMARY_TABLE);
   },
+  get bills() {
+    return pick(process.env.WO_BILLS_TABLE, process.env.BETA_WO_BILLS_TABLE);
+  },
   get workOrders() {
     return pick(process.env.WORK_ORDERS_TABLE, process.env.BETA_WORK_ORDERS_TABLE);
   },
@@ -77,7 +80,8 @@ export const DEFAULT_DOCUMENT_TYPES = [
   'Other',
 ] as const;
 
-export const CLUSTER_STATUSES = ['planned', 'in_progress', 'completed'] as const;
+// requested | issued | partially_issued are current; the rest are legacy values on older clusters.
+export const CLUSTER_STATUSES = ['requested', 'issued', 'partially_issued', 'planned', 'in_progress', 'completed'] as const;
 export type ClusterStatus = (typeof CLUSTER_STATUSES)[number];
 
 export const UNASSIGNED_DEPARTMENT = 'Unassigned department';

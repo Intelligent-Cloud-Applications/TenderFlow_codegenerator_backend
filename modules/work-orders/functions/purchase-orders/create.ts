@@ -39,12 +39,13 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const existing = await queryAllByInstitution(docClient, TABLE_NAME, institutionId);
     const statusRaw = String(parsed.status ?? '').trim().toLowerCase();
     const isDraft = statusRaw === 'draft' || parsed.is_draft === true;
+    const requestedPoNumber = String(parsed.po_number ?? parsed.poNumber ?? '').trim();
+    const takenPoNumbers = new Set(existing.map((row) => String(row.po_number ?? '').trim()));
     const po_number = isDraft
-      ? resolveTemporaryDraftDocumentNumber(
-        String(parsed.po_number ?? parsed.poNumber ?? ''),
-        existing,
-        ['po_number'],
-      )
+      ? (requestedPoNumber && !takenPoNumbers.has(requestedPoNumber)
+        // Drafts keep the PO number the user saw on the form.
+        ? requestedPoNumber
+        : resolveTemporaryDraftDocumentNumber(requestedPoNumber, existing, ['po_number']))
       : await resolveDocumentNumber({
         prefix: 'PO',
         institutionId,

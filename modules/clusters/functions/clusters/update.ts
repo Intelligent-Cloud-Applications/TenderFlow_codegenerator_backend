@@ -33,6 +33,8 @@ export const main = handler('clusters/update', async (event) => {
   const workOrderNumber = String(cluster.work_order_number);
   const now = new Date().toISOString();
   const details = normalizeDetails(input);
+  // Status is computed from requisitions and issue challans (inventory cluster-status sync).
+  delete details.status;
   const fields: Record<string, unknown> = { ...details, updated_at: now, updated_by: actor.label };
   if (input.beneficiaries) fields.beneficiary_count = input.beneficiaries.length;
   if (details.survey_date !== undefined) {

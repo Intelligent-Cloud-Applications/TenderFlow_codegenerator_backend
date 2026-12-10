@@ -16,6 +16,8 @@ export function isSearchRouteEvent(event: APIGatewayProxyEvent): boolean {
 }
 
 export type ParsedListQuery = {
+  /** Return every matching row in one response, for exports. */
+  all?: boolean;
   limit: number;
   /** Cursor for DynamoDB Query/Scan (partition + sort key) */
   exclusiveStartKey?: Record<string, unknown>;
@@ -147,6 +149,7 @@ export function parseListQuery(event: APIGatewayProxyEvent): ParsedListQuery {
 
   return {
     limit,
+    all: q.all === 'true' || q.all === '1',
     exclusiveStartKey,
     offset,
     isSearchRoute: searchRoute,
@@ -331,14 +334,30 @@ export function formatListResponse(
   });
 }
 
+/** Lambda responses are capped at 6 MB, so leave room for the rest of the body. */
+const MAX_ALL_ROWS_BYTES = 5 * 1024 * 1024;
+
+/** For `all=true`: every row from `start`, or as many as one response can carry. */
+function rowsWithinResponseLimit(rows: unknown[], start: number): unknown[] {
+  let bytes = 0;
+  let end = start;
+  while (end < rows.length) {
+    bytes += Buffer.byteLength(JSON.stringify(rows[end]), 'utf8') + 1;
+    if (bytes > MAX_ALL_ROWS_BYTES && end > start) break;
+    end += 1;
+  }
+  return rows.slice(start, end);
+}
+
 /** Paginate a pre-sorted array using `list.offset` and `list.limit`; `nextToken` encodes `{ offset }`. */
 export function formatOffsetListResponse(
   allRows: unknown[],
   list: ParsedListQuery,
   filterOptions?: Record<string, unknown>,
+  extraFields?: Record<string, unknown>,
 ): string {
   const start = list.offset ?? 0;
-  const page = allRows.slice(start, start + list.limit);
+  const page = list.all ? rowsWithinResponseLimit(allRows, start) : allRows.slice(start, start + list.limit);
   const nextOffset = start + page.length;
   const hasMore = nextOffset < allRows.length;
   return JSON.stringify({
@@ -348,6 +367,7 @@ export function formatOffsetListResponse(
     nextToken: hasMore ? encodeNextToken({ offset: nextOffset }) : undefined,
     hasMore,
     total: allRows.length,
+    ...extraFields,
     ...(filterOptions ? { filter_options: filterOptions } : {}),
     filters: {
       ...(list.isSearchRoute && { searchRoute: true }),

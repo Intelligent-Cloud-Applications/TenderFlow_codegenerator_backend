@@ -1,3 +1,4 @@
+import { BOQ_TYPES, type BoqType } from '../../../shared/boq-types';
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, UpdateCommand } from '@aws-sdk/lib-dynamodb';
@@ -20,7 +21,6 @@ const HEADERS = {
   'Access-Control-Allow-Origin': '*',
 };
 
-type BoqType = 'supply' | 'service' | 'local_purchase';
 
 function parseNum(v: unknown): number | undefined {
   if (v == null || v === '') return undefined;
@@ -130,7 +130,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
 
     if (updateData.boq_type) {
-      const allowedTypes: BoqType[] = ['supply', 'service', 'local_purchase'];
+      const allowedTypes: BoqType[] = [...BOQ_TYPES];
       if (!allowedTypes.includes(updateData.boq_type as BoqType)) {
         return {
           statusCode: 400,

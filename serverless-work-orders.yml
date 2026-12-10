@@ -36,6 +36,7 @@ provider:
     ACTIONS_TABLE: ${env:ACTIONS_TABLE}
     BETA_ACTIONS_TABLE: ${env:BETA_ACTIONS_TABLE}
     VENDORS_TABLE: ${env:VENDORS_TABLE}
+    ORG_UNITS_TABLE: tenderflow-org-units-${self:provider.stage}
     BETA_VENDORS_TABLE: ${env:BETA_VENDORS_TABLE}
     VENDORS_MANAGEMENT_TABLE: ${env:VENDORS_MANAGEMENT_TABLE}
     BETA_VENDORS_MANAGEMENT_TABLE: ${env:BETA_VENDORS_MANAGEMENT_TABLE}
@@ -89,16 +90,15 @@ provider:
             - "cognito-idp:SignUp"
             - "cognito-idp:AdminDeleteUser"
             - "cognito-identity:GetId"
-            - "textract:AnalyzeDocument"
-            - "textract:DetectDocumentText"
-            - "textract:StartDocumentAnalysis"
-            - "textract:GetDocumentAnalysis"
             - "s3:GetObject"
             - "s3:PutObject"
             - "s3:DeleteObject"
           Resource: "*"
 
 custom:
+  userPools:
+    prod: ${env:COGNITO_USER_POOL_ID, ''}
+    dev: ${env:BETA_COGNITO_USER_POOL_ID, ''}
   dotenv:
     # STAGE must come from `--stage` / provider.stage, not .env or .env.local
     exclude:
@@ -132,7 +132,6 @@ custom:
       - '@aws-sdk/client-cognito-identity'
       - '@aws-sdk/client-dynamodb'
       - '@aws-sdk/lib-dynamodb'
-      - '@aws-sdk/client-textract'
       - '@aws-sdk/client-s3'
       - '@aws-sdk/s3-request-presigner'
 
@@ -184,6 +183,9 @@ functions:
 
   getWorkOrder:
     handler: modules/work-orders/functions/work-orders/get.main
+    # all=true exports read and return every matching record
+    timeout: 29
+    memorySize: 1024
     events:
       - http:
           path: /work-orders
@@ -199,6 +201,14 @@ functions:
           cors: true
       - http:
           path: /list-work-orders/{deptName}/{division}
+          method: get
+          cors: true
+
+  getWorkOrderStats:
+    handler: modules/work-orders/functions/work-orders/stats.main
+    events:
+      - http:
+          path: /work-orders/{institutionId}/{workOrderNumber}/stats
           method: get
           cors: true
 
@@ -416,28 +426,6 @@ functions:
           method: post
           cors: true
 
-  # OCR Extraction
-  extractOCR:
-    handler: modules/work-orders/functions/work-orders/ocr-extract.main
-    timeout: 60
-    memorySize: 1024
-    events:
-      - http:
-          path: /work-orders/ocr/extract
-          method: post
-          cors: true
-
-  # OCR one page per request (avoids API Gateway 30s timeout on multi-page Textract)
-  extractOCRPage:
-    handler: modules/work-orders/functions/work-orders/ocr-extract-page.main
-    timeout: 60
-    memorySize: 1024
-    events:
-      - http:
-          path: /work-orders/ocr/extract-page
-          method: post
-          cors: true
-
   # Actions Management
   createAction:
     handler: modules/work-orders/functions/actions/create.main
@@ -446,6 +434,51 @@ functions:
           path: /actions
           method: post
           cors: true
+
+  # Audit & Logs pop-up of one work order; needs a signed-in user's ID token
+  getWorkOrderLog:
+    handler: modules/work-orders/functions/actions/work-order-log.main
+    timeout: 29
+    memorySize: 1024
+    events:
+      - http:
+          path: /work-order-log
+          method: get
+          cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId:
+              Ref: SignedInAuthorizer
+
+  # One person's activity, 30 at a time; needs a signed-in user's ID token
+  getStaffLogs:
+    handler: modules/work-orders/functions/actions/staff-logs.main
+    timeout: 29
+    memorySize: 1024
+    events:
+      - http:
+          path: /logs/staff
+          method: get
+          cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId:
+              Ref: SignedInAuthorizer
+
+  # One work order's activity, 30 at a time; needs a signed-in user's ID token
+  getWorkOrderLogs:
+    handler: modules/work-orders/functions/actions/work-order-logs.main
+    timeout: 29
+    memorySize: 1024
+    events:
+      - http:
+          path: /logs/work-order
+          method: get
+          cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId:
+              Ref: SignedInAuthorizer
 
   getAction:
     handler: modules/work-orders/functions/actions/get.main
@@ -508,6 +541,27 @@ functions:
           cors: true
 
   # Vendors Management
+  orgUnits:
+    handler: modules/work-orders/functions/org-units/handler.main
+    timeout: 29
+    events:
+      - http:
+          path: /org-units/{institutionId}
+          method: get
+          cors: true
+      - http:
+          path: /org-units/{institutionId}
+          method: post
+          cors: true
+      - http:
+          path: /org-units/{institutionId}/{unitId}
+          method: put
+          cors: true
+      - http:
+          path: /org-units/{institutionId}/{unitId}
+          method: delete
+          cors: true
+
   createVendor:
     handler: modules/work-orders/functions/vendors/create.main
     events:
@@ -650,3 +704,36 @@ functions:
           path: /public/echo
           method: get
           cors: true
+
+resources:
+  Resources:
+    OrgUnitsTable:
+      Type: AWS::DynamoDB::Table
+      DeletionPolicy: Retain
+      Properties:
+        TableName: tenderflow-org-units-${self:provider.stage}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: institutionId
+            AttributeType: S
+          - AttributeName: unit_id
+            AttributeType: S
+        KeySchema:
+          - AttributeName: institutionId
+            KeyType: HASH
+          - AttributeName: unit_id
+            KeyType: RANGE
+    SignedInAuthorizer:
+      Type: AWS::ApiGateway::Authorizer
+      Properties:
+        Name: tenderflow-work-orders-signed-in-${self:provider.stage}
+        Type: COGNITO_USER_POOLS
+        IdentitySource: method.request.header.Authorization
+        RestApiId:
+          Ref: ApiGatewayRestApi
+        ProviderARNs:
+          - Fn::Join:
+              - ""
+              - - "arn:aws:cognito-idp:${self:provider.region}:"
+                - Ref: AWS::AccountId
+                - ":userpool/${self:custom.userPools.${self:provider.stage}}"

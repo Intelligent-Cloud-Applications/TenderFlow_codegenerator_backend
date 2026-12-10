@@ -1,3 +1,4 @@
+import { BOQ_TYPES, isSupplyBoqType, normalizeBoqType } from '../shared/boq-types';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, QueryCommand } from '@aws-sdk/lib-dynamodb';
 
@@ -33,13 +34,11 @@ export function roundMoney(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-export const DEFAULT_BOQ_TYPES = ['supply', 'service', 'local_purchase'] as const;
+export const DEFAULT_BOQ_TYPES = BOQ_TYPES;
 export type DefaultBoqType = (typeof DEFAULT_BOQ_TYPES)[number];
 
 export function normalizeDefaultBoqType(raw: unknown): DefaultBoqType {
-  const value = String(raw ?? 'service').trim().toLowerCase();
-  if (value === 'supply' || value === 'local_purchase') return value;
-  return 'service';
+  return normalizeBoqType(raw ?? 'service', 'service');
 }
 
 export function normalizeSelectionType(raw: unknown): 'item' | 'group' {
@@ -52,7 +51,7 @@ export function formatDefaultBoqRecord(row: Record<string, unknown>): Record<str
   const formatted: Record<string, unknown> = {
     ...row,
     boq_type: boqType,
-    selection_type: boqType === 'supply' ? normalizeSelectionType(row.selection_type) : 'item',
+    selection_type: isSupplyBoqType(boqType) ? normalizeSelectionType(row.selection_type) : 'item',
   };
   const itemId = String(row.item_id ?? '').trim();
   const groupId = String(row.group_id ?? '').trim();

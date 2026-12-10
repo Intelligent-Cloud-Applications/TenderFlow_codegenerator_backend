@@ -62,6 +62,7 @@ function toPickerRow(wo: WorkOrderLike): Record<string, string> {
     contractor_name: String(pickCoalesced(wo, 'contractor_name') ?? '').trim(),
     completion_date: String(pickCoalesced(wo, 'completion_date') ?? wo.completionDate ?? '').trim(),
     project_type: String(pickCoalesced(wo, 'project_type') ?? wo.projectType ?? '').trim(),
+    project_name: String(pickCoalesced(wo, 'project_name') ?? wo.projectName ?? '').trim(),
     status: String(pickCoalesced(wo, 'status') ?? 'pending').trim(),
   };
 }

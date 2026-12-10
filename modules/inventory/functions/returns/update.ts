@@ -9,6 +9,7 @@ import {
 import { inventoryDocClient } from '../../dynamo-client';
 import { applyClusterLink } from '../../cluster-link';
 import { handleApiError } from '../../../shared/api-errors';
+import { syncRecordCounter } from '../../../shared/work-order-counters';
 import {
   buildUpdateExpressionParts,
   prepareUpdatePayload,
@@ -211,6 +212,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         }
 
         await docClient.send(new TransactWriteCommand({ TransactItems: transactItems }));
+        await syncRecordCounter(docClient, institutionId, 'return', existing, { ...mergedRecord, is_draft: false });
 
         try {
           await putReturnItemActions({
@@ -265,6 +267,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         ReturnValues: 'ALL_NEW',
       }),
     );
+
+    await syncRecordCounter(docClient, institutionId, 'return', existing, result.Attributes);
 
     return {
       statusCode: 200,

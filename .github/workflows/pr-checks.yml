@@ -31,6 +31,7 @@ jobs:
         run: |
           npx serverless print --config serverless-work-orders.yml
           npx serverless print --config serverless-inventory.yml
+          npx serverless print --config serverless-overview.yml --stage dev
 
   security-scan:
     name: Security Scan

@@ -10,8 +10,10 @@ export const PRESERVE_KEYS = new Set(['institutionId']);
 export const SNAKE_FIELD_ALIASES: Record<string, readonly string[]> = {
   work_order_number: ['woNumber', 'woNum', 'workOrderNumber', 'work_order_id', 'workOrderNo'],
   department_name: ['deptName'],
+  sub_division: ['subDivision', 'subdivision', 'sub_div'],
   contractor_name: ['contractorName'],
   project_type: ['projectType'],
+  project_name: ['projectName'],
   block_name: ['blockName'],
   scheme_name: ['scheme', 'schemeName'],
   wo_date: ['woDate'],
@@ -149,6 +151,7 @@ const PASSTHROUGH_SCALAR_KEYS = new Set([
   'division',
   'location',
   'email',
+  'gst_percent',
   'cgst',
   'sgst',
   'rate',

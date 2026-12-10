@@ -2,6 +2,7 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, PutCommand } from '@aws-sdk/lib-dynamodb';
 import { handleApiError } from '../../../shared/api-errors';
+import { stripCounterFields } from '../../../shared/work-order-counters';
 import { prepareCreateRecord, validationErrorResponse } from '../../../shared/schemas';
 import {
   normalizeWorkOrderStatus,
@@ -66,7 +67,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
 
     const prep = prepareCreateRecord('work_orders', {
-      ...parsed,
+      ...stripCounterFields(parsed),
       institutionId,
       work_order_number: woNum,
     });

@@ -20,6 +20,15 @@ import {
   hasLinkedWorkOrder,
   toNumber,
 } from './overview-shared';
+import {
+  STOCK_ISSUE_TABLE,
+  loadRecentActivity,
+  summarizeChallans,
+  summarizePurchaseOrders,
+  summarizeRequisitions,
+  summarizeReturns,
+  summarizeWorkOrders,
+} from './overview-extended';
 
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
@@ -43,7 +52,16 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const { loc } = locParsed;
     const list = parseListQuery(event);
 
-    const [allWorkOrders, stockAlerts, itemRows, purchaseOrderRows, requisitionRows, returnRows] =
+    const [
+      allWorkOrders,
+      stockAlerts,
+      itemRows,
+      purchaseOrderRows,
+      requisitionRows,
+      returnRows,
+      challanRows,
+      recentActivity,
+    ] =
       await Promise.all([
         loadScopedWorkOrders(institutionId, loc, {
           fromDate: list.fromDate,
@@ -60,6 +78,14 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         STOCK_RETURN_TABLE
           ? loadAllForInstitution(STOCK_RETURN_TABLE, institutionId)
           : Promise.resolve([] as Record<string, unknown>[]),
+        STOCK_ISSUE_TABLE
+          ? loadAllForInstitution(STOCK_ISSUE_TABLE, institutionId)
+          : Promise.resolve(null),
+        // A failed activity read must not blank the whole overview; null means "unavailable".
+        loadRecentActivity(institutionId).catch((error) => {
+          console.error('[dashboard/overview-statistics] recent activity failed', error);
+          return null;
+        }),
       ]);
 
     const verifiedWorkOrders = allWorkOrders.filter((wo) => isVerifiedWorkOrderStatus(wo.status));
@@ -121,6 +147,30 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const scopedRequisitions = requisitionRows.filter((row) => matchesOperationLocation(row, loc));
     const scopedReturns = returnRows.filter((row) => matchesOperationLocation(row, loc));
 
+    const workOrderSummary = summarizeWorkOrders(allWorkOrders);
+    const allScopedWoNumbers = new Set(allWorkOrders.map((wo) => wo.work_order_number));
+    // Unlike totalPurchaseOrdersAgainstWO, this includes drafts and POs on unverified work orders.
+    const scopedPurchaseOrders = purchaseOrderRows.filter((row) => (
+      matchesOperationLocation(row, loc)
+      || allScopedWoNumbers.has(String(row.work_order_number ?? row.woNumber ?? '').trim())
+    ));
+
+    const extended = {
+      workOrders: workOrderSummary.counts,
+      totalDepartments: workOrderSummary.totalDepartments,
+      totalDivisions: workOrderSummary.totalDivisions,
+      totalSubDivisions: workOrderSummary.totalSubDivisions,
+      departmentBreakdown: workOrderSummary.departmentBreakdown,
+      billingRecordedCount: verifiedWorkOrders.filter((wo) => wo.billing_amount > 0).length,
+      purchaseOrders: summarizePurchaseOrders(scopedPurchaseOrders),
+      requisitions: summarizeRequisitions(scopedRequisitions),
+      challans: challanRows
+        ? summarizeChallans(challanRows.filter((row) => matchesOperationLocation(row, loc)))
+        : null,
+      returns: summarizeReturns(scopedReturns),
+      recentActivity,
+    };
+
     const currentStock = itemRows.reduce(
       (sum, row) => sum + resolveLocationStockQty(row, loc),
       0,
@@ -149,6 +199,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         totalMaterialReturns: scopedReturns.length,
         currentStock,
       },
+      extended,
     };
 
     return {

@@ -1,6 +1,6 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, GetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
+import { BatchGetCommand, DynamoDBDocumentClient, GetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import {
   formatListResponse,
   HEADERS_JSON,
@@ -15,6 +15,89 @@ const docClient = DynamoDBDocumentClient.from(client);
 const TABLE_NAME = process.env.STAGE === 'prod'
   ? process.env.BOQ_ITEMS_TABLE
   : process.env.BETA_BOQ_ITEMS_TABLE;
+
+const ITEMS_TABLE = process.env.STAGE === 'prod'
+  ? process.env.ITEMS_TABLE
+  : process.env.BETA_ITEMS_TABLE;
+
+/** Item-master fields copied onto BOQ rows so the client needs no per-item lookups. */
+const ITEM_FIELDS = ['item_name', 'item_code', 'unit', 'category', 'sub_category', 'item_rate', 'rate', 'location', 'locations', 'bhubaneshwar', 'bhwanipatna', 'bhubaneshwarMap', 'bhwanipatnaMap'];
+
+function rowItemId(row: Record<string, unknown>): string {
+  return String(row.item_id ?? row.itemId ?? '').trim();
+}
+
+const DETAIL_KEYS = ['group_item_details', 'groupItemDetails', 'group_items', 'groupItems', 'expanded_items', 'expandedItems', 'items', 'details'];
+
+function groupDetails(row: Record<string, unknown>): Record<string, unknown>[] {
+  for (const key of DETAIL_KEYS) {
+    let v = row[key];
+    if (typeof v === 'string') {
+      try { v = JSON.parse(v); } catch { continue; }
+    }
+    if (Array.isArray(v)) return v as Record<string, unknown>[];
+    if (v && typeof v === 'object') return Object.values(v as Record<string, unknown>) as Record<string, unknown>[];
+  }
+  return [];
+}
+
+function detailItemId(d: Record<string, unknown>): string {
+  return String(d.item_id ?? d.itemId ?? d.id ?? '').trim();
+}
+
+async function loadItemMaster(institutionId: string, ids: string[]): Promise<Map<string, Record<string, unknown>>> {
+  const out = new Map<string, Record<string, unknown>>();
+  if (!ITEMS_TABLE || ids.length === 0) return out;
+  const chunks: string[][] = [];
+  for (let i = 0; i < ids.length; i += 100) chunks.push(ids.slice(i, i + 100));
+  // One BatchGet per 100 ids, all in parallel: a single round trip for normal work orders.
+  await Promise.all(chunks.map(async (chunk) => {
+    let keys: Record<string, unknown>[] | undefined = chunk.map((item_id) => ({ institutionId, item_id }));
+    for (let attempt = 0; keys && keys.length > 0 && attempt < 5; attempt++) {
+      const res = await docClient.send(new BatchGetCommand({ RequestItems: { [ITEMS_TABLE]: { Keys: keys } } }));
+      for (const item of (res.Responses?.[ITEMS_TABLE] ?? []) as Record<string, unknown>[]) {
+        out.set(String(item.item_id), item);
+      }
+      keys = res.UnprocessedKeys?.[ITEMS_TABLE]?.Keys as Record<string, unknown>[] | undefined;
+    }
+  }));
+  return out;
+}
+
+function pickItemFields(master: Record<string, unknown> | undefined): Record<string, unknown> | undefined {
+  if (!master) return undefined;
+  const picked: Record<string, unknown> = { item_id: master.item_id };
+  for (const f of ITEM_FIELDS) if (master[f] !== undefined) picked[f] = master[f];
+  return picked;
+}
+
+/** Attach `inventory_items` (item master snapshots incl. stock) for each BOQ row and its group components. */
+async function enrichWithItemMaster(institutionId: string, rows: Record<string, unknown>[]): Promise<Record<string, unknown>[]> {
+  const ids = new Set<string>();
+  for (const row of rows) {
+    const id = rowItemId(row);
+    if (id) ids.add(id);
+    for (const d of groupDetails(row)) {
+      const did = detailItemId(d);
+      if (did) ids.add(did);
+    }
+  }
+  let master: Map<string, Record<string, unknown>>;
+  try {
+    master = await loadItemMaster(institutionId, [...ids]);
+  } catch (err) {
+    console.warn('boqs/get: item master enrichment failed', err);
+    return rows;
+  }
+  // Flat list per row (own item + group components); the client merges it into its item cache.
+  return rows.map((row) => {
+    const ownIds = [rowItemId(row), ...groupDetails(row).map(detailItemId)].filter(Boolean);
+    const inventory_items = [...new Set(ownIds)]
+      .map((id) => pickItemFields(master.get(id)))
+      .filter((v): v is Record<string, unknown> => Boolean(v));
+    return inventory_items.length > 0 ? { ...row, inventory_items } : row;
+  });
+}
 
 const SEARCH_FIELDS = ['boq_id', 'boqNumber', 'woNumber', 'work_order_number', 'itemDescription', 'item_description'];
 
@@ -148,7 +231,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
       const items = [...byId.values()];
 
-      const sorted = sortBoqItemsBySlNo(items);
+      const sorted = await enrichWithItemMaster(institutionId, sortBoqItemsBySlNo(items));
       // Work-order BOQ lists are small; return the full ordered set (ignore DynamoDB page cursors).
       return {
         statusCode: 200,

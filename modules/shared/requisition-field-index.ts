@@ -6,6 +6,7 @@ import { buildWorkOrderFieldOptions } from './work-order-field-index';
 export type RequisitionFieldOptions = {
   site_names: string[];
   group_names: string[];
+  group_work_order_nos: string[];
   supervisor_names: string[];
   project_manager_names: string[];
   block_names: string[];
@@ -33,6 +34,7 @@ export function buildRequisitionFieldOptions(
 ): RequisitionFieldOptions {
   const siteNames = new Set<string>();
   const groupNames = new Set<string>();
+  const groupWorkOrderNos = new Set<string>();
   const supervisorNames = new Set<string>();
   const projectManagerNames = new Set<string>();
   const blockNames = new Set<string>();
@@ -58,7 +60,11 @@ export function buildRequisitionFieldOptions(
     if (scheme) schemeNames.add(scheme);
   };
 
-  for (const record of requisitions) collect(record);
+  for (const record of requisitions) {
+    collect(record);
+    const groupWorkOrderNo = readTrimmed(record, 'group_work_order_no');
+    if (groupWorkOrderNo) groupWorkOrderNos.add(groupWorkOrderNo);
+  }
   for (const record of stockIssues) collect(record);
 
   const woOptions = buildWorkOrderFieldOptions(workOrders);
@@ -73,6 +79,7 @@ export function buildRequisitionFieldOptions(
   return {
     site_names: uniqueSorted(siteNames),
     group_names: uniqueSorted(groupNames),
+    group_work_order_nos: uniqueSorted(groupWorkOrderNos),
     supervisor_names: uniqueSorted(supervisorNames),
     project_manager_names: uniqueSorted(projectManagerNames),
     block_names: uniqueSorted(blockNames),

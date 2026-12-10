@@ -1,4 +1,5 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
+import { withClusterStatusSync } from '../../cluster-status';
 import {
     BatchGetCommand,
     PutCommand,
@@ -11,6 +12,7 @@ import { inventoryDocClient } from '../../dynamo-client';
 import { applyClusterLink } from '../../cluster-link';
 import { randomUUID } from 'crypto';
 import { handleApiError } from '../../../shared/api-errors';
+import { syncRecordCounter } from '../../../shared/work-order-counters';
 import { coalesceToSnakeCase, pickCoalesced } from '../../../shared/field-schema';
 import { parseYearFromDate, resolveDocumentNumber } from '../../../shared/document-number';
 import { isTemporaryDraftDocumentNumber, resolveTemporaryDraftDocumentNumber } from '../../../shared/temp-draft-id';
@@ -303,7 +305,7 @@ async function putIssueItemActions(params: {
     );
 }
 
-export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
+const mainHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
         if (!event.body) {
             return {
@@ -380,6 +382,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
             created_at: data.created_at ?? now,
             updated_at: now,
         };
+        // A create can overwrite a saved draft that reuses its number.
+        const previousRecord = existingIssues.find((row) => String(row.issue_id ?? '') === issue_id);
         const link = await applyClusterLink(institutionId, item);
         if (!link.ok) {
             return { statusCode: 400, headers: HEADERS, body: JSON.stringify({ error: link.error }) };
@@ -402,6 +406,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
                     Item: item,
                 }),
             );
+            await syncRecordCounter(docClient, institutionId, 'challan', previousRecord, item);
             return {
                 statusCode: 201,
                 headers: HEADERS,
@@ -494,6 +499,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
                 TransactItems: transactItems,
             }),
         );
+        await syncRecordCounter(docClient, institutionId, 'challan', previousRecord, item);
 
         try {
             await putIssueItemActions({
@@ -530,3 +536,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         return handleApiError(error, event, 'issues/create');
     }
 };
+
+/** Cluster status follows requisitions and challans. */
+export const main = withClusterStatusSync(mainHandler);

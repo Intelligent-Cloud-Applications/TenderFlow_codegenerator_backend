@@ -1,3 +1,4 @@
+import { isSupplyBoqType } from '../../../shared/boq-types';
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { BatchWriteCommand } from '@aws-sdk/lib-dynamodb';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
@@ -63,7 +64,7 @@ function parseRow(
       ?? '',
   ).trim();
 
-  if (boqType === 'supply') {
+  if (isSupplyBoqType(boqType)) {
     if (!description && !itemId && !groupId) {
       return { error: `Row ${index + 1}: supply rows require an item, group, or description` };
     }
@@ -217,7 +218,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         rate: row.rate,
         amount: row.amount,
         boq_type: row.boqType,
-        selection_type: row.boqType === 'supply' ? row.selectionType : 'item',
+        selection_type: isSupplyBoqType(row.boqType) ? row.selectionType : 'item',
         ...(row.itemId ? { item_id: row.itemId } : {}),
         ...(row.groupId ? { group_id: row.groupId } : {}),
         record_type: 'default_boq_template',

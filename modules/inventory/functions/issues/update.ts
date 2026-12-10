@@ -1,4 +1,5 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
+import { withClusterStatusSync } from '../../cluster-status';
 import {
   BatchGetCommand,
   GetCommand,
@@ -11,6 +12,7 @@ import { randomUUID } from 'crypto';
 import { inventoryDocClient } from '../../dynamo-client';
 import { applyClusterLink } from '../../cluster-link';
 import { handleApiError } from '../../../shared/api-errors';
+import { syncRecordCounter } from '../../../shared/work-order-counters';
 import { coalesceToSnakeCase, pickCoalesced } from '../../../shared/field-schema';
 import { buildStoreStockDeltaUpdate } from '../../store-stock-mutation';
 import { resolveStoreIdForInstitution } from '../../store-resolution';
@@ -101,7 +103,7 @@ async function batchGetItems(
   return out;
 }
 
-export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
+const mainHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
     const { institutionId, issueId } = resolveIssueKeys(event);
     if (!institutionId || !issueId || !event.body) {
@@ -238,6 +240,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     });
 
     await docClient.send(new TransactWriteCommand({ TransactItems: transactItems }));
+    await syncRecordCounter(docClient, institutionId, 'challan', existing, next);
 
     if (ACTIONS_TABLE) {
       try {
@@ -286,3 +289,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     return handleApiError(error, event, 'issues/update');
   }
 };
+
+/** Cluster status follows requisitions and challans. */
+export const main = withClusterStatusSync(mainHandler);

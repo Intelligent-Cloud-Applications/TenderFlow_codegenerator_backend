@@ -15,9 +15,11 @@ export type WorkOrderFieldOptions = {
   divisions_by_department: Record<string, string[]>;
   contractors: string[];
   project_types: string[];
+  project_names: string[];
   locations: string[];
   block_names: string[];
   scheme_names: string[];
+  sub_divisions: string[];
 };
 
 function readTrimmed(record: Record<string, unknown>, snakeKey: string): string {
@@ -33,9 +35,11 @@ export function buildWorkOrderFieldOptions(records: Record<string, unknown>[]): 
   const divisionsByDept = new Map<string, Map<string, string>>();
   const contractors = new Set<string>();
   const projectTypes = new Set<string>();
+  const projectNames = new Set<string>();
   const locations = new Set<string>();
   const blockNames = new Set<string>();
   const schemeNames = new Set<string>();
+  const subDivisions = new Set<string>();
 
   for (const wo of records) {
     const woNumber = readTrimmed(wo, 'work_order_number');
@@ -63,6 +67,9 @@ export function buildWorkOrderFieldOptions(records: Record<string, unknown>[]): 
     const projectType = readTrimmed(wo, 'project_type');
     if (projectType) projectTypes.add(projectType);
 
+    const projectName = readTrimmed(wo, 'project_name');
+    if (projectName) projectNames.add(projectName);
+
     const location = readTrimmed(wo, 'location')
       || readTrimmed(wo, 'site_name')
       || readTrimmed(wo, 'requesting_location');
@@ -73,6 +80,9 @@ export function buildWorkOrderFieldOptions(records: Record<string, unknown>[]): 
 
     const schemeName = readTrimmed(wo, 'scheme_name');
     if (schemeName) schemeNames.add(schemeName);
+
+    const subDivision = readTrimmed(wo, 'sub_division');
+    if (subDivision) subDivisions.add(subDivision);
   }
 
   const departments = Array.from(departmentLabels.values())
@@ -97,9 +107,11 @@ export function buildWorkOrderFieldOptions(records: Record<string, unknown>[]): 
     divisions_by_department,
     contractors: uniqueSorted(contractors),
     project_types: uniqueSorted(projectTypes),
+    project_names: uniqueSorted(projectNames),
     locations: uniqueSorted(locations),
     block_names: uniqueSorted(blockNames),
     scheme_names: uniqueSorted(schemeNames),
+    sub_divisions: uniqueSorted(subDivisions),
   };
 }
 

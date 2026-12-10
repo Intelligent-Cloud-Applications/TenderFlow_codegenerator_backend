@@ -47,8 +47,6 @@ provider:
     BETA_STOCK_RETURN_TABLE: ${env:BETA_STOCK_RETURN_TABLE}
     STOCK_ADJUSTMENT_TABLE: ${env:STOCK_ADJUSTMENT_TABLE}
     BETA_STOCK_ADJUSTMENT_TABLE: ${env:BETA_STOCK_ADJUSTMENT_TABLE}
-    EXPENSES_TABLE: ${env:EXPENSES_TABLE}
-    BETA_EXPENSES_TABLE: ${env:BETA_EXPENSES_TABLE}
     STORE_MANAGEMENT_TABLE: ${env:STORE_MANAGEMENT_TABLE, 'tenderflow_store_management'}
     BETA_STORE_MANAGEMENT_TABLE: ${env:BETA_STORE_MANAGEMENT_TABLE, 'beta_tenderflow_store_management'}
     COGNITO_USER_POOL_ID: ${env:COGNITO_USER_POOL_ID}
@@ -327,6 +325,9 @@ functions:
 
   getRequisitions:
     handler: modules/inventory/functions/requisitions/get.main
+    # all=true exports read and return every matching record
+    timeout: 29
+    memorySize: 1024
     events:
       - http:
           path: /requisitions
@@ -437,6 +438,9 @@ functions:
 
   getStockIssues:
     handler: modules/inventory/functions/issues/get.main
+    # view=records reads every challan to filter and total them
+    timeout: 29
+    memorySize: 1024
     events:
       - http:
           path: /stock-issues
@@ -587,6 +591,25 @@ functions:
           method: post
           cors: true
 
+  # TATA gate pass receipt (inward stock from a store delivery voucher)
+  createTataReceipt:
+    handler: modules/inventory/functions/tata-receipts/create.main
+    timeout: 29
+    events:
+      - http:
+          path: /tata-receipts
+          method: post
+          cors: true
+
+  getTataReceipts:
+    handler: modules/inventory/functions/tata-receipts/list.main
+    timeout: 29
+    events:
+      - http:
+          path: /tata-receipts/{institutionId}
+          method: get
+          cors: true
+
   getPurchaseInvoices:
     handler: modules/inventory/functions/purchase-invoices/list.main
     timeout: 29
@@ -641,6 +664,7 @@ functions:
 
   getOverviewStatistics:
     handler: modules/inventory/functions/dashboard/overview-statistics.main
+    timeout: 29
     events:
       - http:
           path: /overview/statistics
@@ -661,43 +685,6 @@ functions:
       - http:
           path: /overview/stock-alerts
           method: get
-          cors: true
-
-  # Expenses — partition key institutionId, sort key expense_id
-  createExpense:
-    handler: modules/inventory/functions/expenses/create.main
-    events:
-      - http:
-          path: /expenses
-          method: post
-          cors: true
-
-  getExpenses:
-    handler: modules/inventory/functions/expenses/get.main
-    events:
-      - http:
-          path: /expenses/{institutionId}
-          method: get
-          cors: true
-      - http:
-          path: /expenses/{institutionId}/{expenseId}
-          method: get
-          cors: true
-
-  updateExpense:
-    handler: modules/inventory/functions/expenses/update.main
-    events:
-      - http:
-          path: /expenses/{institutionId}/{expenseId}
-          method: put
-          cors: true
-
-  deleteExpense:
-    handler: modules/inventory/functions/expenses/delete.main
-    events:
-      - http:
-          path: /expenses/{institutionId}/{expenseId}
-          method: delete
           cors: true
 
   # Document Upload (presigned URL)

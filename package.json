@@ -7,7 +7,7 @@
     "deploy": "npm run deploy:all:prod",
     "deploy:dev": "npm run deploy:all:dev",
     "deploy:prod": "npm run deploy:all:prod",
-    "deploy:all:dev": "npm run deploy:work-orders:dev && npm run deploy:clusters:dev && npm run deploy:inventory:dev",
+    "deploy:all:dev": "npm run deploy:work-orders:dev && npm run deploy:clusters:dev && npm run deploy:inventory:dev && npm run deploy:overview:dev",
     "deploy:all:prod": "npm run deploy:work-orders:prod && npm run deploy:clusters:prod && npm run deploy:inventory:prod",
     "deploy:work-orders:dev": "serverless deploy --config serverless-work-orders.yml --stage dev",
     "deploy:work-orders:prod": "serverless deploy --config serverless-work-orders.yml --stage prod",
@@ -15,6 +15,8 @@
     "deploy:inventory:prod": "serverless deploy --config serverless-inventory.yml --stage prod",
     "deploy:clusters:dev": "serverless deploy --config serverless-clusters.yml --stage dev",
     "deploy:clusters:prod": "serverless deploy --config serverless-clusters.yml --stage prod",
+    "deploy:overview:dev": "serverless deploy --config serverless-overview.yml --stage dev",
+    "deploy:overview:prod": "serverless deploy --config serverless-overview.yml --stage prod",
     "remove:work-orders": "serverless remove --config serverless-work-orders.yml",
     "remove:inventory": "serverless remove --config serverless-inventory.yml",
     "remove:clusters": "serverless remove --config serverless-clusters.yml",
@@ -46,7 +48,9 @@
     "beta:items:migrate:confirm": "ts-node scripts/migrate-beta-items-from-excel.ts --confirm",
     "beta:items:backfill-code": "ts-node scripts/backfill-beta-item-code.ts --confirm",
     "test": "jest",
-    "test:schema": "jest __tests__/schema-validation.test.ts"
+    "test:schema": "jest __tests__/schema-validation.test.ts",
+    "org-units:link:beta": "node --env-file=.env scripts/link-org-units.mjs --stage beta",
+    "org-units:link:prod": "node --env-file=.env scripts/link-org-units.mjs --stage prod"
   },
   "keywords": [
     "tenderflow",

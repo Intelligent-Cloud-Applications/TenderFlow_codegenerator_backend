@@ -1,7 +1,9 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
+import { withClusterStatusSync } from '../../cluster-status';
 import { DeleteCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
 import { handleApiError } from '../../../shared/api-errors';
+import { syncRecordCounter } from '../../../shared/work-order-counters';
 import { resolveRequisitionKeys } from './params';
 
 const docClient = inventoryDocClient;
@@ -15,7 +17,7 @@ const HEADERS = {
   'Access-Control-Allow-Origin': '*',
 };
 
-export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
+const mainHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
     const { institutionId, requisitionId } = resolveRequisitionKeys(event);
 
@@ -27,15 +29,17 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    await docClient.send(
+    const removed = await docClient.send(
       new DeleteCommand({
         TableName: TABLE_NAME!,
         Key: {
           institutionId,
           requisition_id: requisitionId,
         },
+        ReturnValues: 'ALL_OLD',
       }),
     );
+    await syncRecordCounter(docClient, institutionId, 'requisition', removed.Attributes, undefined);
 
     return {
       statusCode: 200,
@@ -46,3 +50,6 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     return handleApiError(error, event, 'requisitions/delete');
   }
 };
+
+/** Cluster status follows requisitions and challans. */
+export const main = withClusterStatusSync(mainHandler);

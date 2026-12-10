@@ -1,3 +1,4 @@
+import { isSupplyBoqType } from '../../../shared/boq-types';
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { UpdateCommand, GetCommand } from '@aws-sdk/lib-dynamodb';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
@@ -96,7 +97,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     if (boqTypeRaw != null && String(boqTypeRaw).trim() !== '') {
       nextBoqType = normalizeDefaultBoqType(boqTypeRaw);
       addSet('boq_type', nextBoqType);
-      if (nextBoqType !== 'supply') {
+      if (!isSupplyBoqType(nextBoqType)) {
         addSet('selection_type', 'item');
         addRemove('item_id', 'group_id');
       }
@@ -106,8 +107,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     if (
       selectionTypeRaw != null
       && String(selectionTypeRaw).trim() !== ''
-      && nextBoqType !== 'service'
-      && nextBoqType !== 'local_purchase'
+      && (nextBoqType === undefined || isSupplyBoqType(nextBoqType))
     ) {
       addSet('selection_type', normalizeSelectionType(selectionTypeRaw));
     }
