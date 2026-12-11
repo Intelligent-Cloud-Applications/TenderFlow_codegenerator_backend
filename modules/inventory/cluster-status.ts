@@ -72,6 +72,8 @@ export async function syncClusterStatuses(institutionId: string): Promise<void> 
     issued.set(id, (issued.get(id) ?? 0) + qty);
   }
 
+  await promoteWorkOrdersInProgress(institutionId, [...requisitions, ...issues]);
+
   for (const cluster of clusters) {
     const id = text(cluster.cluster_id);
     if (!id) continue;
@@ -88,6 +90,36 @@ export async function syncClusterStatuses(institutionId: string): Promise<void> 
       }));
     } catch (error) {
       console.warn('cluster status sync failed', id, error);
+    }
+  }
+}
+
+/**
+ * A verified / not-started work order moves to In-Progress once it has an active
+ * requisition or issue challan. Later stages (inProgress, completed) are never touched.
+ */
+async function promoteWorkOrdersInProgress(institutionId: string, rows: Row[]): Promise<void> {
+  const woTable = table('WORK_ORDERS_TABLE', 'BETA_WORK_ORDERS_TABLE');
+  if (!woTable) return;
+  const numbers = new Set<string>();
+  for (const r of rows) {
+    const wo = text(r.work_order_number);
+    if (wo && !inactive(r)) numbers.add(wo);
+  }
+  for (const wo of numbers) {
+    try {
+      await inventoryDocClient.send(new UpdateCommand({
+        TableName: woTable,
+        Key: { institutionId, work_order_number: wo },
+        UpdateExpression: 'SET #s = :next, status_updated_at = :t',
+        ConditionExpression: 'attribute_exists(work_order_number) AND #s IN (:v, :ns)',
+        ExpressionAttributeNames: { '#s': 'status' },
+        ExpressionAttributeValues: { ':next': 'inProgress', ':v': 'verified', ':ns': 'notStarted', ':t': new Date().toISOString() },
+      }));
+    } catch (error) {
+      if ((error as { name?: string })?.name !== 'ConditionalCheckFailedException') {
+        console.warn('work order status promote failed', wo, error);
+      }
     }
   }
 }
