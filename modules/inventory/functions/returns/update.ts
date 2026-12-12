@@ -1,6 +1,8 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import {
   GetCommand,
+  PutCommand,
+  QueryCommand,
   UpdateCommand,
   TransactWriteCommand,
   BatchGetCommand,
@@ -17,6 +19,8 @@ import {
 import { buildStoreStockDeltaUpdate } from '../../store-stock-mutation';
 import { putReturnItemActions } from './create';
 import { resolveStoreIdForInstitution } from '../../store-resolution';
+import { callerRole, isSuperAdminRole } from '../../issue-type';
+import { randomUUID } from 'crypto';
 
 const docClient = inventoryDocClient;
 
@@ -27,6 +31,12 @@ const TABLE_NAME = process.env.STAGE === 'prod'
 const ITEMS_TABLE = process.env.STAGE === 'prod'
   ? process.env.ITEMS_TABLE
   : process.env.BETA_ITEMS_TABLE;
+
+const ACTIONS_TABLE = process.env.STAGE === 'prod'
+  ? process.env.ACTIONS_TABLE
+  : process.env.BETA_ACTIONS_TABLE;
+
+const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 const HEADERS = {
   'Content-Type': 'application/json',
@@ -80,6 +90,179 @@ async function batchGetItems(
   return out;
 }
 
+/** Edit the returned quantities of a saved return (within 24 hours, Super Admin any time) and move stock by the difference. */
+async function editReturnQuantities(
+  event: APIGatewayProxyEvent,
+  institutionId: string,
+  returnId: string,
+  existing: Record<string, unknown>,
+  parsedBody: Record<string, unknown>,
+): Promise<APIGatewayProxyResult> {
+  const respond = (statusCode: number, body: unknown): APIGatewayProxyResult => ({
+    statusCode,
+    headers: HEADERS,
+    body: JSON.stringify(body),
+  });
+
+  if (!isSuperAdminRole(callerRole(event as never))) {
+    const createdMs = Date.parse(String(existing.created_at ?? ''));
+    if (!Number.isFinite(createdMs) || Date.now() - createdMs > EDIT_WINDOW_MS) {
+      return respond(403, { error: 'A return can be edited only within 24 hours of creation (Super Admin can always edit).' });
+    }
+  }
+  const status = String(existing.status ?? '').trim().toLowerCase();
+  if (status === 'cancelled' || status === 'canceled' || status === 'draft') {
+    return respond(400, { error: 'Only a saved return can be edited.' });
+  }
+
+  const wanted = new Map<string, number>();
+  for (const raw of parsedBody.edit_quantities as unknown[]) {
+    const row = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+    const itemId = String(row.item_id ?? '').trim();
+    const qty = Number(row.qty);
+    if (!itemId || !Number.isFinite(qty) || qty <= 0) {
+      return respond(400, { error: 'Every edited item needs a quantity above 0.' });
+    }
+    wanted.set(itemId, qty);
+  }
+
+  const oldMaterials = Array.isArray(existing.materials) ? (existing.materials as Record<string, unknown>[]) : [];
+  const oldQty = new Map<string, number>();
+  for (const { item_id, qty } of aggregateReturnQuantities(oldMaterials)) oldQty.set(item_id, qty);
+
+  // Where an item appears more than once, the edited quantity goes on its first row and the rest are zeroed out.
+  const seen = new Set<string>();
+  const newMaterials = oldMaterials.map((m) => {
+    const itemId = String(m.item_id ?? m.itemId ?? '').trim();
+    if (!wanted.has(itemId)) return m;
+    const first = !seen.has(itemId);
+    seen.add(itemId);
+    if (!first) return null;
+    const qty = wanted.get(itemId)!;
+    const rate = Number(m.rate ?? 0) || 0;
+    return { ...m, qty_returned: qty, ...(m.qtyReturned !== undefined ? { qtyReturned: qty } : {}), amount: Math.round(qty * rate * 100) / 100 };
+  }).filter(Boolean) as Record<string, unknown>[];
+
+  const deltas = [...wanted.entries()]
+    .map(([itemId, qty]) => ({ itemId, before: oldQty.get(itemId) ?? 0, after: qty, delta: qty - (oldQty.get(itemId) ?? 0) }))
+    .filter((d) => d.delta !== 0);
+
+  const now = new Date().toISOString();
+  const editedBy = String(parsedBody.action_by ?? parsedBody.edited_by ?? callerRole(event as never)).trim();
+  const next: Record<string, unknown> = {
+    ...existing,
+    materials: newMaterials,
+    ...(typeof parsedBody.remarks === 'string' ? { remarks: parsedBody.remarks, general_remarks: parsedBody.remarks } : {}),
+    edited: true,
+    edited_at: now,
+    edited_by: editedBy,
+    updated_at: now,
+  };
+
+  const warehouseId = String(existing.operation_location ?? existing.warehouse_location ?? '').trim();
+  const storeId = (await resolveStoreIdForInstitution(institutionId, existing))
+    ?? (String(existing.store_id ?? existing.storeId ?? '').trim() || undefined);
+  const transactItems: NonNullable<TransactWriteCommandInput['TransactItems']> = [
+    { Put: { TableName: TABLE_NAME!, Item: next } },
+  ];
+
+  if (deltas.length > 0 && existing.stock_applied) {
+    if (!warehouseId) return respond(400, { error: 'This return has no warehouse, so stock cannot be adjusted.' });
+    const items = await batchGetItems(institutionId, deltas.map((d) => d.itemId));
+    try {
+      for (const d of deltas) {
+        const row = items.get(d.itemId);
+        if (!row) return respond(400, { error: `Inventory item not found: ${d.itemId}` });
+        transactItems.push(buildStoreStockDeltaUpdate({
+          item: row,
+          institutionId,
+          itemId: d.itemId,
+          warehouseField: resolveWarehouseStockField(warehouseId),
+          storeId,
+          delta: d.delta,
+          now,
+          itemsTable: ITEMS_TABLE!,
+        }).transactItem);
+      }
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (msg.startsWith('INSUFFICIENT_STOCK:')) {
+        const parts = msg.split(':');
+        return respond(409, {
+          error: `Not enough stock to reduce this return (${parts[3] || 0} available, ${parts[2] || 0} needed).`,
+          code: 'INSUFFICIENT_STOCK',
+          item_id: parts[1],
+        });
+      }
+      throw e;
+    }
+  }
+
+  await docClient.send(new TransactWriteCommand({ TransactItems: transactItems }));
+
+  if (ACTIONS_TABLE && deltas.length > 0) {
+    try {
+      // Keep the inward rows of this return in step with the new quantities.
+      const rows: Record<string, unknown>[] = [];
+      let startKey: Record<string, unknown> | undefined;
+      do {
+        const page = await docClient.send(new QueryCommand({
+          TableName: ACTIONS_TABLE,
+          KeyConditionExpression: 'institutionId = :i',
+          FilterExpression: 'action_type = :t AND action_details.challan_no = :c',
+          ExpressionAttributeValues: { ':i': institutionId, ':t': 'return_item', ':c': returnId },
+          ExclusiveStartKey: startKey,
+        }));
+        rows.push(...((page.Items ?? []) as Record<string, unknown>[]));
+        startKey = page.LastEvaluatedKey as Record<string, unknown> | undefined;
+      } while (startKey);
+      const done = new Set<string>();
+      for (const row of rows) {
+        const itemId = String(row.item_id ?? '').trim();
+        const d = deltas.find((x) => x.itemId === itemId);
+        if (!d) continue;
+        const qty = done.has(itemId) ? 0 : d.after;
+        done.add(itemId);
+        await docClient.send(new UpdateCommand({
+          TableName: ACTIONS_TABLE,
+          Key: { institutionId, action_id: row.action_id as string },
+          UpdateExpression: 'SET adjusted_qty = :q, action_details.qty_returned = :q, action_details.adjusted_qty = :q, updated_at = :u',
+          ExpressionAttributeValues: { ':q': qty, ':u': now },
+        }));
+      }
+    } catch (ledgerErr) {
+      console.error('[returns/update] ledger sync failed after edit', ledgerErr);
+    }
+  }
+
+  if (ACTIONS_TABLE) {
+    try {
+      await docClient.send(new PutCommand({
+        TableName: ACTIONS_TABLE,
+        Item: {
+          institutionId,
+          action_id: `AUD-${Date.now()}-${randomUUID().slice(0, 8)}`,
+          action_type: 'stock_audit',
+          source_type: 'return',
+          source_id: returnId,
+          action_status: 'Completed',
+          action_by: editedBy || 'unknown',
+          adj_flow: 'none',
+          adjusted_qty: 0,
+          details: `Edited return ${returnId}: ${deltas.map((d) => `${d.itemId} ${d.before} -> ${d.after}`).join(', ') || 'no quantity change'}`,
+          created_at: now,
+          updated_at: now,
+          action_details: { audit_event: 'edited', source_ref: returnId, source_action_type: 'return', changes: deltas, performed_by: editedBy || 'unknown', performed_at: now },
+        },
+      }));
+    } catch (auditErr) {
+      console.error('[returns/update] audit write failed after edit', auditErr);
+    }
+  }
+
+  return respond(200, next);
+}
+
 export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
     const institutionId = event.pathParameters?.institutionId;
@@ -116,6 +299,10 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         headers: HEADERS,
         body: JSON.stringify({ error: 'Return record not found' }),
       };
+    }
+
+    if (Array.isArray(parsedBody.edit_quantities)) {
+      return await editReturnQuantities(event, institutionId, returnId, existing, parsedBody);
     }
 
     const updateData = prepareUpdatePayload(parsedBody);
