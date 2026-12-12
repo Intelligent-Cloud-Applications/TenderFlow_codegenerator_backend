@@ -147,6 +147,11 @@ async function editReturnQuantities(
     .map(([itemId, qty]) => ({ itemId, before: oldQty.get(itemId) ?? 0, after: qty, delta: qty - (oldQty.get(itemId) ?? 0) }))
     .filter((d) => d.delta !== 0);
 
+  // Nothing changed: no stock movement, no ledger or audit rows.
+  const remarksChanged = typeof parsedBody.remarks === 'string'
+    && parsedBody.remarks !== String(existing.general_remarks ?? existing.remarks ?? '');
+  if (deltas.length === 0 && !remarksChanged) return respond(200, existing);
+
   const now = new Date().toISOString();
   const editedBy = String(parsedBody.action_by ?? parsedBody.edited_by ?? callerRole(event as never)).trim();
   const next: Record<string, unknown> = {
