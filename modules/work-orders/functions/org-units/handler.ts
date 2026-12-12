@@ -102,7 +102,7 @@ const HEADERS = { 'Content-Type': 'application/json', 'Access-Control-Allow-Orig
 export const ORG_UNIT_TYPES = [
   'department', 'division', 'sub_division', 'section', 'other',
   'sub_contractor', 'contractor', 'project_type', 'block', 'location', 'district', 'site_type',
-  'site_incharge', 'asst_manager', 'project_manager', 'scheme', 'gram_panchayat', 'surveyor', 'site', 'document_name',
+  'site_incharge', 'asst_manager', 'project_manager', 'scheme', 'gram_panchayat', 'surveyor', 'site', 'document_name', 'rc_number',
 ] as const;
 
 const UnitSchema = z.object({
@@ -168,7 +168,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       if (!parsed.success) return json(400, { error: 'Invalid organization unit', issues: parsed.error.issues });
       const data = parsed.data;
       // Departments/divisions are stored in capitals (matches work order data).
-      if (['department', 'division', 'sub_division', 'section', 'site'].includes(data.unit_type)) data.name = data.name.toUpperCase();
+      if (['department', 'division', 'sub_division', 'section', 'site', 'rc_number'].includes(data.unit_type)) data.name = data.name.toUpperCase();
 
       const all = await listUnits(data.institutionId);
       const id = method === 'PUT' ? data.unit_id : (data.unit_id || `ORG-${randomUUID().slice(0, 8).toUpperCase()}`);
