@@ -38,6 +38,13 @@ const ACTIONS_TABLE = process.env.STAGE === 'prod'
 
 const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
 
+/** Header fields a return edit may change. */
+const EDITABLE_RETURN_FIELDS = [
+  'return_date', 'returned_from', 'site_name', 'cluster_name', 'department_name', 'division',
+  'group_name', 'group_work_order_no', 'vehicle_no', 'driver_name', 'supervisor_name', 'scheme_name',
+  'block_name', 'way_bill_no', 'received_by', 'received_date', 'return_reason', 'reference_challan',
+] as const;
+
 const HEADERS = {
   'Content-Type': 'application/json',
   'Access-Control-Allow-Origin': '*',
@@ -116,15 +123,24 @@ async function editReturnQuantities(
   }
 
   const wanted = new Map<string, number>();
-  for (const raw of parsedBody.edit_quantities as unknown[]) {
+  const conditions = new Map<string, string>();
+  // edit_items replaces the whole item list (items can be added or removed); edit_quantities only changes quantities.
+  const replaceAll = Array.isArray(parsedBody.edit_items);
+  const incomingRows = (replaceAll ? parsedBody.edit_items : parsedBody.edit_quantities) as unknown[];
+  const desiredRows: Record<string, unknown>[] = [];
+  for (const raw of incomingRows) {
     const row = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
     const itemId = String(row.item_id ?? '').trim();
     const qty = Number(row.qty);
     if (!itemId || !Number.isFinite(qty) || qty <= 0) {
-      return respond(400, { error: 'Every edited item needs a quantity above 0.' });
+      return respond(400, { error: 'Every item needs a quantity above 0.' });
     }
+    if (wanted.has(itemId)) return respond(400, { error: 'An item is listed twice. Combine the quantities.' });
     wanted.set(itemId, qty);
+    desiredRows.push(row);
+    if (typeof row.condition === 'string') conditions.set(itemId, row.condition);
   }
+  if (replaceAll && desiredRows.length === 0) return respond(400, { error: 'A return needs at least one item.' });
 
   const oldMaterials = Array.isArray(existing.materials) ? (existing.materials as Record<string, unknown>[]) : [];
   const oldQty = new Map<string, number>();
@@ -132,7 +148,8 @@ async function editReturnQuantities(
 
   // Where an item appears more than once, the edited quantity goes on its first row and the rest are zeroed out.
   const seen = new Set<string>();
-  const newMaterials = oldMaterials.map((m) => {
+  const addedMaterials: Record<string, unknown>[] = [];
+  const keptMaterials = oldMaterials.map((m) => {
     const itemId = String(m.item_id ?? m.itemId ?? '').trim();
     if (!wanted.has(itemId)) return m;
     const first = !seen.has(itemId);
@@ -140,22 +157,73 @@ async function editReturnQuantities(
     if (!first) return null;
     const qty = wanted.get(itemId)!;
     const rate = Number(m.rate ?? 0) || 0;
-    return { ...m, qty_returned: qty, ...(m.qtyReturned !== undefined ? { qtyReturned: qty } : {}), amount: Math.round(qty * rate * 100) / 100 };
+    return { ...m, ...(conditions.has(itemId) ? { condition: conditions.get(itemId) } : {}), qty_returned: qty, ...(m.qtyReturned !== undefined ? { qtyReturned: qty } : {}), amount: Math.round(qty * rate * 100) / 100 };
   }).filter(Boolean) as Record<string, unknown>[];
 
-  const deltas = [...wanted.entries()]
-    .map(([itemId, qty]) => ({ itemId, before: oldQty.get(itemId) ?? 0, after: qty, delta: qty - (oldQty.get(itemId) ?? 0) }))
+  let newMaterials = keptMaterials;
+  if (replaceAll) {
+    // Same order as the edited list; items missing from it are removed, new ones are added.
+    const byId = new Map<string, Record<string, unknown>>();
+    for (const m of keptMaterials) {
+      const id = String(m.item_id ?? m.itemId ?? '').trim();
+      if (!byId.has(id)) byId.set(id, m);
+    }
+    newMaterials = desiredRows.map((row) => {
+      const itemId = String(row.item_id).trim();
+      const found = byId.get(itemId);
+      if (found) return found;
+      const qty = Number(row.qty);
+      const rate = Number(row.rate ?? 0) || 0;
+      const fresh: Record<string, unknown> = {
+        item_id: itemId,
+        item_code: String(row.item_code ?? itemId),
+        item_name: String(row.item_name ?? ''),
+        unit: String(row.unit ?? ''),
+        qty_returned: qty,
+        reason: String(row.reason ?? existing.return_reason ?? ''),
+        condition: String(row.condition ?? 'Good'),
+        rate,
+        amount: Math.round(qty * rate * 100) / 100,
+      };
+      addedMaterials.push(fresh);
+      return fresh;
+    });
+  }
+
+  const deltaIds = new Set<string>([...wanted.keys(), ...(replaceAll ? oldQty.keys() : [])]);
+  const deltas = [...deltaIds]
+    .map((itemId) => {
+      const after = wanted.get(itemId) ?? 0;
+      return { itemId, before: oldQty.get(itemId) ?? 0, after, delta: after - (oldQty.get(itemId) ?? 0) };
+    })
     .filter((d) => d.delta !== 0);
+
+  // Header fields the user changed.
+  const fieldChanges: Record<string, string> = {};
+  const incoming = (parsedBody.edit_fields && typeof parsedBody.edit_fields === 'object'
+    ? parsedBody.edit_fields : {}) as Record<string, unknown>;
+  for (const key of EDITABLE_RETURN_FIELDS) {
+    if (typeof incoming[key] !== 'string') continue;
+    const value = (incoming[key] as string).trim();
+    if (value !== String(existing[key] ?? '').trim()) fieldChanges[key] = value;
+  }
+  const conditionsChanged = oldMaterials.some((m) => {
+    const id = String(m.item_id ?? m.itemId ?? '').trim();
+    return conditions.has(id) && conditions.get(id) !== String(m.condition ?? 'Good');
+  });
 
   // Nothing changed: no stock movement, no ledger or audit rows.
   const remarksChanged = typeof parsedBody.remarks === 'string'
     && parsedBody.remarks !== String(existing.general_remarks ?? existing.remarks ?? '');
-  if (deltas.length === 0 && !remarksChanged) return respond(200, existing);
+  if (deltas.length === 0 && !remarksChanged && !conditionsChanged && Object.keys(fieldChanges).length === 0) {
+    return respond(200, existing);
+  }
 
   const now = new Date().toISOString();
   const editedBy = String(parsedBody.action_by ?? parsedBody.edited_by ?? callerRole(event as never)).trim();
   const next: Record<string, unknown> = {
     ...existing,
+    ...fieldChanges,
     materials: newMaterials,
     ...(typeof parsedBody.remarks === 'string' ? { remarks: parsedBody.remarks, general_remarks: parsedBody.remarks } : {}),
     edited: true,
@@ -222,6 +290,18 @@ async function editReturnQuantities(
         startKey = page.LastEvaluatedKey as Record<string, unknown> | undefined;
       } while (startKey);
       const done = new Set<string>();
+      if (addedMaterials.length > 0 && warehouseId) {
+        await putReturnItemActions({
+          data: { ...next, materials: addedMaterials },
+          institutionId,
+          warehouseId,
+          storeId,
+          return_id: returnId,
+          now,
+          newTotalQtyByItemId: new Map(),
+          newStoreQtyByItemId: new Map(),
+        });
+      }
       for (const row of rows) {
         const itemId = String(row.item_id ?? '').trim();
         const d = deltas.find((x) => x.itemId === itemId);
@@ -254,7 +334,7 @@ async function editReturnQuantities(
           action_by: editedBy || 'unknown',
           adj_flow: 'none',
           adjusted_qty: 0,
-          details: `Edited return ${returnId}: ${deltas.map((d) => `${d.itemId} ${d.before} -> ${d.after}`).join(', ') || 'no quantity change'}`,
+          details: `Edited return ${returnId}: ${deltas.map((d) => `${d.itemId} ${d.before} -> ${d.after}`).join(', ') || 'no quantity change'}${Object.keys(fieldChanges).length ? ` (fields: ${Object.keys(fieldChanges).join(', ')})` : ''}`,
           created_at: now,
           updated_at: now,
           action_details: { audit_event: 'edited', source_ref: returnId, source_action_type: 'return', changes: deltas, performed_by: editedBy || 'unknown', performed_at: now },
@@ -306,7 +386,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    if (Array.isArray(parsedBody.edit_quantities)) {
+    if (Array.isArray(parsedBody.edit_quantities) || Array.isArray(parsedBody.edit_items)) {
       return await editReturnQuantities(event, institutionId, returnId, existing, parsedBody);
     }
 
