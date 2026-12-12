@@ -610,6 +610,25 @@ functions:
           method: get
           cors: true
 
+  # Edit / delete manufacture entries, stock adjustments and TATA receipt lines (reverses stock, writes an audit row)
+  updateStockEntry:
+    handler: modules/inventory/functions/stock-entries/update.main
+    timeout: 29
+    events:
+      - http:
+          path: /stock-entries/{institutionId}/{actionId}
+          method: put
+          cors: true
+
+  deleteStockEntry:
+    handler: modules/inventory/functions/stock-entries/delete.main
+    timeout: 29
+    events:
+      - http:
+          path: /stock-entries/{institutionId}/{actionId}
+          method: delete
+          cors: true
+
   getPurchaseInvoices:
     handler: modules/inventory/functions/purchase-invoices/list.main
     timeout: 29

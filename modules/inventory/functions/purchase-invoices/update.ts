@@ -21,6 +21,7 @@ import {
 import { handleApiError } from '../../../shared/api-errors';
 import { coalesceToSnakeCase, pickCoalesced } from '../../../shared/field-schema';
 import { buildStoreStockDeltaUpdate } from '../../store-stock-mutation';
+import { writeAudit } from '../stock-entries/shared';
 import { lineTaxDetails, parseLineTax, roundMoney, type PurchaseLineTax } from '../../purchase-tax';
 
 const docClient = inventoryDocClient;
@@ -783,6 +784,44 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         );
       } catch (auditErr) {
         console.error('[purchase-invoices/update] audit write failed', auditErr);
+      }
+    }
+
+    // Per-item audit rows so the change shows in each item's passbook / closing stock details.
+    const storeByItem = new Map<string, { storeId: string; warehouseId: string }>();
+    for (const action of matching) {
+      const line = readPurchaseLine(action);
+      if (line.item_id && !storeByItem.has(line.item_id)) {
+        storeByItem.set(line.item_id, { storeId: line.store_id, warehouseId: line.warehouse_id });
+      }
+    }
+    for (const item_id of allItemIds) {
+      const before = oldQtyByItem.get(item_id) ?? 0;
+      const after = newQtyByItem.get(item_id) ?? 0;
+      if (before === after) continue;
+      const loc = storeByItem.get(item_id);
+      try {
+        await writeAudit({
+          institutionId,
+          event: after === 0 ? 'deleted' : 'edited',
+          facts: {
+            actionType: 'purchase_entry',
+            itemId: item_id,
+            storeId: loc?.storeId ?? '',
+            warehouseId: loc?.warehouseId ?? 'bwp1',
+            flow: 'inward',
+            qty: before,
+            sourceRef: invoice_number,
+          },
+          qtyBefore: before,
+          qtyAfter: after,
+          by: action_by,
+          reason: '',
+          sourceActionId: invoiceId,
+          now,
+        });
+      } catch (auditErr) {
+        console.error('[purchase-invoices/update] item audit write failed', auditErr);
       }
     }
 

@@ -18,6 +18,7 @@ import {
 } from '../../../shared/list-params';
 import { handleApiError } from '../../../shared/api-errors';
 import { buildStoreStockDeltaUpdate } from '../../store-stock-mutation';
+import { writeAudit } from '../stock-entries/shared';
 
 const docClient = inventoryDocClient;
 
@@ -429,6 +430,36 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         }),
       );
       deletedActionIds.push(actionId);
+    }
+
+    const actionBy = readQueryValue(q, 'action_by', 'actionBy') || 'unknown';
+    const reason = readQueryValue(q, 'reason');
+    const auditNow = new Date().toISOString();
+    for (const row of stockDeltaByKey.values()) {
+      const invoiceNumber = readPurchaseLine(matching[0]).invoice_number;
+      try {
+        await writeAudit({
+          institutionId,
+          event: 'deleted',
+          facts: {
+            actionType: 'purchase_entry',
+            itemId: row.item_id,
+            storeId: row.store_id,
+            warehouseId: row.warehouse_id,
+            flow: 'inward',
+            qty: row.qty,
+            sourceRef: invoiceNumber,
+          },
+          qtyBefore: row.qty,
+          qtyAfter: 0,
+          by: actionBy,
+          reason,
+          sourceActionId: invoiceId,
+          now: auditNow,
+        });
+      } catch (auditErr) {
+        console.error('[purchase-invoices/delete] audit write failed', auditErr);
+      }
     }
 
     return {

@@ -34,7 +34,12 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         };
         receipts.set(voucherNo, receipt);
       }
-      receipt.items.push({ ...(details.line ?? {}), line_no: details.line_no ?? 0 });
+      receipt.items.push({
+        ...(details.line ?? {}),
+        line_no: details.line_no ?? 0,
+        action_id: row.action_id ?? '',
+        qty: Number(row.adjusted_qty ?? details.line?.qty ?? 0),
+      });
     }
 
     const items = Array.from(receipts.values())

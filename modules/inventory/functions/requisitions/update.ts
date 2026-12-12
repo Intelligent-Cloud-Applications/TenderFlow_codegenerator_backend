@@ -66,6 +66,16 @@ const mainHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       new GetCommand({ TableName: TABLE_NAME!, Key: { institutionId, requisition_id: requisitionId } }),
     );
 
+    const nextStatus = String(updateData.status ?? '').toLowerCase();
+    const prevStatus = String(previous.Item?.status ?? '').toLowerCase().replace(/_/g, ' ');
+    if (nextStatus.includes('rejected') && prevStatus.includes('issued')) {
+      return {
+        statusCode: 400,
+        headers: HEADERS,
+        body: JSON.stringify({ error: 'An issued or partially issued requisition cannot be rejected.' }),
+      };
+    }
+
     const result = await docClient.send(
       new UpdateCommand({
         TableName: TABLE_NAME!,
