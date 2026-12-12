@@ -33,6 +33,25 @@ function solePositiveKey(map: Record<string, number>): string | undefined {
   return keys.length === 1 ? keys[0] : undefined;
 }
 
+/**
+ * Some rows keep a store's stock under an old key that is not its store id; the sole key with stock
+ * stands for the requested store then. A key that is another store (a generated store id, or one
+ * listed next to the requested store) never does.
+ */
+function soleAliasKey(
+  item: Record<string, unknown>,
+  map: Record<string, number>,
+  storeId: string,
+): string | undefined {
+  const key = solePositiveKey(map);
+  if (!key || normalizeStoreKey(key) === normalizeStoreKey(storeId)) return key;
+  if (/^str-/i.test(key)) return undefined;
+  const listedSeparately = [item.location, item.bhubaneshwar, item.bhwanipatna, item.storeStocks].some(
+    (value) => isRecord(value) && resolveMapKey(value, key) !== undefined && resolveMapKey(value, storeId) !== undefined,
+  );
+  return listedSeparately ? undefined : key;
+}
+
 function readWarehouseQuantityMap(
   item: Record<string, unknown>,
   warehouseField: WarehouseField,
@@ -96,9 +115,9 @@ export function readStoreAvailableQty(
     }
 
     // Stock is often stored under one location key that does not equal the store id.
-    const soleLocation = solePositiveKey(locationMap);
+    const soleLocation = soleAliasKey(item, locationMap, trimmedStoreId);
     if (soleLocation) return locationMap[soleLocation] ?? 0;
-    const soleWarehouse = solePositiveKey(warehouseMap);
+    const soleWarehouse = soleAliasKey(item, warehouseMap, trimmedStoreId);
     if (soleWarehouse) return warehouseMap[soleWarehouse] ?? 0;
     const scalar = Number(item[warehouseField] ?? item[warehouseField === 'bhwanipatna' ? 'bhawanipatna' : 'bhubaneswar'] ?? 0);
     if (Number.isFinite(scalar) && scalar > 0) return scalar;
@@ -186,14 +205,14 @@ export function buildStoreStockDeltaUpdate(params: {
 
   if (trimmedStoreId) {
     const matchedLocation = resolveMapKey(location, trimmedStoreId);
-    const locationKey = matchedLocation ?? solePositiveKey(location) ?? trimmedStoreId;
+    const locationKey = matchedLocation ?? soleAliasKey(item, location, trimmedStoreId) ?? trimmedStoreId;
     location[locationKey] = matchedLocation || locationKey === trimmedStoreId
       ? nextStoreQty
       : Math.max(0, (location[locationKey] ?? 0) + delta);
 
     const warehouseMap = warehouseField === 'bhubaneshwar' ? bhubaneshwar : bhwanipatna;
     const matchedWarehouse = resolveMapKey(warehouseMap, trimmedStoreId);
-    const warehouseKey = matchedWarehouse ?? solePositiveKey(warehouseMap) ?? trimmedStoreId;
+    const warehouseKey = matchedWarehouse ?? soleAliasKey(item, warehouseMap, trimmedStoreId) ?? trimmedStoreId;
     const nextWarehouseQty = matchedWarehouse || warehouseKey === trimmedStoreId
       ? nextStoreQty
       : Math.max(0, (warehouseMap[warehouseKey] ?? 0) + delta);
