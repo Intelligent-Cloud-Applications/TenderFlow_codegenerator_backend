@@ -114,14 +114,6 @@ const mainHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    if (!isSuperAdminRole(callerRole(event))) {
-      return {
-        statusCode: 403,
-        headers: HEADERS,
-        body: JSON.stringify({ error: 'Only Super Admin can edit an issue challan.' }),
-      };
-    }
-
     const updateData = coalesceToSnakeCase(JSON.parse(event.body) as Record<string, unknown>, { deep: true });
     const existingRes = await docClient.send(
       new GetCommand({
@@ -136,6 +128,18 @@ const mainHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         headers: HEADERS,
         body: JSON.stringify({ error: 'Issue challan not found' }),
       };
+    }
+
+    // Super Admin can always edit; everyone else only within 24 hours of creation.
+    if (!isSuperAdminRole(callerRole(event))) {
+      const createdMs = Date.parse(String(existing.created_at ?? ''));
+      if (!Number.isFinite(createdMs) || Date.now() - createdMs > 24 * 60 * 60 * 1000) {
+        return {
+          statusCode: 403,
+          headers: HEADERS,
+          body: JSON.stringify({ error: 'An issue challan can be edited only within 24 hours of creation (Super Admin can always edit).' }),
+        };
+      }
     }
 
     const next = {
