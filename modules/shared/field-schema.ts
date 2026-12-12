@@ -31,6 +31,7 @@ export const SNAKE_FIELD_ALIASES: Record<string, readonly string[]> = {
   sheet_link: ['sheetLink'],
   sheet_name: ['sheetName'],
   rc_number: ['rcNumber', 'rc_no', 'rcNo'],
+  wbs_element: ['wbsElement'],
   billing_amount: ['billingAmount'],
   created_by: ['createdBy'],
   created_at: ['createdAt'],

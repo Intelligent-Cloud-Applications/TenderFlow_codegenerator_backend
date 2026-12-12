@@ -63,6 +63,8 @@ export const WorkOrderWriteSchema = z.object({
   sheet_name: optionalString,
   /** TPWODL rate-contract number (optional for other project types). */
   rc_number: optionalString,
+  /** SAP WBS element (Tata Power discom work orders). */
+  wbs_element: optionalString,
   /** Manually entered billing amount (TPWODL); balance = work_order_value/gross − billing. */
   billing_amount: optionalNumber,
   amendment_ro_date: optionalString,

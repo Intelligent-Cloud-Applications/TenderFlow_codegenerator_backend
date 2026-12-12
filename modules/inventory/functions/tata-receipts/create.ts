@@ -45,6 +45,10 @@ const VoucherSchema = z.object({
   division_desc: text,
   circle_desc: text,
   loading_by: text,
+  received_date: text,
+  received_by: text,
+  received_location: text,
+  receiver_mobile: text,
 }).strict();
 
 const LineSchema = z.object({
@@ -52,6 +56,8 @@ const LineSchema = z.object({
   material_code: text,
   material_description: text,
   hsn_code: text,
+  /** Display-only receiving store text; stock always goes to store_id. */
+  receiving_store: text,
   store_id: required,
   qty: z.number().positive(),
   uom: text,
