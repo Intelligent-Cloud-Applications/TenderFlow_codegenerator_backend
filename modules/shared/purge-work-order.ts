@@ -1,7 +1,10 @@
 import { DeleteObjectsCommand, S3Client } from '@aws-sdk/client-s3';
-import { QueryCommand, BatchWriteCommand, GetCommand } from '@aws-sdk/lib-dynamodb';
+import { QueryCommand, BatchWriteCommand, GetCommand, TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
 import type { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 import { WORK_ORDER_ID_INDEX_NAME, type ExtraFilter } from './list-params';
+import { pickCoalesced } from './field-schema';
+import { buildStoreStockDeltaUpdate } from '../inventory/store-stock-mutation';
+import { resolveStoreIdForInstitution } from '../inventory/store-resolution';
 
 const s3 = new S3Client({});
 
@@ -25,6 +28,8 @@ export type PurgeResult = {
   workOrderFound: boolean;
   deleted: Record<string, number>;
   totalDeleted: number;
+  /** Store stock put back for the issues and returns that were removed. */
+  stockReversal?: { reversed: number; skipped: { record: string; item_id: string; reason: string }[] };
 };
 
 const WORK_ORDER_FIELD_NAMES = [
@@ -371,6 +376,85 @@ async function purgeClustersForWorkOrder(
   };
 }
 
+const ITEMS_TABLE = process.env.STAGE === 'prod' ? process.env.ITEMS_TABLE : process.env.BETA_ITEMS_TABLE;
+const BILLS_TABLE = process.env.STAGE === 'prod'
+  ? (process.env.WO_BILLS_TABLE || 'tenderflow_wo_bills')
+  : (process.env.BETA_WO_BILLS_TABLE || 'beta_tenderflow_wo_bills');
+
+function stockWarehouseField(warehouseId: string): 'bhubaneshwar' | 'bhwanipatna' {
+  const n = String(warehouseId ?? '').trim().toLowerCase();
+  return n === 'bwp1' || n.includes('bwp') || n.includes('bhawan') || n.includes('bhwanipatna') ? 'bhwanipatna' : 'bhubaneshwar';
+}
+
+/** Bills of the work order and their RA number markers. */
+async function purgeBills(docClient: DynamoDBDocumentClient, institutionId: string, wo: string): Promise<Record<string, number>> {
+  const bills: Record<string, unknown>[] = [];
+  for (const prefix of ['BILL_', `SEQ#${wo}#`]) {
+    let lastKey: Record<string, unknown> | undefined;
+    do {
+      const res = await docClient.send(new QueryCommand({
+        TableName: BILLS_TABLE,
+        KeyConditionExpression: 'institutionId = :i AND begins_with(bill_id, :p)',
+        ExpressionAttributeValues: { ':i': institutionId, ':p': prefix },
+        ExclusiveStartKey: lastKey,
+      }));
+      bills.push(...((res.Items ?? []) as Record<string, unknown>[]).filter((row) => (
+        prefix === 'BILL_' ? String(row.work_order_number ?? '').trim() === wo : true
+      )));
+      lastKey = res.LastEvaluatedKey;
+    } while (lastKey);
+  }
+  const removed = await batchDeleteByKeys(docClient, BILLS_TABLE, bills.map((row) => ({ institutionId, bill_id: row.bill_id })));
+  return { bills: removed };
+}
+
+/**
+ * Puts stock back for the issues (added back) and returns (taken back) of the work order,
+ * before their rows are deleted. A line that cannot be reversed is skipped and reported.
+ */
+async function reverseStock(
+  docClient: DynamoDBDocumentClient,
+  institutionId: string,
+  records: { kind: 'issue' | 'return'; id: string; row: Record<string, unknown> }[],
+): Promise<NonNullable<PurgeResult['stockReversal']>> {
+  const out: NonNullable<PurgeResult['stockReversal']> = { reversed: 0, skipped: [] };
+  if (!ITEMS_TABLE) return out;
+  for (const { kind, id, row } of records) {
+    const status = String(row.status ?? '').trim().toLowerCase();
+    if (status === 'draft' || status === 'cancelled' || row.is_draft === true) continue;
+    const warehouseId = String(pickCoalesced(row, 'operation_location') ?? row.warehouse_location ?? '').trim();
+    const storeId = (await resolveStoreIdForInstitution(institutionId, row).catch(() => undefined))
+      ?? (String(row.store_id ?? row.storeId ?? '').trim() || undefined);
+    const materials = Array.isArray(row.materials) ? row.materials : [];
+    for (const raw of materials) {
+      const m = (raw ?? {}) as Record<string, unknown>;
+      const itemId = String(m.item_id ?? m.itemId ?? '').trim();
+      const qty = Number(kind === 'issue' ? (m.qty_issued ?? m.qtyIssued ?? m.qty) : (m.qty_returned ?? m.qtyReturned ?? m.qty));
+      if (!itemId || !Number.isFinite(qty) || qty <= 0) continue;
+      if (!warehouseId) { out.skipped.push({ record: id, item_id: itemId, reason: 'no warehouse on the record' }); continue; }
+      try {
+        const item = (await docClient.send(new GetCommand({ TableName: ITEMS_TABLE, Key: { institutionId, item_id: itemId } }))).Item;
+        if (!item) { out.skipped.push({ record: id, item_id: itemId, reason: 'item not found' }); continue; }
+        const built = buildStoreStockDeltaUpdate({
+          item: item as Record<string, unknown>,
+          institutionId,
+          itemId,
+          warehouseField: stockWarehouseField(warehouseId),
+          storeId,
+          delta: kind === 'issue' ? qty : -qty,
+          now: new Date().toISOString(),
+          itemsTable: ITEMS_TABLE,
+        });
+        await docClient.send(new TransactWriteCommand({ TransactItems: [built.transactItem] }));
+        out.reversed += 1;
+      } catch (error) {
+        out.skipped.push({ record: id, item_id: itemId, reason: error instanceof Error ? error.message : String(error) });
+      }
+    }
+  }
+  return out;
+}
+
 /**
  * Deletes the work order and every row in related tables that references the given work order number.
  * Does not delete global master data (items, vendors, stores, profiles).
@@ -424,6 +508,17 @@ export async function purgeWorkOrderData(
     })),
   );
 
+  // Stock first: the issue and return rows are still needed to know what to put back.
+  const stockRecords: { kind: 'issue' | 'return'; id: string; row: Record<string, unknown> }[] = [];
+  for (const cfg of relatedConfigs) {
+    if (cfg.label !== 'stockIssues' && cfg.label !== 'stockReturns') continue;
+    const rows = await queryAllByInstitution(docClient, cfg.tableName, institutionId, cfg.workOrderFilter);
+    rows.filter((row) => itemMatchesWorkOrder(row, wo)).forEach((row) => {
+      stockRecords.push({ kind: cfg.label === 'stockIssues' ? 'issue' : 'return', id: String(row[cfg.sortKey] ?? ''), row });
+    });
+  }
+  const stockReversal = await reverseStock(docClient, institutionId, stockRecords);
+
   for (const cfg of relatedConfigs) {
     const rows = await queryAllByInstitution(
       docClient,
@@ -443,6 +538,7 @@ export async function purgeWorkOrderData(
   }
 
   Object.assign(deleted, await purgeClustersForWorkOrder(docClient, institutionId, wo, tables));
+  Object.assign(deleted, await purgeBills(docClient, institutionId, wo));
 
   const existingWo = await docClient.send(
     new GetCommand({
@@ -461,5 +557,5 @@ export async function purgeWorkOrderData(
   }
 
   const totalDeleted = Object.values(deleted).reduce((sum, n) => sum + n, 0);
-  return { workOrderNumber: wo, institutionId, workOrderFound, deleted, totalDeleted };
+  return { workOrderNumber: wo, institutionId, workOrderFound, deleted, totalDeleted, stockReversal };
 }
