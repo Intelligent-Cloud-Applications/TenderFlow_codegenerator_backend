@@ -2,6 +2,7 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { QueryCommand } from '@aws-sdk/lib-dynamodb';
 import { ACTION_TYPE_INDEX_NAME } from '../../../shared/list-params';
 import { handleApiError } from '../../../shared/api-errors';
+import { isFromEarlierItem, itemHistoryStarts } from '../../../shared/item-history';
 import { pickCoalesced } from '../../../shared/field-schema';
 import { resolveWorkOrdersTable, workOrdersDocClient } from '../../dynamo-client';
 
@@ -827,6 +828,8 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       rows.push(...batch);
     }
 
+    const starts = itemHistoryStarts(rows);
+
     /** Latest `new_total_qty` with ms strictly before range start. */
     const openingSnapshotBeforeStartByItem = new Map<string, { ms: number; qty: number }>();
     /** Latest `new_total_qty` on the calendar day before range start (report TZ), through end of that day. */
@@ -912,7 +915,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         const itemId =
           (c.itemId && String(c.itemId).trim()) ||
           resolveItemId(row, details);
-        if (!itemId) continue;
+        if (!itemId || isFromEarlierItem(starts, itemId, row)) continue;
 
         if (!movementMatchesFilters(c, operationLocation, storeId, storeName)) {
           continue;
