@@ -699,8 +699,12 @@ function matchesSite(record: Record<string, unknown>, siteName: string): boolean
   return normalizeText(readSite(record)) === normalizeText(siteName);
 }
 
+/** Filter value that selects records saved without a work order (manual issues / returns). */
+export const NO_WORK_ORDER = 'NO_WORK_ORDER';
+
 function matchesWorkOrder(record: Record<string, unknown>, workOrder?: string): boolean {
   if (!workOrder) return true;
+  if (workOrder === NO_WORK_ORDER) return !readWorkOrder(record);
   return readWorkOrder(record) === workOrder;
 }
 
@@ -1010,7 +1014,7 @@ export function buildSiteReconciliationReport(input: {
     if (!wo) continue;
     workOrderCounts.set(wo, (workOrderCounts.get(wo) || 0) + 1);
   }
-  const resolvedWorkOrder = workOrderFilter
+  const resolvedWorkOrder = workOrderFilter === NO_WORK_ORDER ? '' : workOrderFilter
     || [...workOrderCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0]
     || '';
 
@@ -1376,11 +1380,15 @@ export function listWorkOrdersFromRecords(
   returns: Record<string, unknown>[],
 ): string[] {
   const workOrders = new Set<string>();
+  let hasWithout = false;
   for (const row of [...requisitions, ...issues, ...returns]) {
+    if (isDraftStatus(row.status) || isCancelledStatus(row.status)) continue;
     const wo = readWorkOrder(row);
     if (wo) workOrders.add(wo);
+    else hasWithout = true;
   }
-  return Array.from(workOrders).sort();
+  const list = Array.from(workOrders).sort();
+  return hasWithout ? [NO_WORK_ORDER, ...list] : list;
 }
 
 export function listSitesForWorkOrder(
