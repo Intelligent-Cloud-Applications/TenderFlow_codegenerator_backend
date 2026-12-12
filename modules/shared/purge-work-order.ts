@@ -517,6 +517,17 @@ export async function purgeWorkOrderData(
       stockRecords.push({ kind: cfg.label === 'stockIssues' ? 'issue' : 'return', id: String(row[cfg.sortKey] ?? ''), row });
     });
   }
+  // A TATA receipt added stock and is removed with the actions above, so take that stock out too.
+  // Issues are reversed first so the quantity to take out is back in the store.
+  for (const row of actionRows) {
+    if (String(row.action_type ?? '') !== 'tata_receipt') continue;
+    stockRecords.push({
+      kind: 'return',
+      id: String(row.action_id ?? ''),
+      row: { ...row, materials: [{ item_id: row.item_id ?? row.itemId, qty_returned: row.adjusted_qty }] },
+    });
+  }
+  stockRecords.sort((a, b) => Number(a.kind === 'return') - Number(b.kind === 'return'));
   const stockReversal = await reverseStock(docClient, institutionId, stockRecords);
 
   for (const cfg of relatedConfigs) {

@@ -8,6 +8,7 @@ import {
   queryByItemId,
 } from '../../../shared/list-params';
 import { handleApiError } from '../../../shared/api-errors';
+import { isFromEarlierItem, itemHistoryStarts } from '../../../shared/item-history';
 import { resolveWorkOrdersTable, workOrdersDocClient } from '../../dynamo-client';
 
 const docClient = workOrdersDocClient;
@@ -396,8 +397,9 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     const list = parseListQuery(event);
 
-    const [itemIndexRows, ...batchTypeResults] = await Promise.all([
+    const [itemIndexRows, createRows, ...batchTypeResults] = await Promise.all([
       fetchAllActionsByItemId(institutionId, itemId, list.search),
+      fetchActionsForType('create_item', institutionId),
       ...PASSBOOK_BATCH_TYPES.map((actionType) => fetchActionsForType(actionType, institutionId)),
     ]);
 
@@ -406,7 +408,10 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       .filter((action) => actionContainsItem(action, itemId));
 
     const merged = mergePassbookActions(itemIndexRows, batchMatches, itemId, list.search);
-    const actions = merged.map((row) => enrichActionItemForResponse(row));
+    const starts = itemHistoryStarts(createRows);
+    const actions = merged
+      .filter((row) => !isFromEarlierItem(starts, itemId, row))
+      .map((row) => enrichActionItemForResponse(row));
 
     return {
       statusCode: 200,
