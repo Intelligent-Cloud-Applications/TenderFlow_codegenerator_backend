@@ -22,6 +22,7 @@ import { handleApiError } from '../../../shared/api-errors';
 import { coalesceToSnakeCase, pickCoalesced } from '../../../shared/field-schema';
 import { buildStoreStockDeltaUpdate } from '../../store-stock-mutation';
 import { writeAudit } from '../stock-entries/shared';
+import { applyPurchaseRates } from '../../item-rate';
 import { lineTaxDetails, parseLineTax, roundMoney, type PurchaseLineTax } from '../../purchase-tax';
 
 const docClient = inventoryDocClient;
@@ -693,6 +694,17 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     if (stockUpdates.length > 0) {
       await runStockUpdateBatches(stockUpdates);
     }
+
+    // Only new lines and corrected rates move the item rate; re-saving an old invoice must not.
+    const oldRateByItem = new Map(matching.map((action) => {
+      const line = readPurchaseLine(action);
+      return [line.item_id, line.rate] as const;
+    }));
+    await applyPurchaseRates(
+      ITEMS_TABLE!,
+      institutionId,
+      newLines.filter((line) => oldRateByItem.get(line.item_id) !== line.rate),
+    );
 
     const keptIds = new Set<string>();
     for (const [item_id, line] of newLineByItem.entries()) {

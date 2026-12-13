@@ -13,6 +13,7 @@ import { coalesceToSnakeCase, pickCoalesced } from '../../../shared/field-schema
 import { ACTION_TYPE_INDEX_NAME } from '../../../shared/list-params';
 import { buildStoreStockDeltaUpdate } from '../../store-stock-mutation';
 import { resolveStoreIdForInstitution } from '../../store-resolution';
+import { applyPurchaseRates } from '../../item-rate';
 import { lineTaxDetails, parseLineTax, type PurchaseLineTax } from '../../purchase-tax';
 
 const docClient = inventoryDocClient;
@@ -437,6 +438,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     }
 
     await runStockUpdateBatches(stockUpdates);
+    await applyPurchaseRates(ITEMS_TABLE!, institutionId, lines);
 
     const actions: Record<string, unknown>[] = [];
     for (const [index, line] of lines.entries()) {
