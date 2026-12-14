@@ -322,7 +322,8 @@ export async function loadBoqLookupForWorkOrders(
     for (const boq of boqItems) {
       const workOrder = String(boq.work_order_number ?? boq.workOrderNumber ?? '').trim();
       if (!workOrder) continue;
-      const rate = toQty(boq.rate);
+      // A group row's rate is for one whole set, never for an item inside it.
+      const rate = Array.isArray(boq.group_item_details) && boq.group_item_details.length > 0 ? 0 : toQty(boq.rate);
 
       const applyRate = (itemKey: string, qty: number, name: string, unit: string) => {
         if (!itemKey) return;
@@ -1217,6 +1218,8 @@ export function buildSiteReconciliationReport(input: {
         activityMs,
       );
       const qty = toQty(material.req_qty ?? material.reqQty ?? material.quantity);
+      // Not issued yet: price the line at the item rate saved on the requisition.
+      if (bucket.unit_rate <= 0) bucket.unit_rate = toQty(material.rate);
       if (requisitionId) {
         bucket.req_qty[requisitionId] = (bucket.req_qty[requisitionId] || 0) + qty;
       }
