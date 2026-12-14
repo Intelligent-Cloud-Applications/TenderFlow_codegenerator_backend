@@ -1,3 +1,4 @@
+import { itemSupplyType } from '../../../shared/supply-type';
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import type { QueryCommandOutput } from '@aws-sdk/lib-dynamodb';
 import { GetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
@@ -407,6 +408,7 @@ async function respondCodeOrderedListMemory(
   list: ReturnType<typeof parseListQuery>,
   category?: string,
   subCategory?: string,
+  supplyType?: string,
 ): Promise<APIGatewayProxyResult> {
   let all = await queryAllByInstitution(docClient, TABLE_NAME!, institutionId);
 
@@ -416,6 +418,9 @@ async function respondCodeOrderedListMemory(
   if (category?.trim() || subCategory?.trim()) {
     all = all.filter((item) => itemMatchesCategoryFilters(item, category, subCategory));
   }
+  if (supplyType) {
+    all = all.filter((item) => itemSupplyType(item) === supplyType);
+  }
   const searchTrim = list.search?.trim();
   if (searchTrim) {
     all = all.filter((item) =>
@@ -424,10 +429,8 @@ async function respondCodeOrderedListMemory(
   }
 
   const sorted = sortItemsByCode(all);
-  const filterOptions = await loadCategoryFilterOptions(
-    institutionId,
-    (list.offset ?? 0) === 0 && !list.exclusiveStartKey,
-  );
+  const isFirstPage = (list.offset ?? 0) === 0 && !list.exclusiveStartKey;
+  const filterOptions = await loadCategoryFilterOptions(institutionId, isFirstPage);
 
   return {
     statusCode: 200,
@@ -449,10 +452,11 @@ async function respondCodeOrderedList(
   list: ReturnType<typeof parseListQuery>,
   category?: string,
   subCategory?: string,
+  supplyType?: string,
 ): Promise<APIGatewayProxyResult> {
-  const hasCategoryFilters = Boolean(category?.trim() || subCategory?.trim());
+  const hasCategoryFilters = Boolean(category?.trim() || subCategory?.trim() || supplyType);
   if (typeof list.offset === 'number' || hasCategoryFilters) {
-    return respondCodeOrderedListMemory(institutionId, list, category, subCategory);
+    return respondCodeOrderedListMemory(institutionId, list, category, subCategory, supplyType);
   }
 
   const listOptions = {
@@ -690,6 +694,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       list,
       categoryFilter || undefined,
       subCategoryFilter || undefined,
+      qs.supply_type === 'PEW' || qs.supply_type === 'TATA' ? qs.supply_type : undefined,
     );
   } catch (error) {
     return handleApiError(error, event, 'items/get');

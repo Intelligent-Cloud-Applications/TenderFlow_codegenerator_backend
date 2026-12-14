@@ -67,6 +67,7 @@ export const SNAKE_FIELD_ALIASES: Record<string, readonly string[]> = {
   item_unit: ['itemUnit', 'uom'],
   item_rate: ['itemRate'],
   sub_category: ['subCategory'],
+  supply_type: ['supplyType'],
 
   issue_id: ['issueId'],
   issue_date: ['issueDate', 'date'],

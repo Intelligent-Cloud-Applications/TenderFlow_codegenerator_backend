@@ -1,3 +1,4 @@
+import { itemSupplyType } from '../../../shared/supply-type';
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { QueryCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
@@ -23,6 +24,7 @@ export type CatalogLiteRow = {
   item_code: string;
   item_name: string;
   category: string;
+  supply_type: string;
   group_ids: string[];
 };
 
@@ -94,6 +96,7 @@ function toLiteRow(raw: Record<string, unknown>): CatalogLiteRow {
     item_code,
     item_name,
     category: String(raw.category ?? '').trim(),
+    supply_type: itemSupplyType(raw),
     group_ids: extractGroupIds(raw),
   };
 }
@@ -127,7 +130,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
           ':i': institutionId.trim(),
         },
         ProjectionExpression:
-          'item_id, item_code, item_name, category, #nm, #grps, group_allocations, group_id, groupId',
+          'item_id, item_code, item_name, category, supply_type, #nm, #grps, group_allocations, group_id, groupId',
         ExpressionAttributeNames: {
           '#nm': 'name',
           '#grps': 'groups',

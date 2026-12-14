@@ -166,6 +166,7 @@ export const ItemWriteSchema = z.object({
   rate: optionalNumber,
   category: optionalString,
   sub_category: optionalString,
+  supply_type: z.enum(['PEW', 'TATA']).optional(),
   location: jsonObject.optional(),
   bhubaneshwar: jsonObject.optional(),
   bhwanipatna: jsonObject.optional(),
