@@ -3,7 +3,7 @@ import { resolveActor } from '../../lib/auth';
 import { CLUSTER_STATUSES, docClient, TABLES } from '../../lib/config';
 import { decodeCursor, encodeCursor, handler, HttpError, ok, parseLimit, queryParam, requireQuery } from '../../lib/http';
 import { instDept, instDiv } from '../../lib/keys';
-import { toApiCluster, type Row } from '../../lib/repo';
+import { toApiCluster, withListDetails, type Row } from '../../lib/repo';
 
 /**
  * GET /clusters/search?institutionId[&department&division&status&limit&cursor]
@@ -39,7 +39,7 @@ export const main = handler('clusters/search', async (event) => {
   );
 
   return ok({
-    items: ((page.Items ?? []) as Row[]).map((item) => toApiCluster(item)),
+    items: (await withListDetails((page.Items ?? []) as Row[])).map((item) => toApiCluster(item)),
     next_cursor: encodeCursor(page.LastEvaluatedKey as Record<string, unknown> | undefined),
   });
 });

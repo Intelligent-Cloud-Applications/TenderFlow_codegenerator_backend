@@ -1,4 +1,5 @@
 import {
+  BatchGetCommand,
   BatchWriteCommand,
   GetCommand,
   PutCommand,
@@ -13,6 +14,25 @@ import type { BeneficiaryInput } from './schemas';
 import type { TxItem } from './tx';
 
 export type Row = Record<string, unknown>;
+
+/** The list indexes don't project these, so read them from the table (100 keys per batch). */
+export async function withListDetails(rows: Row[]): Promise<Row[]> {
+  const details = new Map<unknown, Row>();
+  for (let i = 0; i < rows.length; i += 100) {
+    let request: Record<string, any> | undefined = {
+      [TABLES.clusters]: {
+        Keys: rows.slice(i, i + 100).map((r) => ({ institutionId: r.institutionId, cluster_id: r.cluster_id })),
+        ProjectionExpression: 'cluster_id, gram_panchayat, start_date, target_date',
+      },
+    };
+    while (request && Object.keys(request).length) {
+      const res: any = await docClient.send(new BatchGetCommand({ RequestItems: request }));
+      for (const item of (res.Responses?.[TABLES.clusters] ?? []) as Row[]) details.set(item.cluster_id, item);
+      request = res.UnprocessedKeys;
+    }
+  }
+  return rows.map((r) => ({ ...r, ...details.get(r.cluster_id) }));
+}
 
 export async function queryAll(input: QueryCommandInput): Promise<Row[]> {
   const rows: Row[] = [];

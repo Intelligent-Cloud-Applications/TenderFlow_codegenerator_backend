@@ -3,7 +3,7 @@ import { resolveActor } from '../../lib/auth';
 import { docClient, TABLES } from '../../lib/config';
 import { decodeCursor, encodeCursor, handler, ok, parseLimit, requireQuery } from '../../lib/http';
 import { instWo } from '../../lib/keys';
-import { toApiCluster, type Row } from '../../lib/repo';
+import { toApiCluster, withListDetails, type Row } from '../../lib/repo';
 
 /** GET /clusters?institutionId&work_order_number[&limit&cursor] — newest first. */
 export const main = handler('clusters/list-by-work-order', async (event) => {
@@ -24,7 +24,7 @@ export const main = handler('clusters/list-by-work-order', async (event) => {
   );
 
   return ok({
-    items: ((page.Items ?? []) as Row[]).map((item) => toApiCluster(item)),
+    items: (await withListDetails((page.Items ?? []) as Row[])).map((item) => toApiCluster(item)),
     next_cursor: encodeCursor(page.LastEvaluatedKey as Record<string, unknown> | undefined),
   });
 });
