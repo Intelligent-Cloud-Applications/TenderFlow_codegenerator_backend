@@ -5,7 +5,8 @@ import { randomUUID } from 'crypto';
 import { inventoryDocClient } from '../../dynamo-client';
 import { handleApiError } from '../../../shared/api-errors';
 import { syncRecordCounter } from '../../../shared/work-order-counters';
-import { inferIssueType } from '../../issue-type';
+import { callerRole, inferIssueType, isSuperAdminRole } from '../../issue-type';
+import { deleteChallanAndRestock, removeChallanLedgerRows } from './reverse';
 import { resolveIssueKeys } from './params';
 
 const docClient = inventoryDocClient;
@@ -43,17 +44,35 @@ const mainHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     );
     const existing = existingRes.Item as Record<string, unknown> | undefined;
 
-    const removed = await docClient.send(
-      new DeleteCommand({
-        TableName: TABLE_NAME!,
-        Key: {
-          institutionId,
-          issue_id: issueId,
-        },
-        ReturnValues: 'ALL_OLD',
-      }),
-    );
-    await syncRecordCounter(docClient, institutionId, 'challan', removed.Attributes, undefined);
+    // `reverse_stock` is the Challan Records delete: the server puts the stock back. Other callers
+    // (drafts, and the cancel flow that restocks itself) only remove the record.
+    const reverseStock = event.queryStringParameters?.reverse_stock === 'true';
+    const deletedBy = String(event.queryStringParameters?.action_by ?? '').trim();
+
+    let removedRecord = existing;
+    if (reverseStock) {
+      if (!isSuperAdminRole(callerRole(event as never))) {
+        return { statusCode: 403, headers: HEADERS, body: JSON.stringify({ error: 'Only Super Admin can delete an issue challan.' }) };
+      }
+      if (!existing) {
+        return { statusCode: 404, headers: HEADERS, body: JSON.stringify({ error: 'Issue challan not found' }) };
+      }
+      const problem = await deleteChallanAndRestock(TABLE_NAME!, institutionId, issueId, existing);
+      if (problem) return { statusCode: 409, headers: HEADERS, body: JSON.stringify({ error: problem }) };
+    } else {
+      const removed = await docClient.send(
+        new DeleteCommand({
+          TableName: TABLE_NAME!,
+          Key: {
+            institutionId,
+            issue_id: issueId,
+          },
+          ReturnValues: 'ALL_OLD',
+        }),
+      );
+      removedRecord = removed.Attributes;
+    }
+    await syncRecordCounter(docClient, institutionId, 'challan', removedRecord, undefined);
 
     if (ACTIONS_TABLE && existing) {
       const now = new Date().toISOString();
@@ -69,7 +88,8 @@ const mainHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
               source_id: issueId,
               action_status: 'Completed',
               adj_flow: 'reversal',
-              details: `Issue challan ${issueId} cancelled`,
+              details: `Issue challan ${issueId} ${reverseStock ? 'deleted' : 'cancelled'}`,
+              ...(deletedBy ? { action_by: deletedBy } : {}),
               action_details: { old_values: existing, time: now },
               created_at: now,
               updated_at: now,
@@ -80,6 +100,7 @@ const mainHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         console.error('[issues/delete] cancel ledger write failed', auditErr);
       }
     }
+    if (reverseStock) await removeChallanLedgerRows(institutionId, issueId);
 
     return {
       statusCode: 200,

@@ -18,6 +18,7 @@ import {
 } from '../../../shared/field-schema';
 import { buildStoreStockDeltaUpdate } from '../../store-stock-mutation';
 import { putReturnItemActions } from './create';
+import { returnLedgerRows, returnStockApplied } from './shared';
 import { resolveStoreIdForInstitution } from '../../store-resolution';
 import { callerRole, isSuperAdminRole } from '../../issue-type';
 import { randomUUID } from 'crypto';
@@ -225,6 +226,7 @@ async function editReturnQuantities(
     ...existing,
     ...fieldChanges,
     materials: newMaterials,
+    stock_applied: returnStockApplied(existing),
     ...(typeof parsedBody.remarks === 'string' ? { remarks: parsedBody.remarks, general_remarks: parsedBody.remarks } : {}),
     edited: true,
     edited_at: now,
@@ -239,7 +241,7 @@ async function editReturnQuantities(
     { Put: { TableName: TABLE_NAME!, Item: next } },
   ];
 
-  if (deltas.length > 0 && existing.stock_applied) {
+  if (deltas.length > 0 && returnStockApplied(existing)) {
     if (!warehouseId) return respond(400, { error: 'This return has no warehouse, so stock cannot be adjusted.' });
     const items = await batchGetItems(institutionId, deltas.map((d) => d.itemId));
     try {
@@ -276,19 +278,17 @@ async function editReturnQuantities(
   if (ACTIONS_TABLE && deltas.length > 0) {
     try {
       // Keep the inward rows of this return in step with the new quantities.
-      const rows: Record<string, unknown>[] = [];
-      let startKey: Record<string, unknown> | undefined;
-      do {
-        const page = await docClient.send(new QueryCommand({
+      const ledger = await returnLedgerRows(institutionId, returnId);
+      const rows = ledger.filter((row) => row.action_type === 'return_item');
+      // The header lists the same materials; the passbook hides it only while the quantities match.
+      for (const head of ledger.filter((row) => row.action_type === 'create_Reconciliation')) {
+        await docClient.send(new UpdateCommand({
           TableName: ACTIONS_TABLE,
-          KeyConditionExpression: 'institutionId = :i',
-          FilterExpression: 'action_type = :t AND action_details.challan_no = :c',
-          ExpressionAttributeValues: { ':i': institutionId, ':t': 'return_item', ':c': returnId },
-          ExclusiveStartKey: startKey,
+          Key: { institutionId, action_id: head.action_id as string },
+          UpdateExpression: 'SET action_details.materials = :m, updated_at = :u',
+          ExpressionAttributeValues: { ':m': newMaterials, ':u': now },
         }));
-        rows.push(...((page.Items ?? []) as Record<string, unknown>[]));
-        startKey = page.LastEvaluatedKey as Record<string, unknown> | undefined;
-      } while (startKey);
+      }
       const done = new Set<string>();
       if (addedMaterials.length > 0 && warehouseId) {
         await putReturnItemActions({
@@ -404,7 +404,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const newStatus = String(updateData.status ?? existing.status ?? '').trim().toLowerCase();
     const wasDraft = oldStatus === 'draft';
     const isFinal = newStatus !== 'draft' && newStatus !== '';
-    const stockAlreadyApplied = Boolean(existing.stock_applied);
+    const stockAlreadyApplied = returnStockApplied(existing);
     const shouldApplyStock = !stockAlreadyApplied && (
       (wasDraft && isFinal)
       || parsedBody.apply_stock === true

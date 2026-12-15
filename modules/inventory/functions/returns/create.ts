@@ -354,6 +354,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
             return_no: String(data.return_no ?? return_id),
             status: isDraft ? 'draft' : (data.status ?? 'pending'),
             is_draft: isDraft,
+            stock_applied: !isDraft,
             created_at: data.created_at ?? now,
             updated_at: now,
         };
