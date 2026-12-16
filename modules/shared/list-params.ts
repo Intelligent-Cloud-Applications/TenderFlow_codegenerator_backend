@@ -54,7 +54,7 @@ export function readOperationLocation(item: Record<string, unknown>): string | u
 
 /** True when `loc` is unset or matches the row's operation location (snake or camelCase). */
 export function matchesOperationLocation(item: Record<string, unknown>, loc?: string): boolean {
-  if (!loc) return true;
+  if (!loc || loc === 'all') return true; // 'all' = every location
   return readOperationLocation(item) === loc;
 }
 

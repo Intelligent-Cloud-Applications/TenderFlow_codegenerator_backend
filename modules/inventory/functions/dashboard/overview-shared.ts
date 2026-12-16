@@ -105,6 +105,8 @@ function resolveLegacyWarehouseField(loc: string): 'bhubaneshwar' | 'bhwanipatna
 export function resolveLocationStockQty(row: Record<string, unknown>, loc: string): number {
   const storeKey = String(loc).trim();
   if (!storeKey) return 0;
+  // 'all' = both warehouses together.
+  if (storeKey === 'all') return resolveLocationStockQty(row, 'bhu1') + resolveLocationStockQty(row, 'bwp1');
 
   const fromLocation = readStoreQtyFromMap(row.location, storeKey);
   if (fromLocation !== null) return fromLocation;
