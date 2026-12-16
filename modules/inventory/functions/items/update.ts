@@ -1,5 +1,5 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
-import { UpdateCommand, GetCommand, PutCommand, DeleteCommand } from '@aws-sdk/lib-dynamodb';
+import { UpdateCommand, GetCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient, inventoryDynamoRegionLabel } from '../../dynamo-client';
 import { handleApiError } from '../../../shared/api-errors';
 import { HEADERS_JSON } from '../../../shared/list-params';
@@ -7,6 +7,7 @@ import {
   buildUpdateExpressionParts,
   prepareUpdatePayload,
 } from '../../../shared/field-schema';
+import { isItemCodeTaken } from '../../lib/item-code';
 
 const docClient = inventoryDocClient;
 
@@ -122,8 +123,9 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       };
     }
 
-    const renameTo = String(
-      parsed.new_item_id ?? parsed.newItemId ?? '',
+    // The item id never changes; only the code does. `new_item_id` is what older app builds send.
+    const newCode = String(
+      parsed.new_item_id ?? parsed.newItemId ?? parsed.item_code ?? parsed.itemCode ?? '',
     ).trim();
 
     let updateData = prepareUpdatePayload(parsed);
@@ -155,72 +157,33 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     delete updateData.qty;
 
-    if (renameTo && renameTo !== itemId) {
-      if (!/^[A-Za-z0-9._-]+$/.test(renameTo)) {
-        return {
-          statusCode: 400,
-          headers: HEADERS_JSON,
-          body: errorBody('Invalid item code', 'Item code can only contain letters, numbers, . _ -'),
-        };
-      }
-
-      const existingNew = await docClient.send(new GetCommand({
-        TableName: resolvedTable!,
-        Key: { institutionId, item_id: renameTo },
-      }));
-      if (existingNew.Item) {
-        return {
-          statusCode: 409,
-          headers: HEADERS_JSON,
-          body: errorBody('Item code already exists', `An item with code "${renameTo}" already exists.`),
-        };
-      }
-
-      const existingOld = await docClient.send(new GetCommand({
+    delete updateData.item_code;
+    delete updateData.itemCode;
+    if (newCode) {
+      const current = await docClient.send(new GetCommand({
         TableName: resolvedTable!,
         Key: { institutionId, item_id: itemId },
       }));
-      if (!existingOld.Item) {
-        return {
-          statusCode: 404,
-          headers: HEADERS_JSON,
-          body: errorBody('Item not found'),
-        };
+      if (!current.Item) {
+        return { statusCode: 404, headers: HEADERS_JSON, body: errorBody('Item not found') };
       }
-
-      const now = new Date().toISOString();
-      const renamedItem: Record<string, unknown> = {
-        ...existingOld.Item,
-        ...updateData,
-        institutionId,
-        item_id: renameTo,
-        item_code: renameTo,
-        updated_at: now,
-      };
-      delete renamedItem.new_item_id;
-      delete renamedItem.newItemId;
-
-      await docClient.send(new PutCommand({
-        TableName: resolvedTable!,
-        Item: renamedItem,
-      }));
-      await docClient.send(new DeleteCommand({
-        TableName: resolvedTable!,
-        Key: { institutionId, item_id: itemId },
-      }));
-
-      console.info('[items/update] renamed', {
-        requestId: reqId,
-        institutionId,
-        from: itemId,
-        to: renameTo,
-      });
-
-      return {
-        statusCode: 200,
-        headers: HEADERS_JSON,
-        body: JSON.stringify(renamedItem),
-      };
+      if (newCode !== String(current.Item.item_code ?? itemId)) {
+        if (!/^[A-Za-z0-9._-]+$/.test(newCode)) {
+          return {
+            statusCode: 400,
+            headers: HEADERS_JSON,
+            body: errorBody('Invalid item code', 'Item code can only contain letters, numbers, . _ -'),
+          };
+        }
+        if (await isItemCodeTaken(resolvedTable!, institutionId, newCode, itemId)) {
+          return {
+            statusCode: 409,
+            headers: HEADERS_JSON,
+            body: errorBody('Item code already exists', `An item with code "${newCode}" already exists.`),
+          };
+        }
+        updateData.item_code = newCode;
+      }
     }
 
     const { updateExpressions, expressionAttributeNames, expressionAttributeValues } =

@@ -1,9 +1,11 @@
+import { randomUUID } from 'crypto';
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { PutCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
 import { handleApiError } from '../../../shared/api-errors';
 import { coalesceToSnakeCase } from '../../../shared/field-schema';
 import { validateWrite } from '../../../shared/schemas';
+import { isItemCodeTaken } from '../../lib/item-code';
 
 const docClient = inventoryDocClient;
 
@@ -68,17 +70,30 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const item = coalesceToSnakeCase(parsed, { deep: true });
 
     const institutionId = item.institutionId;
-    const item_id = String(item.item_id ?? '').trim();
-    if (!institutionId || !item_id) {
+    // The code is what the user types; the id is generated here and never changes.
+    const item_code = String(item.item_code ?? item.item_id ?? '').trim();
+    if (!institutionId || !item_code) {
       return {
         statusCode: 400,
         headers: {
           'Content-Type': 'application/json',
           'Access-Control-Allow-Origin': '*',
         },
-        body: JSON.stringify({ error: 'institutionId and item_id are required' }),
+        body: JSON.stringify({ error: 'institutionId and item_code are required' }),
       };
     }
+
+    if (await isItemCodeTaken(TABLE_NAME!, String(institutionId), item_code)) {
+      return {
+        statusCode: 409,
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+        },
+        body: JSON.stringify({ error: `An item with code "${item_code}" already exists.` }),
+      };
+    }
+    const item_id = randomUUID();
 
     const locMap = normalizeLocationMap(item.location);
     let coercedStoreStocks: StoreStocks | undefined;
@@ -96,7 +111,7 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       ...item,
       institutionId,
       item_id,
-      item_code: String(item.item_code ?? item_id).trim() || item_id,
+      item_code,
       rate: item.rate ?? item.item_rate ?? 0,
       unit: item.unit ?? item.item_unit,
       category: item.category,
