@@ -8,6 +8,7 @@ import { syncRecordCounter } from '../../../shared/work-order-counters';
 import { callerRole, inferIssueType, isSuperAdminRole } from '../../issue-type';
 import { deleteChallanAndRestock, removeChallanLedgerRows } from './reverse';
 import { resolveIssueKeys } from './params';
+import { syncRequisitionIssueStatus } from './requisition-status';
 
 const docClient = inventoryDocClient;
 
@@ -101,6 +102,11 @@ const mainHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       }
     }
     if (reverseStock) await removeChallanLedgerRows(institutionId, issueId);
+    try {
+      await syncRequisitionIssueStatus(institutionId, removedRecord);
+    } catch (statusErr) {
+      console.error('[issues/delete] requisition status update failed', statusErr);
+    }
 
     return {
       statusCode: 200,
