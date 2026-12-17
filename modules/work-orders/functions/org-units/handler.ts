@@ -114,6 +114,7 @@ const UnitSchema = z.object({
   parent_id: z.string().optional().nullable(),
   description: z.string().max(1000).optional(),
   is_active: z.boolean().optional(),
+  location_ids: z.array(z.enum(['bhu1', 'bwp1'])).max(2).optional(),
   created_at: z.string().optional(),
 }).strict();
 
