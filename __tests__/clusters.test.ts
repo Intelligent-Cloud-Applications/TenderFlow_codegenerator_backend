@@ -80,10 +80,10 @@ describe('applyClusterLink', () => {
     process.env = { ...env };
   });
 
-  it('drops cluster fields for non-Borewell scope', async () => {
+  it('keeps the cluster for any project type', async () => {
     const record: Record<string, unknown> = { project_task_scope: 'Pipeline', cluster_id: 'CL_1', cluster_name: 'X' };
     await expect(applyClusterLink('INST', record)).resolves.toEqual({ ok: true });
-    expect(record).not.toHaveProperty('cluster_id');
+    expect(record).toHaveProperty('cluster_id', 'CL_1');
   });
 
   it('keeps client values when the clusters table is not configured', async () => {

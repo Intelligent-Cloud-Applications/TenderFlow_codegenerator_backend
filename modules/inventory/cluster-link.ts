@@ -1,8 +1,6 @@
 import { GetCommand } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from './dynamo-client';
 
-const BOREWELL = /bore\s*-?\s*well/i;
-
 function clustersTable(): string {
   const name = process.env.STAGE?.toLowerCase() === 'prod'
     ? process.env.CLUSTERS_TABLE
@@ -16,7 +14,6 @@ export type ClusterLinkResult = { ok: true } | { ok: false; error: string };
 
 /**
  * Normalizes `cluster_id` / `cluster_name` on a requisition / issue / return payload (mutates `record`).
- * - Non-Borewell scope (when known): cluster fields are dropped.
  * - Cluster found in the clusters table: name is taken from the record; work order must match.
  * - Cluster not found: kept as sent, unless CLUSTER_LINK_STRICT is on (then rejected).
  */
@@ -30,13 +27,6 @@ export async function applyClusterLink(
       record.cluster_id = '';
       record.cluster_name = '';
     }
-    return { ok: true };
-  }
-
-  const scope = String(record.project_task_scope ?? record.project_type ?? '').trim();
-  if (scope && !BOREWELL.test(scope)) {
-    delete record.cluster_id;
-    delete record.cluster_name;
     return { ok: true };
   }
 
