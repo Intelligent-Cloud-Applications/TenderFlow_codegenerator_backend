@@ -4,7 +4,7 @@ import type { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 import { WORK_ORDER_ID_INDEX_NAME, type ExtraFilter } from './list-params';
 import { pickCoalesced } from './field-schema';
 import { buildStoreStockDeltaUpdate } from '../inventory/store-stock-mutation';
-import { resolveStoreIdForInstitution } from '../inventory/store-resolution';
+import { resolveStockWarehouseId, resolveStoreIdForInstitution } from '../inventory/store-resolution';
 
 const s3 = new S3Client({});
 
@@ -425,6 +425,7 @@ async function reverseStock(
     const warehouseId = String(pickCoalesced(row, 'operation_location') ?? row.warehouse_location ?? '').trim();
     const storeId = (await resolveStoreIdForInstitution(institutionId, row).catch(() => undefined))
       ?? (String(row.store_id ?? row.storeId ?? '').trim() || undefined);
+    const stockWarehouseId = await resolveStockWarehouseId(institutionId, storeId, warehouseId).catch(() => warehouseId);
     const materials = Array.isArray(row.materials) ? row.materials : [];
     for (const raw of materials) {
       const m = (raw ?? {}) as Record<string, unknown>;
@@ -439,7 +440,7 @@ async function reverseStock(
           item: item as Record<string, unknown>,
           institutionId,
           itemId,
-          warehouseField: stockWarehouseField(warehouseId),
+          warehouseField: stockWarehouseField(stockWarehouseId),
           storeId,
           delta: kind === 'issue' ? qty : -qty,
           now: new Date().toISOString(),

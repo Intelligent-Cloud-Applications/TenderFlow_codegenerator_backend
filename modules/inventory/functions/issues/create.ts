@@ -17,7 +17,7 @@ import { coalesceToSnakeCase, pickCoalesced } from '../../../shared/field-schema
 import { parseYearFromDate, resolveDocumentNumber } from '../../../shared/document-number';
 import { isTemporaryDraftDocumentNumber, resolveTemporaryDraftDocumentNumber } from '../../../shared/temp-draft-id';
 import { buildStoreStockDeltaUpdate } from '../../store-stock-mutation';
-import { resolveStoreIdForInstitution } from '../../store-resolution';
+import { resolveStockWarehouseId, resolveStoreIdForInstitution } from '../../store-resolution';
 import { inferIssueType, validateIssueTypeFields } from '../../issue-type';
 
 const docClient = inventoryDocClient;
@@ -429,6 +429,7 @@ const mainHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
         const storeId = await resolveStoreIdForInstitution(institutionId, data)
             ?? resolveStoreIdFromPayload(data);
 
+        const stockWarehouseId = await resolveStockWarehouseId(institutionId, storeId, warehouseId);
         const itemIds = aggregated.map((a) => a.item_id);
         const existing = await batchGetItems(institutionId, itemIds);
         for (const id of itemIds) {
@@ -460,7 +461,7 @@ const mainHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
                     item: row,
                     institutionId,
                     itemId: iid,
-                    warehouseId,
+                    warehouseId: stockWarehouseId,
                     storeId,
                     qty,
                     now,

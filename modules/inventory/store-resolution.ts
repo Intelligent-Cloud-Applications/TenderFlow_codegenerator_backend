@@ -12,6 +12,10 @@ type StoreRow = {
   store_name?: string;
   storeName?: string;
   name?: string;
+  operation_location?: string;
+  wareHouseId?: string;
+  warehouseId?: string;
+  warehouse_id?: string;
 };
 
 function storeNameCandidates(store: StoreRow): string[] {
@@ -30,6 +34,23 @@ async function queryStores(institutionId: string): Promise<StoreRow[]> {
     }),
   );
   return (res.Items ?? []) as StoreRow[];
+}
+
+/**
+ * Warehouse whose stock a store's quantity sits in. A challan may issue from another warehouse's
+ * store: its records stay with the challan's warehouse, the stock moves in the store's.
+ */
+export async function resolveStockWarehouseId(
+  institutionId: string,
+  storeId: string | undefined,
+  fallback: string,
+): Promise<string> {
+  if (!storeId) return fallback;
+  const store = (await queryStores(institutionId)).find(
+    (row) => normalizeStoreKey(row.store_id) === normalizeStoreKey(storeId),
+  );
+  const own = store?.operation_location || store?.wareHouseId || store?.warehouseId || store?.warehouse_id;
+  return String(own ?? '').trim() || fallback;
 }
 
 export async function resolveStoreIdForInstitution(

@@ -15,7 +15,7 @@ import { handleApiError } from '../../../shared/api-errors';
 import { syncRecordCounter } from '../../../shared/work-order-counters';
 import { coalesceToSnakeCase, pickCoalesced } from '../../../shared/field-schema';
 import { buildStoreStockDeltaUpdate } from '../../store-stock-mutation';
-import { resolveStoreIdForInstitution } from '../../store-resolution';
+import { resolveStockWarehouseId, resolveStoreIdForInstitution } from '../../store-resolution';
 import {
   callerRole,
   inferIssueType,
@@ -181,6 +181,7 @@ const mainHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
       ?? resolveStoreIdFromPayload(next)
       ?? resolveStoreIdFromPayload(existing);
 
+    const stockWarehouseId = await resolveStockWarehouseId(institutionId, storeId, warehouseId ?? '');
     const changedIds = [...net.entries()].filter(([, qty]) => qty !== 0).map(([id]) => id);
     const transactItems: NonNullable<TransactWriteCommandInput['TransactItems']> = [];
 
@@ -208,7 +209,7 @@ const mainHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
             item: row,
             institutionId,
             itemId,
-            warehouseField: resolveWarehouseStockField(warehouseId),
+            warehouseField: resolveWarehouseStockField(stockWarehouseId),
             storeId,
             delta: -deltaQty,
             now,

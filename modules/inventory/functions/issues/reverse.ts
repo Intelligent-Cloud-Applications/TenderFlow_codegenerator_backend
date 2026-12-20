@@ -1,7 +1,7 @@
 import { BatchGetCommand, DeleteCommand, QueryCommand, TransactWriteCommand, type TransactWriteCommandInput } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
 import { buildStoreStockDeltaUpdate } from '../../store-stock-mutation';
-import { resolveStoreIdForInstitution } from '../../store-resolution';
+import { resolveStockWarehouseId, resolveStoreIdForInstitution } from '../../store-resolution';
 import { resolveWarehouseStockField } from '../purchase-entries/create';
 
 const ITEMS_TABLE = process.env.STAGE === 'prod' ? process.env.ITEMS_TABLE : process.env.BETA_ITEMS_TABLE;
@@ -37,6 +37,7 @@ export async function deleteChallanAndRestock(
     if (!warehouseId) return 'This challan has no warehouse, so stock cannot be put back.';
     const storeId = (await resolveStoreIdForInstitution(institutionId, challan))
       ?? (String(challan.store_id ?? challan.storeId ?? '').trim() || undefined);
+    const stockWarehouseId = await resolveStockWarehouseId(institutionId, storeId, warehouseId);
     const ids = [...quantities.keys()];
     const items = new Map<string, Record<string, unknown>>();
     for (let i = 0; i < ids.length; i += 100) {
@@ -52,7 +53,7 @@ export async function deleteChallanAndRestock(
         item,
         institutionId,
         itemId,
-        warehouseField: resolveWarehouseStockField(warehouseId),
+        warehouseField: resolveWarehouseStockField(stockWarehouseId),
         storeId,
         delta: qty,
         now,
