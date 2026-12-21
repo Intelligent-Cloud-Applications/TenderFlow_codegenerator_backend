@@ -613,7 +613,11 @@ type SiteMaterialBucket = {
   total_issue_qty: number;
   total_req: number;
   total_return: number;
+  /** Average of the rates the item was issued at, weighted by quantity. */
   unit_rate: number;
+  /** Sum of qty × rate over the issues that carried a rate, and the qty they cover. */
+  rate_value: number;
+  rate_qty: number;
   remark: string;
   last_activity_ms: number;
 };
@@ -829,7 +833,10 @@ function mergeSiteMaterialBucket(target: SiteMaterialBucket, source: SiteMateria
   for (const [key, qty] of Object.entries(source.return_qty)) {
     target.return_qty[key] = (target.return_qty[key] || 0) + qty;
   }
-  if (target.unit_rate <= 0 && source.unit_rate > 0) target.unit_rate = source.unit_rate;
+  target.rate_value += source.rate_value;
+  target.rate_qty += source.rate_qty;
+  if (target.rate_qty > 0) target.unit_rate = target.rate_value / target.rate_qty;
+  else if (target.unit_rate <= 0 && source.unit_rate > 0) target.unit_rate = source.unit_rate;
   if (!target.remark && source.remark) target.remark = source.remark;
 }
 
@@ -897,13 +904,18 @@ function dedupeSiteReconciliationItems(items: SiteReconciliationItemRow[]): Site
       continue;
     }
 
+    // Two rows of one material: keep the average rate weighted by what each issued.
+    const issuedBefore = existing.total_issue_qty;
+    const mergedRate = existing.unit_rate > 0 && row.unit_rate > 0 && issuedBefore + row.total_issue_qty > 0
+      ? (existing.unit_rate * issuedBefore + row.unit_rate * row.total_issue_qty) / (issuedBefore + row.total_issue_qty)
+      : 0;
     existing.total_req = roundQty(existing.total_req + row.total_req);
     existing.total_issue_qty = roundQty(existing.total_issue_qty + row.total_issue_qty);
     existing.total_return = roundQty(existing.total_return + row.total_return);
     existing.balance_qty = roundQty(existing.total_issue_qty - existing.total_return);
     existing.boq_qty = roundQty(Math.max(existing.boq_qty, row.boq_qty));
     existing.final_measurement = roundQty(Math.max(existing.final_measurement, row.final_measurement));
-    existing.unit_rate = existing.unit_rate > 0 ? existing.unit_rate : row.unit_rate;
+    existing.unit_rate = mergedRate > 0 ? roundQty(mergedRate) : (existing.unit_rate > 0 ? existing.unit_rate : row.unit_rate);
     existing.total_amount = roundQty(existing.balance_qty * existing.unit_rate);
     existing.diff_qty = existing.final_measurement > 0
       ? roundQty(existing.balance_qty - existing.final_measurement)
@@ -1102,6 +1114,8 @@ export function buildSiteReconciliationReport(input: {
       total_req: 0,
       total_return: 0,
       unit_rate: 0,
+      rate_value: 0,
+      rate_qty: 0,
       remark: '',
       last_activity_ms: activityMs,
     };
@@ -1140,8 +1154,13 @@ export function buildSiteReconciliationReport(input: {
         bucket.challan_qty[challanId] = (bucket.challan_qty[challanId] || 0) + qty;
       }
       bucket.total_issue_qty += qty;
+      // Priced at the average of the rates it was issued at, weighted by quantity.
       const rate = toQty(material.rate);
-      if (rate > 0) bucket.unit_rate = rate;
+      if (rate > 0 && qty > 0) {
+        bucket.rate_value += qty * rate;
+        bucket.rate_qty += qty;
+        bucket.unit_rate = bucket.rate_value / bucket.rate_qty;
+      }
       const remark = String(material.remarks ?? material.remark ?? '').trim();
       if (remark) bucket.remark = remark;
     });
