@@ -577,6 +577,8 @@ export type SiteReconciliationItemRow = {
   boq_qty: number;
   req_qty: Record<string, number>;
   challan_qty: Record<string, number>;
+  /** Rate each challan issued this item at (weighted when a challan lists it twice). */
+  challan_rate?: Record<string, number>;
   return_qty: Record<string, number>;
   total_issue_qty: number;
   total_req: number;
@@ -609,6 +611,9 @@ type SiteMaterialBucket = {
   unit: string;
   req_qty: Record<string, number>;
   challan_qty: Record<string, number>;
+  /** Per challan: sum of qty × rate over its lines that carry a rate, and the qty they cover. */
+  challan_value: Record<string, number>;
+  challan_rated_qty: Record<string, number>;
   return_qty: Record<string, number>;
   total_issue_qty: number;
   total_req: number;
@@ -830,6 +835,8 @@ function mergeSiteMaterialBucket(target: SiteMaterialBucket, source: SiteMateria
   for (const [key, qty] of Object.entries(source.challan_qty)) {
     target.challan_qty[key] = (target.challan_qty[key] || 0) + qty;
   }
+  for (const [key, v] of Object.entries(source.challan_value)) target.challan_value[key] = (target.challan_value[key] || 0) + v;
+  for (const [key, v] of Object.entries(source.challan_rated_qty)) target.challan_rated_qty[key] = (target.challan_rated_qty[key] || 0) + v;
   for (const [key, qty] of Object.entries(source.return_qty)) {
     target.return_qty[key] = (target.return_qty[key] || 0) + qty;
   }
@@ -926,6 +933,13 @@ function dedupeSiteReconciliationItems(items: SiteReconciliationItemRow[]): Site
 
     for (const [key, qty] of Object.entries(row.req_qty ?? {})) {
       existing.req_qty[key] = roundQty((existing.req_qty[key] || 0) + qty);
+    }
+    for (const [key, rate] of Object.entries(row.challan_rate ?? {})) {
+      const have = existing.challan_qty[key] || 0;
+      const add = row.challan_qty?.[key] || 0;
+      const prev = existing.challan_rate?.[key];
+      existing.challan_rate = existing.challan_rate ?? {};
+      existing.challan_rate[key] = prev && have + add > 0 ? roundQty((prev * have + rate * add) / (have + add)) : rate;
     }
     for (const [key, qty] of Object.entries(row.challan_qty ?? {})) {
       existing.challan_qty[key] = roundQty((existing.challan_qty[key] || 0) + qty);
@@ -1109,6 +1123,8 @@ export function buildSiteReconciliationReport(input: {
       unit,
       req_qty: {},
       challan_qty: {},
+      challan_value: {},
+      challan_rated_qty: {},
       return_qty: {},
       total_issue_qty: 0,
       total_req: 0,
@@ -1152,6 +1168,11 @@ export function buildSiteReconciliationReport(input: {
       const qty = toQty(material.qty_issued ?? material.qtyIssued ?? material.qty);
       if (challanId) {
         bucket.challan_qty[challanId] = (bucket.challan_qty[challanId] || 0) + qty;
+        const lineRate = toQty(material.rate);
+        if (lineRate > 0 && qty > 0) {
+          bucket.challan_value[challanId] = (bucket.challan_value[challanId] || 0) + qty * lineRate;
+          bucket.challan_rated_qty[challanId] = (bucket.challan_rated_qty[challanId] || 0) + qty;
+        }
       }
       bucket.total_issue_qty += qty;
       // Priced at the average of the rates it was issued at, weighted by quantity.
@@ -1298,6 +1319,11 @@ export function buildSiteReconciliationReport(input: {
         ),
         challan_qty: Object.fromEntries(
           Object.entries(bucket.challan_qty).map(([key, qty]) => [key, roundQty(qty)]),
+        ),
+        challan_rate: Object.fromEntries(
+          Object.entries(bucket.challan_value)
+            .filter(([key]) => (bucket.challan_rated_qty[key] || 0) > 0)
+            .map(([key, value]) => [key, roundQty(value / bucket.challan_rated_qty[key])]),
         ),
         return_qty: Object.fromEntries(
           Object.entries(bucket.return_qty).map(([key, qty]) => [key, roundQty(qty)]),
