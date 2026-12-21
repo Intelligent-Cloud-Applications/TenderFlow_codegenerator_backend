@@ -1,4 +1,4 @@
-import { requireSuperAdmin, resolveActor } from '../../lib/auth';
+import { requireManage, resolveActor } from '../../lib/auth';
 import { normalizeDetails } from '../../lib/cluster-record';
 import { TABLES, type ClusterStatus } from '../../lib/config';
 import { handler, HttpError, ok, parse, parseBody, pathParam } from '../../lib/http';
@@ -15,13 +15,13 @@ import {
 import { UpdateClusterSchema } from '../../lib/schemas';
 import { runTransactions, type TxItem } from '../../lib/tx';
 
-/** PUT /clusters/{clusterId} — edit details, scope and beneficiaries (Super Admin). */
+/** PUT /clusters/{clusterId} — edit details, scope and beneficiaries (cluster management access). */
 export const main = handler('clusters/update', async (event) => {
   const clusterId = pathParam(event, 'clusterId');
   const input = parse(UpdateClusterSchema, parseBody(event));
   const { institutionId } = input;
   const actor = await resolveActor(event, institutionId);
-  requireSuperAdmin(actor, 'edit clusters');
+  requireManage(actor);
 
   const cluster = await getCluster(institutionId, clusterId);
   const version = Number(cluster.version) || 0;
