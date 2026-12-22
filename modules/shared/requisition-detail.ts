@@ -272,6 +272,11 @@ function isCountablePriorRequisition(requisition: Record<string, unknown>): bool
   return !status.includes('draft') && !status.includes('cancel');
 }
 
+/** Verified (approved) requisitions, including those already issued against. */
+function isApprovedRequisition(requisition: Record<string, unknown>): boolean {
+  return /^(verified|approved|issued|partial)/.test(normalizeText(requisition.status).replace(/_/g, ' '));
+}
+
 function filterPriorRequisitionsForScope(
   requisitions: Record<string, unknown>[],
   workOrder: string,
@@ -545,6 +550,8 @@ export async function enrichRequisitionDetail(
     clusterName,
   );
 
+  const approvedRequisitions = priorRequisitions.filter(isApprovedRequisition);
+
   const enrichedItems = normalizedRawItems.map((item) => {
     const item_id = String(item.item_id ?? '').trim();
     const catalog = item_id ? catalogById.get(item_id) : undefined;
@@ -566,6 +573,7 @@ export async function enrichRequisitionDetail(
     const rate = resolveRate(item, item_id, description, boqMaps);
     const req_qty = toNonNegativeNumber(item.req_qty ?? item.reqQty);
     const already_requested_qty = sumAlreadyRequestedQty(priorRequisitions, item_id, description);
+    const already_approved_qty = sumAlreadyRequestedQty(approvedRequisitions, item_id, description);
     const already_issued_qty = sumAlreadyIssuedQty(
       issueChallans,
       item_id,
@@ -584,6 +592,7 @@ export async function enrichRequisitionDetail(
       unit,
       boq_qty,
       already_requested_qty,
+      already_approved_qty,
       already_issued_qty,
       req_qty,
       rate,
