@@ -277,6 +277,18 @@ function isApprovedRequisition(requisition: Record<string, unknown>): boolean {
   return /^(verified|approved|issued|partial)/.test(normalizeText(requisition.status).replace(/_/g, ' '));
 }
 
+/** Whether `other` was raised before `current`: by creation time, else by date, then by number. */
+function isRaisedBefore(other: Record<string, unknown>, current: Record<string, unknown>): boolean {
+  const created = (r: Record<string, unknown>) => Date.parse(String(r.created_at ?? ''));
+  const a = created(other);
+  const b = created(current);
+  if (Number.isFinite(a) && Number.isFinite(b) && a !== b) return a < b;
+  const day = (r: Record<string, unknown>) => String(r.requisition_date ?? '').slice(0, 10);
+  if (day(other) && day(current) && day(other) !== day(current)) return day(other) < day(current);
+  const number = (r: Record<string, unknown>) => String(r.requisition_number ?? r.requisition_id ?? '');
+  return number(other).localeCompare(number(current), undefined, { numeric: true }) < 0;
+}
+
 function filterPriorRequisitionsForScope(
   requisitions: Record<string, unknown>[],
   workOrder: string,
@@ -540,8 +552,9 @@ export async function enrichRequisitionDetail(
   ]);
 
   const boqMaps = buildBoqMaps(boqItems);
+  // Totals are as they stood when this requisition was raised, so later ones are left out.
   const priorRequisitions = filterPriorRequisitionsForScope(
-    scopedRequisitions,
+    scopedRequisitions.filter((other) => isRaisedBefore(other, requisition)),
     workOrder,
     siteName,
     groupName,
