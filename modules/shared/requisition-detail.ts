@@ -285,7 +285,6 @@ function filterPriorRequisitionsForScope(
   if (!targetWo) return [];
 
   const targetSite = normalizeText(siteName);
-  const targetGroup = normalizeText(groupName);
   const targetClusterId = clusterId.trim();
   const targetClusterName = normalizeText(clusterName);
   const hasCluster = Boolean(targetClusterId || targetClusterName);
@@ -309,10 +308,7 @@ function filterPriorRequisitionsForScope(
       const reqSite = normalizeText(readRequisitionSiteName(requisition));
       if (reqSite && reqSite !== targetSite) return false;
     }
-    if (targetGroup) {
-      const reqGroup = normalizeText(requisition.group_name ?? '');
-      if (reqGroup && reqGroup !== targetGroup) return false;
-    }
+    // Requisitions at one site count together, whoever the contractor ("group") was on each of them.
     return true;
   });
 }
@@ -369,21 +365,19 @@ function sumAlreadyIssuedQty(
   groupName: string,
   siteName: string,
 ): number {
-  const normalizedGroup = normalizeText(groupName);
   const normalizedSite = normalizeText(siteName);
   const rowId = itemId.trim();
   const rowName = normalizeText(itemName);
-  if (!normalizedGroup || (!rowId && !rowName)) return 0;
+  if (!rowId && !rowName) return 0;
 
   return challans
     .filter((challan) => {
       const status = normalizeText(challan.status);
       if (status.includes('draft') || status.includes('cancel')) return false;
 
-      const chGroup = normalizeText(challan.group_name ?? challan.groupName);
       const chSite = normalizeText(challan.site_name ?? challan.siteName ?? challan.requesting_location ?? '');
       const siteMatch = !normalizedSite || chSite === normalizedSite;
-      return chGroup === normalizedGroup && siteMatch;
+      return siteMatch;
     })
     .reduce((sum, challan) => {
       const materials = Array.isArray(challan.materials) ? challan.materials : [];
