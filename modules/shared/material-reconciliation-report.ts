@@ -762,9 +762,10 @@ function normalizeCalendarDateKey(date: string): string {
 
 /** Group return columns by calendar date (same layout as challan-by-date). */
 function readReturnColumnKey(ret: Record<string, unknown>): string {
-  const dateKey = normalizeCalendarDateKey(readReturnDate(ret));
-  if (dateKey) return dateKey;
-  return readReturnId(ret);
+  // One column per return, like challans, so two returns on the same day do not merge into one.
+  const returnId = readReturnId(ret);
+  if (returnId) return returnId;
+  return normalizeCalendarDateKey(readReturnDate(ret));
 }
 
 function resolveBoqQty(
