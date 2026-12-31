@@ -1,4 +1,4 @@
-import { BatchGetCommand, DeleteCommand, QueryCommand, TransactWriteCommand, type TransactWriteCommandInput } from '@aws-sdk/lib-dynamodb';
+import { BatchGetCommand, DeleteCommand, PutCommand, QueryCommand, TransactWriteCommand, type TransactWriteCommandInput } from '@aws-sdk/lib-dynamodb';
 import { inventoryDocClient } from '../../dynamo-client';
 import { buildStoreStockDeltaUpdate } from '../../store-stock-mutation';
 import { resolveStockWarehouseId, resolveStoreIdForInstitution } from '../../store-resolution';
@@ -69,21 +69,92 @@ export async function deleteChallanAndRestock(
   return null;
 }
 
-/** Removes the issue rows closing stock reads for this challan. */
-export async function removeChallanLedgerRows(institutionId: string, issueId: string): Promise<void> {
-  if (!ACTIONS_TABLE) return;
+type Row = Record<string, any>;
+
+/** The issue rows closing stock reads for this challan. */
+async function loadChallanLedgerRows(institutionId: string, issueId: string): Promise<Row[]> {
+  const rows: Row[] = [];
   let startKey: Record<string, unknown> | undefined;
   do {
     const page = await inventoryDocClient.send(new QueryCommand({
-      TableName: ACTIONS_TABLE,
+      TableName: ACTIONS_TABLE!,
       KeyConditionExpression: 'institutionId = :i',
-      FilterExpression: 'action_type IN (:line, :head) AND (source_id = :id OR action_details.challan_no = :id OR action_details.challan_id = :id)',
+      FilterExpression: 'action_type IN (:line, :head) AND (source_id = :id OR action_details.challan_no = :id OR action_details.challan_id = :id OR challan_id = :id)',
       ExpressionAttributeValues: { ':i': institutionId, ':line': 'issue_item', ':head': 'create_Issue', ':id': issueId },
       ExclusiveStartKey: startKey,
     }));
-    for (const row of page.Items ?? []) {
-      await inventoryDocClient.send(new DeleteCommand({ TableName: ACTIONS_TABLE, Key: { institutionId, action_id: row.action_id } }));
-    }
+    rows.push(...((page.Items ?? []) as Row[]));
     startKey = page.LastEvaluatedKey as Record<string, unknown> | undefined;
   } while (startKey);
+  return rows;
+}
+
+/**
+ * After an edit, makes the challan's issue rows state the new quantities, so closing stock and the
+ * passbook count each item once at its current quantity instead of adding the edit as a new issue.
+ */
+export async function realignChallanLedgerRows(
+  institutionId: string,
+  issueId: string,
+  quantities: Map<string, number>,
+  changedIds: string[],
+): Promise<void> {
+  if (!ACTIONS_TABLE || changedIds.length === 0) return;
+  const rows = await loadChallanLedgerRows(institutionId, issueId);
+  const lines = rows.filter((r) => r.action_type === 'issue_item')
+    .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+  if (lines.length === 0) return;
+  const itemOf = (r: Row) => String(r.item_id ?? r.itemId ?? r.action_details?.item_id ?? '').trim();
+  const put = (Item: Row) => inventoryDocClient.send(new PutCommand({ TableName: ACTIONS_TABLE!, Item }));
+  const remove = (r: Row) => inventoryDocClient.send(new DeleteCommand({ TableName: ACTIONS_TABLE!, Key: { institutionId, action_id: r.action_id } }));
+
+  for (const itemId of changedIds) {
+    const total = quantities.get(itemId) ?? 0;
+    const own = lines.filter((r) => itemOf(r) === itemId);
+    if (total <= 0) {
+      for (const r of own) await remove(r);
+      continue;
+    }
+    const [first, ...extra] = own;
+    const base = first ?? lines[0];
+    const before = own.reduce((sum, r) => sum + (Number(r.adjusted_qty) || 0), 0);
+    const details: Row = { ...base.action_details, item_id: itemId, qty_issued: total, adjusted_qty: total };
+    // Balances recorded on the row move by the same difference. A new item has no earlier balance.
+    for (const key of ['new_total_qty', 'store_new_total_qty']) {
+      if (!first) delete details[key];
+      else if (typeof details[key] === 'number') details[key] -= total - before;
+    }
+    await put({
+      ...base,
+      ...(first ? {} : { action_id: `${base.action_id}-${itemId}` }),
+      item_id: itemId,
+      adjusted_qty: total,
+      action_details: details,
+      updated_at: new Date().toISOString(),
+    });
+    for (const r of extra) await remove(r);
+  }
+
+  // Challan summary rows repeat the quantities; matching figures keep them from being counted again.
+  for (const head of rows.filter((r) => r.action_type === 'create_Issue')) {
+    const materials: Row[] = Array.isArray(head.action_details?.materials) ? head.action_details.materials : [];
+    const done = new Set<string>();
+    const next = materials.flatMap((m) => {
+      const itemId = String(m.item_id ?? m.itemId ?? '').trim();
+      if (!changedIds.includes(itemId)) return [m];
+      const total = quantities.get(itemId) ?? 0;
+      if (total <= 0 || done.has(itemId)) return [];
+      done.add(itemId);
+      return [{ ...m, qty_issued: total }];
+    });
+    await put({ ...head, action_details: { ...head.action_details, materials: next } });
+  }
+}
+
+/** Removes the issue rows closing stock reads for this challan. */
+export async function removeChallanLedgerRows(institutionId: string, issueId: string): Promise<void> {
+  if (!ACTIONS_TABLE) return;
+  for (const row of await loadChallanLedgerRows(institutionId, issueId)) {
+    await inventoryDocClient.send(new DeleteCommand({ TableName: ACTIONS_TABLE, Key: { institutionId, action_id: row.action_id } }));
+  }
 }

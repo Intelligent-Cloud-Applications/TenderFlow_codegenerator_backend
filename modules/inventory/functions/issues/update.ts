@@ -22,6 +22,7 @@ import {
   isSuperAdminRole,
   validateIssueTypeFields,
 } from '../../issue-type';
+import { realignChallanLedgerRows } from './reverse';
 import { resolveIssueKeys } from './params';
 
 const docClient = inventoryDocClient;
@@ -246,6 +247,12 @@ const mainHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
 
     await docClient.send(new TransactWriteCommand({ TransactItems: transactItems }));
     await syncRecordCounter(docClient, institutionId, 'challan', existing, next);
+
+    try {
+      await realignChallanLedgerRows(institutionId, issueId, newQty, changedIds);
+    } catch (ledgerErr) {
+      console.error('[issues/update] issue history not updated after edit', ledgerErr);
+    }
 
     if (ACTIONS_TABLE) {
       try {
