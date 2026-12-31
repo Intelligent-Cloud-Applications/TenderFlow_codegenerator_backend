@@ -249,7 +249,7 @@ const mainHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     await syncRecordCounter(docClient, institutionId, 'challan', existing, next);
 
     try {
-      await realignChallanLedgerRows(institutionId, issueId, newQty, changedIds);
+      await realignChallanLedgerRows(institutionId, issueId, newQty, changedIds, next.materials);
     } catch (ledgerErr) {
       console.error('[issues/update] issue history not updated after edit', ledgerErr);
     }

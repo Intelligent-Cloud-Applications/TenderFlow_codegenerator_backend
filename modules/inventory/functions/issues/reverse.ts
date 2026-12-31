@@ -98,6 +98,7 @@ export async function realignChallanLedgerRows(
   issueId: string,
   quantities: Map<string, number>,
   changedIds: string[],
+  materials: unknown = [],
 ): Promise<void> {
   if (!ACTIONS_TABLE || changedIds.length === 0) return;
   const rows = await loadChallanLedgerRows(institutionId, issueId);
@@ -119,6 +120,16 @@ export async function realignChallanLedgerRows(
     const base = first ?? lines[0];
     const before = own.reduce((sum, r) => sum + (Number(r.adjusted_qty) || 0), 0);
     const details: Row = { ...base.action_details, item_id: itemId, qty_issued: total, adjusted_qty: total };
+    // Rate and amount come from the challan's own lines, never from the row used as a template.
+    const mine = (Array.isArray(materials) ? (materials as Row[]) : []).filter((m) => String(m.item_id ?? m.itemId ?? '').trim() === itemId);
+    if (!first) {
+      delete details.rate;
+      delete details.amount;
+    }
+    if (mine.length > 0) {
+      details.rate = mine[0].rate;
+      details.amount = mine.reduce((sum, m) => sum + (Number(m.amount) || 0), 0);
+    }
     // Balances recorded on the row move by the same difference. A new item has no earlier balance.
     for (const key of ['new_total_qty', 'store_new_total_qty']) {
       if (!first) delete details[key];
