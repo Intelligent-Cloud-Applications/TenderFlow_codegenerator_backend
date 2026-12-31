@@ -248,6 +248,8 @@ export const StockRequisitionWriteSchema = z.object({
   required_by_date: optionalString,
   project_task_scope: optionalString,
   document_url: optionalString,
+  /** All attachments when there is more than one; `document_url` stays the first. */
+  documents: jsonArray.optional(),
   materials: jsonArray.optional(),
   items: jsonArray.optional(),
   total_amount: optionalNumber,
