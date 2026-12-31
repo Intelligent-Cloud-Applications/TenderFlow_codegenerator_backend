@@ -23,6 +23,7 @@ import { coalesceToSnakeCase, pickCoalesced } from '../../../shared/field-schema
 import { buildStoreStockDeltaUpdate } from '../../store-stock-mutation';
 import { writeAudit } from '../stock-entries/shared';
 import { applyPurchaseRates } from '../../item-rate';
+import { callerRole, isSuperAdminRole } from '../../issue-type';
 import { lineTaxDetails, parseLineTax, roundMoney, type PurchaseLineTax } from '../../purchase-tax';
 
 const docClient = inventoryDocClient;
@@ -593,6 +594,14 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
           invoice_number,
         }),
       };
+    }
+
+    // Super Admin can always edit; everyone else only within 24 hours of the invoice being recorded.
+    if (!isSuperAdminRole(callerRole(event as never))) {
+      const createdMs = Math.min(...matching.map((action) => Date.parse(String(action.created_at ?? action.createdAt ?? '')) || 0));
+      if (!createdMs || Date.now() - createdMs > 24 * 60 * 60 * 1000) {
+        return { statusCode: 403, headers: HEADERS_JSON, body: JSON.stringify({ error: 'A stock receipt can be edited only within 24 hours of creation (Super Admin can always edit).' }) };
+      }
     }
 
     const oldQtyByItem = new Map<string, number>();

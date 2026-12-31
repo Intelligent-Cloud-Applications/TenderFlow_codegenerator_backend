@@ -2,6 +2,7 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { z } from 'zod';
 import { handleApiError } from '../../../shared/api-errors';
+import { callerRole, isSuperAdminRole } from '../../issue-type';
 import {
   ACTIONS_TABLE,
   ITEMS_TABLE,
@@ -45,6 +46,13 @@ export const main = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxy
     const loaded = await loadEditableAction(institutionId, actionId);
     if (!loaded.action) return loaded.error;
     const action = loaded.action;
+    // Super Admin can always edit; everyone else only within 24 hours of creation.
+    if (!isSuperAdminRole(callerRole(event as never))) {
+      const createdMs = Date.parse(String(action.created_at ?? ''));
+      if (!Number.isFinite(createdMs) || Date.now() - createdMs > 24 * 60 * 60 * 1000) {
+        return respond(403, { error: 'A stock receipt can be edited only within 24 hours of creation (Super Admin can always edit).' });
+      }
+    }
     const facts = readEntryFacts(action);
     const oldQty = facts.qty;
     if (newQty === oldQty && remarks === undefined) return respond(400, { error: 'Nothing changed' });
